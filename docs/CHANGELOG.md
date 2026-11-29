@@ -1,5 +1,10 @@
 # CS-Manager changelog
 
+## 2.7.6 — Interface language coverage
+
+- Localize timesheet preview labels, navigation, check summaries, and status messages in English and French.
+- Apply language changes to open views while preserving Excel preview values and unsaved review comments.
+
 ## 2.7.5 — Automatic dismissal of analysis progress
 
 - Close the progress window three seconds after a completed analysis. If analysis stops early, keep the message visible until dismissed.
