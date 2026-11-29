@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.7.5 — Automatic dismissal of analysis progress
+
+- Close the progress window three seconds after a completed analysis. If analysis stops early, keep the message visible until dismissed.
+
 ## 2.7.4 — Faster annual control archive
 
 - Reuse the annual archive snapshot during analysis and verify its raw revision before committing.
