@@ -70,3 +70,26 @@ test('Analyze logs one timing summary for a completed run and for an early exit'
  await expect(timings).toContainText(/Analysis timings \(stopped\) · Total: \d+\.\d{2} s · Files found: 0/);
  await expect(timings).toContainText('Permissions and source access: ');
 });
+
+test('the analysis window closes automatically after completion and keeps early errors visible',async({page})=>{
+ await page.goto('/demo/index.html');
+ await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true',{timeout:30000});
+ await page.clock.install();
+
+ const dialog=page.locator('#analysisDialog');
+ const close=page.locator('#closeAnalysisDialog');
+ await page.locator('#quickAnalyze').click();
+ await expect(close).toBeEnabled();
+ await expect(dialog).toBeVisible();
+ await page.clock.fastForward(3000);
+ await expect(dialog).toBeHidden();
+ await expect(page.locator('#filesView')).toBeVisible();
+
+ await page.evaluate(()=>{savedMasterHandle=null;});
+ await page.locator('#quickAnalyze').click();
+ await expect(close).toBeEnabled();
+ await page.clock.fastForward(3000);
+ await expect(dialog).toBeVisible();
+ await close.click();
+ await expect(dialog).toBeHidden();
+});
