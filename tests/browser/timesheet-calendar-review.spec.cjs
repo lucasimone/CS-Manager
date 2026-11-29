@@ -41,3 +41,40 @@ test('timesheet preview calendar navigates to source cells',async({page})=>{
  await expect(page.locator('#tsCalendarGrid [data-ts-state="ok"]')).toHaveCount(0);
  await page.screenshot({path:'test-results/timesheet-calendar-review.png',fullPage:true});
 });
+
+test('changing the language translates an open timesheet without changing its draft or Excel values', async({page})=>{
+ await page.goto('/demo/index.html');
+ await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true',{timeout:30000});
+ await page.locator('[data-page="timesheets"]').click();
+ await page.locator('#rows button[data-i]').first().click();
+ const comment=page.locator('#controlCheckRows input').first();
+ await comment.fill('Review draft');
+ await page.locator('#detailsTab').click();
+ const range=page.locator('#previewRange');
+ await expect(range).toHaveText(/^Righe \d/);
+ const sample=page.locator('#previewGrid td').first();
+ await sample.evaluate(cell=>{cell.textContent='Totale';});
+
+ await page.locator('#workspacePreferences summary').click();
+ const language=page.locator('#language');
+ await language.selectOption('en');
+ await expect(page.locator('#detailsTab')).toHaveText('Preview');
+ await expect(range).toHaveText(/^Rows \d+–\d+ of \d+$/);
+ await expect(page.locator('#tsCalendarSummary')).toContainText('EP limit');
+ await expect(page.locator('#controlCheckRows select').first()).toHaveAttribute('aria-label',/^Status: /);
+ await expect(sample).toHaveText('Totale');
+
+ await language.selectOption('fr');
+ await expect(page.locator('#detailsTab')).toHaveText('Aperçu');
+ await expect(range).toHaveText(/^Lignes \d+–\d+ sur \d+$/);
+ await expect(page.locator('#controlCheckRows select').first()).toHaveAttribute('aria-label',/^Statut : /);
+ await expect(sample).toHaveText('Totale');
+
+ await language.selectOption('it');
+ await expect(page.locator('#detailsTab')).toHaveText('Anteprima');
+ await expect(range).toHaveText(/^Righe \d/);
+ await expect(page.locator('#tsCalendarSummary')).toContainText('Limite EP');
+ await expect(page.locator('#controlCheckRows select').first()).toHaveAttribute('aria-label',/^Stato: /);
+ await expect(comment).toHaveValue('Review draft');
+ await expect(sample).toHaveText('Totale');
+});

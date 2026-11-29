@@ -1,4 +1,4 @@
-# CS-Manager 2.7.5: user guide
+# CS-Manager 2.7.6: user guide
 
 Open `index.html` (identified by the CS-Manager icon in the browser tab) and configure the contract workbook and timesheet folder in **Settings**. See `INSTALLATION.md` for setup and permissions. The application reads selected files locally in your browser.
 
@@ -30,7 +30,7 @@ In Settings, enter the shared annual timesheet base path manually; browsers do n
 
 Select **Analyze** in the top bar to start the same analysis using the configured sources. A compact window shows progress and any access requests.
 
-Use the button in the top bar, to the right of the sidebar, to collapse or reopen it. Use the language selector and theme control in the top bar. The bell shows the number of timesheets with issues or read errors from the current analysis and opens the filtered results.
+Use the button in the top bar, to the right of the sidebar, to collapse or reopen it. Use the language selector and theme control in the top bar. The language applies to the interface and status messages, including an open timesheet preview. The preview shows the cell contents saved in Excel. The bell shows the number of timesheets with issues or read errors from the current analysis and opens the filtered results.
 
 ## PDF from the browser
 
