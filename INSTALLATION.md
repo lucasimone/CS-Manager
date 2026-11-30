@@ -1,4 +1,4 @@
-# CS-Manager 2.9.0: installation
+# CS-Manager 2.9.1: installation
 
 1. Copy the entire `CS-Manager` folder to the target computer. Keep its folders together.
 2. Open `index.html` in a recent version of Chrome or Edge. No installation is required for the normal workflow.
@@ -24,7 +24,7 @@ Settings displays the selected Excel file and timesheet folder names; the browse
 
 Manual review choices and automatic results are retained separately in the annual control archive.
 
-Validated timesheets can also be printed to PDF from the browser on macOS or Windows. Standard forms use a reconstructed portrait layout using the embedded PDF_TEMPLATE workbook and the timesheet values; the technical column K is excluded; V2 timesheets also use the template; additional on-site and near-site hours are combined by category. Other layouts use a generic table. The result may differ from Excel; select A4 portrait and check the values and one-page print preview. The A4 layout uses 16 mm top and bottom margins and 8 mm side margins; a physical printer may require wider margins. Signatures are not added.
+Validated timesheets can also be printed to PDF from the browser on macOS or Windows. Standard forms use a reconstructed portrait layout using the embedded PDF_TEMPLATE workbook and the timesheet values; the technical column K is excluded; V2 timesheets also use the template; additional on-site and near-site hours are combined by category. Other layouts use a generic table. The result may differ from Excel; select A4 portrait and check the values and one-page print preview. The A4 layout uses 12 mm top and bottom margins and 8 mm side margins; a physical printer may require wider margins. Signatures are not added.
 
 The annual archive is read in batches during analysis. Keep the annual folder accessible until processing completes.
 

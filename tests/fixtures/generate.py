@@ -46,11 +46,23 @@ ref='DEMO/CS001'
 po='1000000001'
 write(ROOT/'master.xlsx',{'Calendar':synthetic_calendar(),'Contracts':rows([['CS','PO','VALID_FROM','VALID_TO','FTU','Owner','BUDGET','Available','TYPE','Status','TITLE'],[ref,po,'2026-01-01','2026-12-31',2,'Demo',100000,90000,'TM','Active','Synthetic contract']]),'Persone e tariffe PO':rows([['Profilo','Nome e cognome','PO','PM','Tariffa NS / ora','Tariffa OS / ora','Contratto','Foglio origine','Riga origine','Note','Active','Contractor'],['DEV','Demo Standard',po,'Demo PM',40,60,ref,'',0,'','yes','Demo company'],['DEV','Demo Vtwo',po,'Demo PM',40,60,ref,'',0,'','yes','Demo company']])})
 def timesheet(v2=False,wrong=False,formula_missing=False):
-    c={(4,3):ref,(5,3):po,(6,3):'2026-09' if wrong else '2026-10',(10,1):'DAY',(10,3):'On-site',(10,4):'Near-site',(10,5):'Number of additional hours'}
-    if v2:c.update({(7,1):'FAMILY NAME',(7,3):'Vtwo',(8,1):'FIRST NAME',(8,3):'Demo',(9,3):'DEV-STD'})
-    else:c.update({(7,3):'Demo Standard',(8,3):'DEV',(9,3):'STD'})
+    c={
+        (0,1):'TIME SHEET FORM',(1,1):'Duly signed time sheet form',
+        (4,1):'Specific contract reference:',(4,3):ref,
+        (5,1):'Purchase order number (PO):',(5,3):po,
+        (6,1):'Period (month/year):',(6,3):'2026-09' if wrong else '2026-10',
+        (10,1):'DAY',(10,2):'TASKS',(10,3):'On-site',(10,4):'Near-site',(10,5):'Number of additional hours',
+        (44,1):'Comments and signature (synthetic contractor)',
+        (47,1):'Certified correct (synthetic approver)'
+    }
+    if v2:
+        c.update({(7,1):'Family name of person:',(7,3):'Vtwo',(8,1):'First name of person:',(8,3):'Demo',
+                  (9,1):'Profile - seniority level:',(9,3):'DEV-STD'})
+    else:
+        c.update({(7,1):'Name of person:',(7,3):'Demo Standard',(8,1):'Profile:',(8,3):'DEV',
+                  (9,1):'Seniority level:',(9,3):'STD'})
     for day in range(1,32):c[(10+day,1)]=day
-    c.update({(11,3):8.5,(12,4):5,(42,2):'TOTAL',(42,3):('SUM(D11:D41)',None if formula_missing else 8.5),(42,4):('SUM(E11:E41)',5),(43,3):('D42+E42',13.5)})
+    c.update({(11,3):8.5,(12,4):5,(42,2):'TOTAL:',(42,3):('SUM(D11:D41)',None if formula_missing else 8.5),(42,4):('SUM(E11:E41)',5),(43,3):('D42+E42',13.5)})
     return {'TIMESHEET':c}
 write(ROOT/'2026'/'10'/'demo'/'standard.xlsx',timesheet())
 write(ROOT/'2026'/'10'/'demo'/'v2.xlsx',timesheet(True))
