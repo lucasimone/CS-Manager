@@ -1,4 +1,4 @@
-# CS-Manager 2.11.0: user guide
+# CS-Manager 2.12.0: user guide
 
 Open `index.html` (identified by the CS-Manager icon in the browser tab) and configure the contract workbook and timesheet folder in **Settings**. See `INSTALLATION.md` for setup and permissions. The application reads selected files locally in your browser.
 
@@ -13,6 +13,12 @@ Use **Contracts** to browse contracts and open a dedicated page to view, create 
 **Profiles and rates** summarizes available people and rates and provides filters for contractor, project manager and status. Contract consumption includes cost, remaining budget, monthly and per-person views, and projections based on available data. Forecasts are estimates and can be incomplete when source information is missing.
 
 ## FA budget and funding
+
+If the contracts workbook contains **FA** and **CS-Distribution**, CS-Manager reads those sheets directly. **FA** supplies the FA code, Heading, Appropriations and CC. **CS-Distribution** supplies PO, FA, FA-Description and Amount. Use **FiscalYear** or **Year** for multi-year data. A distribution without a year uses the year of its matching FA if that year is unique. Use **Year for sheets without a year** for unassigned years in the current view. Provide **CC** in CS-Distribution when a FA occurs in more than one cost centre. CS-Manager associates a PO with its CS when the contract reference is unique.
+
+Filter by year or cost centre and search by FA, PO or CS. Available to commit equals appropriations less matching allocations. Amounts without a FA or without a matching appropriation are shown separately. In this workbook format, maintain the inputs in Excel and reload the workbook to see updates.
+
+### Workbook without the FA template
 
 Open **FA budget → Import FA appropriations**. Specify the budget year, then select the source workbook and sheet or paste the four columns from Excel. Use the headers **FA**, **Heading**, **Appropriations** and **CC**. Blank rows are ignored. Reimporting a year updates matching FA and cost centre pairs and retains rows outside the import.
 
