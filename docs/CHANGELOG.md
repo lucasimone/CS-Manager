@@ -1,5 +1,10 @@
 # CS-Manager changelog
 
+## 2.8.1 — DISP signature confirmation
+
+- Request archive write access before verifying the source files and refresh the confirmed row as soon as the archive save completes.
+- Show confirmation errors next to the DISP signature table.
+
 ## 2.8.0 — Saved validations and closed months
 
 - Retain saved validation and manual decisions when the source timesheet and its checks are unchanged, even after edits to unrelated contract data.

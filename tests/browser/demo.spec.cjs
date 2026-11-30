@@ -27,11 +27,57 @@ test('isolated demo validates both timesheets and prepares financial summary',as
  await expect(page.locator('#financeMailStatus')).toContainText('PDF');
  await page.locator('#pickPdfFolder').click();
  await expect(page.locator('#pdfTrackingRows [data-signature-index]')).toHaveCount(2);
+ const confirmSignature=page.locator('#pdfTrackingRows [data-signature-index]');
+ const signatureError=page.locator('#pdfTrackingError');
+ const author=await page.locator('#userName').evaluate(input=>{
+   const name=input.value;
+   input.value='';
+   return name;
+ });
+ await confirmSignature.first().click();
+ await expect(signatureError).toContainText('Inserisci il nome utente');
+ await page.locator('#userName').evaluate((input,name)=>{input.value=name},author);
+
+ await page.evaluate(()=>{
+   savedDirectoryHandle.requestPermission=async()=> 'denied';
+ });
+ await confirmSignature.first().click();
+ await expect(signatureError).toContainText('Scrittura archivio non autorizzata.');
+ await page.evaluate(()=>renderDeliveryReview());
+ await expect(signatureError).toBeVisible();
+ await expect(confirmSignature.first()).toHaveText('Conferma firma DISP');
+
+ await page.evaluate(()=>{
+   window.signatureSteps=[];
+   savedDirectoryHandle.requestPermission=async({mode})=>{
+     window.signatureSteps.push(mode);
+     return 'granted';
+   };
+   const verify=verifyFinanceScope;
+   verifyFinanceScope=async(scope)=>{
+     window.signatureSteps.push('verify');
+     return verify(scope);
+   };
+   const entries=pdfTrackingFolder.entries;
+   pdfTrackingFolder.entries=async function*(){
+     window.signatureSteps.push('scan');
+     yield* entries.call(this);
+   };
+ });
  page.on('dialog',dialog=>dialog.accept());
  for(let i=0;i<2;i++){
-   await page.locator('#pdfTrackingRows [data-signature-index]').nth(i).click();
-   await expect(page.locator('#pdfTrackingRows [data-signature-index]').nth(i)).toHaveText('Revoca conferma');
+   await confirmSignature.nth(i).click();
+   await expect(confirmSignature.nth(i)).toHaveText('Revoca conferma');
  }
+ await expect(signatureError).toBeHidden();
+ expect(await page.evaluate(()=>window.signatureSteps)).toEqual(['readwrite','verify','readwrite','verify']);
+ await confirmSignature.first().click();
+ await expect(confirmSignature.first()).toHaveText('Conferma firma DISP');
+ await confirmSignature.first().click();
+ await expect(confirmSignature.first()).toHaveText('Revoca conferma');
+ await page.locator('#refreshPdfTracking').click();
+ await expect(confirmSignature.first()).toHaveText('Revoca conferma');
+ await expect(confirmSignature.last()).toHaveText('Revoca conferma');
  await page.locator('#prepareFinanceMail').click();
  await expect(page.locator('#financeMailPreview')).toHaveValue(/Monthly total: €1,420\.00/);
  await expect(page.locator('#confirmFinancialSent')).toBeEnabled();
