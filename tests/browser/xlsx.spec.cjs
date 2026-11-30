@@ -30,10 +30,10 @@ test('reports missing descriptions in the detected task column and opens the cel
   await openTimesheetDetail(r);
   return r.controlFacts.missingTaskCells;
  });
- expect(facts).toEqual(['L13','L15']);
+ expect(facts).toEqual(['L12','L14']);
  await page.locator('#issuesTab').click();
- await page.locator('#timesheetIssues button[data-cell="L13"]').click();
- await expect(page.locator('[data-preview-row="12"][data-preview-col="11"]')).toHaveClass(/preview-target/);
+ await page.locator('#timesheetIssues button[data-cell="L12"]').click();
+ await expect(page.locator('[data-preview-row="11"][data-preview-col="11"]')).toHaveClass(/preview-target/);
 });
 test('wrong month, missing cached value and malformed XLSX are detected',async({page})=>{
  const cases=await page.evaluate(async()=>{
