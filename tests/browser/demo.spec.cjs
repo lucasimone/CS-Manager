@@ -27,6 +27,37 @@ test('isolated demo validates both timesheets and prepares financial summary',as
  await expect(page.locator('#financeMailStatus')).toContainText('PDF');
  await page.locator('#pickPdfFolder').click();
  await expect(page.locator('#pdfTrackingRows [data-signature-index]')).toHaveCount(2);
+ const writePdf=async(signed)=>{
+   await page.evaluate(async enabled=>{
+     const handles=pdfTrackingSnapshot.rows.map(row=>row.pdf.handle);
+     if(enabled)window.originalDemoPdfs=await Promise.all(handles.map(handle=>handle.getFile()));
+     for(const [index,handle] of handles.entries()){
+       let payload=window.originalDemoPdfs[index];
+       if(enabled){
+         const {PDFDocument,PDFHexString,PDFString}=PDFLib;
+         const pdf=await PDFDocument.create();
+         pdf.addPage();
+         if(index===0){
+           const signature=pdf.context.obj({Type:'Sig',ByteRange:[0,16,100,25],
+             Contents:PDFHexString.of('0102'),Name:PDFHexString.fromText('Synthetic PDF signer')});
+           const field=pdf.context.obj({FT:'Sig',T:PDFString.of('Signature'),V:pdf.context.register(signature)});
+           pdf.getForm().acroForm.addField(pdf.context.register(field));
+         }
+         payload=await pdf.save();
+       }
+       const writer=await handle.createWritable();
+       await writer.write(payload);
+       await writer.close();
+     }
+   },signed);
+   await page.locator('#refreshPdfTracking').click();
+ };
+ await writePdf(true);
+ await expect(page.locator('#pdfTrackingRows [data-pdf-signature="detected"]')).toContainText('Synthetic PDF signer');
+ await expect(page.locator('#pdfTrackingRows [data-pdf-signature="none"]')).toHaveCount(1);
+ await expect(page.locator('#pdfTrackingRows [data-signature-index]').first()).toHaveText('Conferma firma DISP');
+ await writePdf(false);
+ await expect(page.locator('#pdfTrackingRows [data-pdf-signature="unknown"]')).toHaveCount(2);
  const confirmSignature=page.locator('#pdfTrackingRows [data-signature-index]');
  const signatureError=page.locator('#pdfTrackingError');
  const author=await page.locator('#userName').evaluate(input=>{

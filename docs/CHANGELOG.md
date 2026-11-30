@@ -1,5 +1,10 @@
 # CS-Manager changelog
 
+## 2.9.0 — PDF signature detection
+
+- Detect embedded digital signatures during the PDF scan and display reported signer names when available.
+- Keep the DISP confirmation manual.
+
 ## 2.8.3 — Restore saved DISP confirmations
 
 - Load saved DISP confirmations from the annual archive when reopening Delivery, including before a PDF folder is selected.
