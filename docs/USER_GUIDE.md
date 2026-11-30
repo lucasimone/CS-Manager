@@ -1,4 +1,4 @@
-# CS-Manager 2.7.6: user guide
+# CS-Manager 2.8.0: user guide
 
 Open `index.html` (identified by the CS-Manager icon in the browser tab) and configure the contract workbook and timesheet folder in **Settings**. See `INSTALLATION.md` for setup and permissions. The application reads selected files locally in your browser.
 
@@ -21,6 +21,14 @@ In Settings, select a contracts workbook or create a blank template in step 1 an
 The review checks whether exactly one person, PO and CS association exists in the roster. Missing or duplicate associations require review against the timesheet and contracts workbook. Unreadable or unrecognized files show the underlying read issue. Daily totals of 0, 4.25 and 8.5 hours are accepted; 5 hours is also accepted on Friday. Other totals are flagged for review, and weekend hours are checked separately. Automatic profile, seniority, holiday and NS/OS ratio checks are not applied. Duplicates and extra hours without an NS/OS classification are excluded from costs.
 
 You can record a decision, add a comment and manually mark a timesheet as validated. Review decisions are saved in one `CS-Manager-controls.json` file in the selected annual folder, using relative paths to distinguish files. Previous per-folder control files are imported without deletion and kept as backups. Open the revision history in the timesheet details. When matching content suggests a moved file, verify the proposed old path before linking it manually; otherwise save it as a new record. If a check no longer detects an issue, an earlier anomalous flag does not keep it anomalous; manual rejections remain recorded. A changed timesheet may require validation again. For an anomalous check, you can explicitly select manual OK or accept it with a comment. The original automatic result remains in the record and revision history. After resolving the checks, you can save and validate the review. Unclassified extra hours and duplicates remain excluded from costs even when manually validated. If migration is pending, saving retries it after requesting permission. If the annual folder was not selected through a supported browser, select it in Settings and rerun analysis. The browser must have write permission for the annual folder. Import stops on conflicting or changed legacy files; resolve the conflict before retrying. During analysis, the annual archive is loaded once for the review phase and changed controls are saved together. If the archive or a staged timesheet changes during analysis, no staged changes are saved and analysis must be repeated. Concurrent changes are checked before saving, but simultaneous writes from different computers cannot be fully prevented: avoid concurrent editing and keep backups. Use the filters to find validated entries or those awaiting review.
+
+## Closed months
+
+In Timesheets, select a month and choose **Close month** after saving its validations. The button appears when every timesheet in the month’s folder has a saved validation or an explicit exclusion and the scan completed. CS-Manager records the closure and a result snapshot in the shared annual control archive. Normal analysis skips the closed folder and uses the saved results for monthly and annual totals. It still reads the contracts workbook.
+
+Use **Analyze all** in Settings to read closed folders again. If a file is added, removed or no longer validated, the reanalysis reopens that month. Closed-month snapshots show the outcome saved at closure. Opening a timesheet reads that file on demand for preview and checks that its contents match the saved result. To update its checks, run **Analyze all**. Opening a financial draft still verifies its source files on demand. A changed contracts workbook requires **Analyze all** before sending for a closed month.
+
+A saved validation survives changes to the contracts workbook when its timesheet and validation checks are identical. A changed timesheet or changed checks still require review.
 
 ## Financial review email
 

@@ -93,3 +93,77 @@ test('the analysis window closes automatically after completion and keeps early 
  await close.click();
  await expect(dialog).toBeHidden();
 });
+
+test('saved validation survives an unrelated master edit, and closed months can be reread explicitly',async({page})=>{
+ await page.goto('/demo/index.html');
+ await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true',{timeout:30000});
+ await page.locator('[data-page="timesheets"]').click();
+ await expect(page.locator('#closeMonth')).toBeHidden();
+
+ for(let i=0;i<2;i++){
+  await page.locator('#rows button[data-i]').nth(i).click();
+  await page.locator('#controlValidated').check();
+  await page.locator('#saveControl').click();
+  await expect(page.locator('#browserPdf')).toBeEnabled();
+  await page.locator('#timesheetBack').click();
+ }
+
+ const result=await page.evaluate(async()=>{
+  const prior=results.map(row=>row.controlRevision);
+  const master=await savedMasterHandle.getFile();
+  const book=await workbook(master);
+  const sheet=book.sheets.find(sheet=>sheet.name==='Contracts');
+  const read=await unzip(master);
+  const payload=await read(sheet.path);
+  const changed=payload.replace('Synthetic contract','Edited synthetic contract');
+  const writer=await savedMasterHandle.createWritable();
+  await writer.write(await replaceZipFile(master,sheet.path,changed));
+  await writer.close();
+  await runAnalysis();
+  return {prior,current:results.map(row=>row.controlRevision),validated:results.map(row=>row.controlValidated),
+   title:contractDetails[0].title};
+ });
+ expect(result.title).toBe('Edited synthetic contract');
+ expect(result.validated).toEqual([true,true]);
+ expect(result.current).toEqual(result.prior);
+
+ page.on('dialog',dialog=>dialog.accept());
+ await page.locator('#closeMonth').click();
+ await expect(page.locator('#monthClosureStatus')).toContainText('Mese chiuso');
+ const cached=await page.evaluate(async()=>{
+  results=[];
+  await runAnalysis();
+  return results.map(row=>[row.closedMonth,row.controlValidated,calculateCost(row,roster).cost]);
+ });
+ expect(cached).toHaveLength(2);
+ expect(cached.every(([month,validated,cost])=>month==='2026-10'&&validated&&cost>0)).toBe(true);
+ await expect(page.locator('#logEntries')).toContainText('Closed month skipped: 2026-10');
+
+ await page.locator('#rows button[data-i]').first().click();
+ await expect(page.locator('#timesheetDetailStatus')).toHaveText('Validato');
+ await page.locator('#detailsTab').click();
+ await expect(page.locator('#previewGrid table')).toBeVisible();
+ await page.locator('#timesheetBack').click();
+
+ await page.evaluate(async()=>{
+  const closure=(await controlStore.readMonthClosures(savedDirectoryHandle)).current['10'];
+  const handle=await openClosedMonthFile(closure.rows[0].controlPath);
+  const file=await handle.getFile();
+  const book=await workbook(file);
+  const sheet=book.sheets[0];
+  const read=await unzip(file);
+  const writer=await handle.createWritable();
+  await writer.write(await replaceZipFile(file,sheet.path,(await read(sheet.path))+'\n'));
+  await writer.close();
+ });
+ await page.locator('[data-page="settings"]').click();
+ await page.locator('#runAll').click();
+ await expect(page.locator('#closeAnalysisDialog')).toBeEnabled();
+ await page.locator('#closeAnalysisDialog').click();
+ const reopened=await page.evaluate(async()=>({
+  validated:results.filter(row=>row.controlValidated).length,
+  closed:Object.keys((await controlStore.readMonthClosures(savedDirectoryHandle)).saved)
+ }));
+ expect(reopened).toEqual({validated:1,closed:[]});
+ await expect(page.locator('#logEntries')).toContainText('Month reopened after reanalysis: 2026-10');
+});
