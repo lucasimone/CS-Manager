@@ -1,5 +1,10 @@
 # CS-Manager changelog
 
+## 2.8.2 — Confirm Sent date and delivery history
+
+- Preserve the selected send date and check the complete local date and time before requesting archive access.
+- Show saving progress and errors beside the delivery history. Update the history from the saved confirmation.
+
 ## 2.8.1 — DISP signature confirmation
 
 - Request archive write access before verifying the source files and refresh the confirmed row as soon as the archive save completes.

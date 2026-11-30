@@ -80,13 +80,57 @@ test('isolated demo validates both timesheets and prepares financial summary',as
  await expect(confirmSignature.last()).toHaveText('Revoca conferma');
  await page.locator('#prepareFinanceMail').click();
  await expect(page.locator('#financeMailPreview')).toHaveValue(/Monthly total: €1,420\.00/);
- await expect(page.locator('#confirmFinancialSent')).toBeEnabled();
- await expect(page.locator('#financialHistory')).toContainText('Nessuna consegna registrata');
- await page.locator('#confirmFinancialSent').click();
- await expect(page.locator('#financialHistory')).toContainText('Invio dichiarato');
- await expect(page.locator('#financialHistory')).toContainText('demo@example.invalid');
+ const confirmSent=page.locator('#confirmFinancialSent');
+ const sentDate=page.locator('#financialSentAt');
+ const trackingStatus=page.locator('#financialTrackingStatus');
+ const history=page.locator('#financialHistory');
+ await expect(confirmSent).toBeEnabled();
+ await expect(history).toContainText('Nessuna consegna registrata');
+ await sentDate.fill('');
+ await confirmSent.click();
+ await expect(trackingStatus).toHaveText('Inserisci data e ora effettive di invio.');
+ await expect(sentDate).toBeFocused();
+ await expect(sentDate).toHaveAttribute('aria-invalid','true');
+
+ const {local,iso,display,future}=await page.evaluate(()=>{
+   const localValue=date=>new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
+   const local=localValue(new Date(Date.now()-86400000));
+   const date=new Date(local);
+   return {local,iso:date.toISOString(),display:new Intl.DateTimeFormat(undefined,{dateStyle:'short',timeStyle:'short'}).format(date),
+    future:localValue(new Date(Date.now()+86400000))};
+ });
+ await sentDate.fill(future);
+ await confirmSent.click();
+ await expect(trackingStatus).toHaveText('La data e ora di invio non possono essere future.');
+ await sentDate.fill(local);
+ await page.locator('#prepareFinanceMail').click();
+ await expect(confirmSent).toBeEnabled();
+ await expect(sentDate).toHaveValue(local);
+
+ await page.evaluate(()=>{
+   savedDirectoryHandle.requestPermission=async()=> 'denied';
+ });
+ await confirmSent.click();
+ await expect(trackingStatus).toHaveText('Scrittura archivio non autorizzata.');
+ await expect(history).toContainText('Nessuna consegna registrata');
+ await page.evaluate(()=>{
+   window.signatureSteps=[];
+   savedDirectoryHandle.requestPermission=async({mode})=>{
+     window.signatureSteps.push(mode);
+     return 'granted';
+   };
+ });
+ await confirmSent.click();
+ await expect(history).toContainText('Invio dichiarato');
+ await expect(history).toContainText('demo@example.invalid');
+ await expect(history.locator('time[datetime=+iso+]').first()).toHaveText(display);
+ expect((await page.evaluate(()=>window.signatureSteps)).slice(0,2)).toEqual(['readwrite','verify']);
+
+ await confirmSent.click();
+ await expect(trackingStatus).toHaveText('Questa consegna è già registrata.');
+ await expect(history.locator('tbody tr')).toHaveCount(1);
  await page.locator('#reloadFinancialHistory').click();
- await expect(page.locator('#financialHistory')).toContainText('Invio dichiarato');
+ await expect(history.locator('time[datetime=+iso+]').first()).toHaveText(display);
  await page.screenshot({path:'test-results/demo-delivery-validated.png',fullPage:true});
  await page.reload();
  await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true');
