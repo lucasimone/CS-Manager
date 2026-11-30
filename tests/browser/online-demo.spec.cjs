@@ -46,7 +46,7 @@ test('expanded synthetic portfolio loads isolated data and varied operational st
  expect(snapshot.localUser).toBe('production sentinel');expect(snapshot.localTheme).toBe('dark');
  await expect(page.locator('#contractRows')).toContainText('Frozen — animation production');
  await expectDemoFunding(page,'805.000,00','1.195.000,00','DEMO-FA-ANIM');
- await expect(page.locator('#faTemplateYearLabel')).toBeHidden();
+ await expect(page.locator('#faTemplateYearLabel')).toHaveCount(0);
  const downloadPromise=page.waitForEvent('download');
  await page.locator('#demoDownloadWorkbook').click();
  const download=await downloadPromise;

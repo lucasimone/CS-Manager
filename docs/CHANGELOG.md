@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.14.2 — Required fiscal year
+
+- Require a fiscal year on every budget and distribution row, and show the sheet and row when a year is missing or invalid.
+
 ## 2.14.1 — FA budget navigation
 
 - Move FA budget to Contract management in the sidebar.

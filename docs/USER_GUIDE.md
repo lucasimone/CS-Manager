@@ -1,4 +1,4 @@
-# CS-Manager 2.14.1: user guide
+# CS-Manager 2.14.2: user guide
 
 Open `index.html` (identified by the CS-Manager icon in the browser tab) and configure the contract workbook and timesheet folder in **Settings**. See `INSTALLATION.md` for setup and permissions. The application reads selected files locally in your browser.
 
@@ -19,7 +19,7 @@ Open **Contract management → FA budget** in the sidebar.
 In **Settings**, download the blank Excel template with **Contracts**, **Persone e tariffe PO**, **Calendar**, **FA** and **CS-Distribution**. Enter fiscal years in the budget and distribution sheets. The public demo includes a downloadable sample workbook with fictional contracts and budgets based on Disney film projects.
 
 
-If the contracts workbook contains **FA** and **CS-Distribution**, CS-Manager reads those sheets directly. **FA** supplies the FA code, Heading, Appropriations and CC. **CS-Distribution** supplies PO, FA, FA-Description and Amount. Use **FiscalYear** or **Year** for multi-year data. A distribution without a year uses the year of its matching FA if that year is unique. Open **Excel rows without a budget year** to select a temporary budget year for the current view. Provide **CC** in CS-Distribution when a FA occurs in more than one cost centre. CS-Manager associates a PO with its CS when the contract reference is unique.
+If the contracts workbook contains **FA** and **CS-Distribution**, CS-Manager reads those sheets directly. **FA** supplies the FA code, Heading, Appropriations and CC. **CS-Distribution** supplies PO, FA, FA-Description and Amount. Enter a fiscal year on every populated row of both sheets, using **FiscalYear** or **Year**. If the year is missing or invalid, correct the indicated row in Excel and reload the workbook. Provide **CC** in CS-Distribution when a FA occurs in more than one cost centre. CS-Manager associates a PO with its CS when the contract reference is unique.
 
 Filter by year or cost centre and search by FA, PO or CS. The annual view shows appropriations, commitments to contracts and available balances. Select a FA code to see the amounts assigned to each PO and CS. The balance equals appropriations less matching allocations. Amounts without a FA or matching appropriation appear separately.
 
@@ -29,7 +29,7 @@ The app saves distributions in **CSM FA Distribution**. A saved distribution sup
 
 ### Workbook without the FA template
 
-Open **FA budget → Import FA appropriations**. Specify the budget year, then select the source workbook and sheet or paste the four columns from Excel. Use the headers **FA**, **Heading**, **Appropriations** and **CC**. Reimporting a year updates matching FA and cost centre pairs in **CSM FA Budget**.
+Open **FA budget → Import FA appropriations**. Select the source workbook and sheet or paste the columns from Excel. Include **FA**, **Heading**, **Appropriations**, **CC** and **FiscalYear** on every populated row. Reimporting a year updates matching FA and cost centre pairs in **CSM FA Budget**.
 
 ## Timesheet checks
 
