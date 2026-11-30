@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.15.0 — FA funding overview
+
+- Show annual FA appropriations, matched commitments, available balances and exceptions on the overview.
+
 ## 2.14.3 — Funded contracts detail
 
 - Show funded contracts and FA balances in a dedicated page accessible from FA budget.
