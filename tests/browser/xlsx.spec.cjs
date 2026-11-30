@@ -21,6 +21,20 @@ test('real browser parses Standard and V2 XLSX with cached formulas',async({page
   expect(parsed).toMatchObject({format,person,period:'2026-10',os:8.5,ns:5,status:'ok',valid:true,extraHours:false});
  }
 });
+test('reports missing descriptions in the detected task column and opens the cell in preview',async({page})=>{
+ const facts=await page.evaluate(async()=>{
+  const file=new File([await(await fetch('/tests/fixtures/generated/missing-task.xlsx')).arrayBuffer()],'missing-task.xlsx');
+  const r=await parseTS(file,'2026-10');
+  r.sourceFile=file;
+  await prepareTimesheetControl(r,readControlConfiguration(),false);
+  await openTimesheetDetail(r);
+  return r.controlFacts.missingTaskCells;
+ });
+ expect(facts).toEqual(['L13','L15']);
+ await page.locator('#issuesTab').click();
+ await page.locator('#timesheetIssues button[data-cell="L13"]').click();
+ await expect(page.locator('[data-preview-row="12"][data-preview-col="11"]')).toHaveClass(/preview-target/);
+});
 test('wrong month, missing cached value and malformed XLSX are detected',async({page})=>{
  const cases=await page.evaluate(async()=>{
   const output={};

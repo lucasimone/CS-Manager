@@ -1,5 +1,10 @@
 # CS-Manager changelog
 
+## 2.10.0 — Timesheet task descriptions
+
+- Flag missing task descriptions on rows with recorded hours and link to the affected cells.
+- Preserve existing validation revisions when the new check passes.
+
 ## 2.9.1 — Full A4 timesheet template
 
 - Reserve space for the signature section and refit the complete template when the browser switches to print layout.

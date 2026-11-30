@@ -62,10 +62,19 @@ def timesheet(v2=False,wrong=False,formula_missing=False):
         c.update({(7,1):'Name of person:',(7,3):'Demo Standard',(8,1):'Profile:',(8,3):'DEV',
                   (9,1):'Seniority level:',(9,3):'STD'})
     for day in range(1,32):c[(10+day,1)]=day
-    c.update({(11,3):8.5,(12,4):5,(42,2):'TOTAL:',(42,3):('SUM(D11:D41)',None if formula_missing else 8.5),(42,4):('SUM(E11:E41)',5),(43,3):('D42+E42',13.5)})
+    c.update({(11,2):'Review specifications',(11,3):8.5,(12,2):'Test delivery',(12,4):5,(42,2):'TOTAL:',(42,3):('SUM(D11:D41)',None if formula_missing else 8.5),(42,4):('SUM(E11:E41)',5),(43,3):('D42+E42',13.5)})
     return {'TIMESHEET':c}
 write(ROOT/'2026'/'10'/'demo'/'standard.xlsx',timesheet())
 write(ROOT/'2026'/'10'/'demo'/'v2.xlsx',timesheet(True))
 write(ROOT/'wrong-month.xlsx',timesheet(wrong=True))
 write(ROOT/'missing-cache.xlsx',timesheet(formula_missing=True))
+missing_task=timesheet()
+task_cells=missing_task['TIMESHEET']
+task_cells[(10,11)]=task_cells.pop((10,2))
+task_cells[(11,11)]=task_cells.pop((11,2))
+del task_cells[(12,2)]
+task_cells[(12,11)]='   '
+task_cells[(13,3)]=0
+task_cells[(14,5)]=2
+write(ROOT/'missing-task.xlsx',missing_task)
 (ROOT/'bad.xlsx').write_bytes(b'not an XLSX archive')
