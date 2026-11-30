@@ -73,10 +73,13 @@ test('annual FA budgets and new PRJ allocations persist in the master workbook',
  await expect(page.locator('#contractSaveNotice')).toBeVisible();
  await budgetPage.click();
  await firstFA.locator('[data-fa-usage]').click();
- await expect(firstFA).toContainText('108.000,00');
+ await expect(page.locator('#faUsageView')).toBeVisible();
+ await expect(page.locator('#faBudgetView')).toBeHidden();
+ await expect(page.locator('#faUsageMetrics')).toContainText('108.000,00');
  await expect(page.locator('#faUsageRows tr')).toContainText('0999000041');
  await expect(page.locator('#faUsageRows [data-fa-contract]')).toHaveText('DEMO-CS-FA');
- await page.keyboard.press('Escape');
+ await page.locator('#faUsageBack').click();
+ await expect(firstFA.locator('[data-fa-usage]')).toBeFocused();
  await page.locator('#faBudgetCC').selectOption('CC-200');
  await expect(page.locator('#faBudgetRows tr')).toHaveCount(1);
  await expect(firstFA).toHaveCount(0);
@@ -145,7 +148,8 @@ test('reads the FA and CS-Distribution sheets directly and shows only matched al
  await page.locator('#faBudgetRows [data-fa-usage]').click();
  await expect(page.locator('#faUsageRows')).toContainText('1000000001');
  await expect(page.locator('#faUsageRows [data-fa-contract]')).toHaveText('DEMO/CS001');
- await page.keyboard.press('Escape');
+ await page.locator('#faUsageBack').click();
+ await expect(page.locator('#faBudgetCC')).toHaveValue('DEMO-CC');
  await expect(page.locator('#faBudgetImport')).toBeHidden();
 });
 
