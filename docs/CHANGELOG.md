@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.12.0 — FA workbook template
+
+- Read annual appropriations and PO funding directly from the FA and CS-Distribution sheets. Show available balances and amounts without a matching appropriation.
+
 ## 2.11.0 — Annual FA budget
 
 - Import annual appropriations from Excel and view committed and available amounts by FA and cost centre.

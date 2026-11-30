@@ -100,3 +100,42 @@ test('distributes only attributable spend and reconciles the annual total',async
  });
  expect(out).toEqual({spent:[42000,18000],committed:[4200000,1800000],unallocated:420000,multiYearUnallocated:480000});
 });
+
+test('reads the FA and CS-Distribution sheets directly and shows only matched allocations in the balance',async({page})=>{
+ await page.goto('/');
+ const loaded=await page.evaluate(async()=>{
+   const range=rows=>{
+     const cells=new Map(rows.flatMap((row,r)=>row.map((value,c)=>[r+','+c,value])));
+     return {cells,get:(row,col)=>cells.get(row+','+col)??''};
+   };
+   const source=new Map([
+     ['FA',range([['FA','Heading','Appropriations','CC'],['DEMO-FA','Example work',10000,'DEMO-CC']])],
+     ['CS-Distribution',range([[' PO ','FA','FA-Description','\u00a0Amount\u00a0'],['1000000001','DEMO-FA','Example work',3000],['1000000001','MISSING-FA','Missing example',1000],['1000000001','','',2000]])]
+   ]);
+   const workbook={sheets:[...source.keys()].map(name=>({name})),read:sheet=>source.get(sheet.name)};
+   faData=await readFaMaster(workbook);
+   contractDetails=[{po:'1000000001',ref:'DEMO/CS001',sheetRow:2}];
+   masterLoaded=true;
+   showPage('faBudget');
+   const dated=range([['FA','Heading','Appropriations','CC','FiscalYear'],['DEMO-FA','Example work',5000,'DEMO-CC',2027]]);
+   const datedData={...faData,budget:parseFaBudget(dated,'',true)};
+   return {error:faData.error,native:faData.native,inferred:templateFaView(datedData,'',contractDetails).allocations[0].year};
+ });
+ expect(loaded).toEqual({error:'',native:true,inferred:'2027'});
+ await expect(page.locator('#faBudgetYear option')).toHaveText('Senza anno');
+ await page.locator('#faTemplateYear').fill('2026');
+ await page.locator('#faTemplateYear').blur();
+ await expect(page.locator('#faBudgetYear')).toHaveValue('2026');
+ const metrics=page.locator('#faBudgetMetrics strong');
+ await expect(metrics.nth(1)).toContainText('3.000,00');
+ await expect(metrics.nth(2)).toContainText('7.000,00');
+ await expect(metrics.nth(5)).toContainText('1.000,00');
+ await expect(page.locator('#faBudgetRows')).toContainText('Stanziamento FA non trovato');
+ await page.locator('#faUnassigned summary').click();
+ await expect(page.locator('#faUnassignedRows')).toContainText('2.000,00');
+ await page.locator('#faBudgetCC').selectOption('DEMO-CC');
+ await expect(page.locator('#faBudgetRows tr')).toHaveCount(1);
+ await page.locator('#faBudgetRows summary').click();
+ await expect(page.locator('#faBudgetRows [data-fa-contract]')).toHaveText('1000000001 · DEMO/CS001');
+ await expect(page.locator('#faBudgetImport')).toBeHidden();
+});
