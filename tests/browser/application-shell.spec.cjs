@@ -22,6 +22,10 @@ for(const width of [1280,1440,1920]){
   await expect(page.locator('#burger')).toHaveAttribute('aria-expanded','false');
   await page.locator('[data-page="contracts"]').click();
   await expect(page.locator('#contractsView')).toBeVisible();
+  const faBudget=page.locator('[data-page="contracts"] + [data-page="faBudget"]');
+  await expect(faBudget).toHaveAccessibleName('FA budget');
+  await faBudget.click();
+  await expect(page.locator('#faBudgetView')).toBeVisible();
   const fits=await page.locator('.topbar').evaluate(el=>el.scrollWidth<=el.clientWidth+2);
   expect(fits).toBe(true);
  });
