@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.14.3 — Funded contracts detail
+
+- Show funded contracts and FA balances in a dedicated page accessible from FA budget.
+
 ## 2.14.2 — Required fiscal year
 
 - Require a fiscal year on every budget and distribution row, and show the sheet and row when a year is missing or invalid.

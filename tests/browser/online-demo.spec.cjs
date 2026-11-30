@@ -11,7 +11,8 @@ async function expectDemoFunding(page,committed,remaining,fa='DEMO-FA-WEB'){
  const web=page.locator('#faBudgetRows tr').filter({hasText:fa});
  await web.locator('[data-fa-usage]').click();
  await expect(page.locator('#faUsageRows tr').filter({hasText:'1000000001'})).toContainText('DEMO/CS001');
- await page.keyboard.press('Escape');
+ await expect(page.locator('#faUsageView')).toBeVisible();
+ await page.locator('#faUsageBack').click();
 }
 test('production preferences opens demo in a separate tab',async({page,context})=>{
  await page.goto('/');
