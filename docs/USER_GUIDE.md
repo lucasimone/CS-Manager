@@ -1,4 +1,4 @@
-# CS-Manager 2.14.0: user guide
+# CS-Manager 2.14.1: user guide
 
 Open `index.html` (identified by the CS-Manager icon in the browser tab) and configure the contract workbook and timesheet folder in **Settings**. See `INSTALLATION.md` for setup and permissions. The application reads selected files locally in your browser.
 
@@ -13,6 +13,8 @@ Use **Contracts** to browse contracts and open a dedicated page to view, create 
 **Profiles and rates** summarizes available people and rates and provides filters for contractor, project manager and status. Contract consumption includes cost, remaining budget, monthly and per-person views, and projections based on available data. Forecasts are estimates and can be incomplete when source information is missing.
 
 ## FA budget and funding
+
+Open **Contract management → FA budget** in the sidebar.
 
 In **Settings**, download the blank Excel template with **Contracts**, **Persone e tariffe PO**, **Calendar**, **FA** and **CS-Distribution**. Enter fiscal years in the budget and distribution sheets. The public demo includes a downloadable sample workbook with fictional contracts and budgets based on Disney film projects.
 

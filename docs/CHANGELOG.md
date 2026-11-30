@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.14.1 — FA budget navigation
+
+- Move FA budget to Contract management in the sidebar.
+
 ## 2.14.0 — FA template and film demo
 
 - Add Calendar, FA and CS-Distribution to the downloadable Excel template.
