@@ -1,5 +1,10 @@
 # CS-Manager changelog
 
+## 2.8.3 — Restore saved DISP confirmations
+
+- Load saved DISP confirmations from the annual archive when reopening Delivery, including before a PDF folder is selected.
+- Distinguish an archived confirmation from a PDF that has been rechecked in the current session.
+
 ## 2.8.2 — Confirm Sent date and delivery history
 
 - Preserve the selected send date and check the complete local date and time before requesting archive access.

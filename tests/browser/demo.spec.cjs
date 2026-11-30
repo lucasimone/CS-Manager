@@ -134,11 +134,47 @@ test('isolated demo validates both timesheets and prepares financial summary',as
  await expect(history.locator('tbody time').first()).toHaveAttribute('datetime',iso);
  await expect(history.locator('tbody time').first()).toHaveText(display);
  await page.screenshot({path:'test-results/demo-delivery-validated.png',fullPage:true});
+ const archiveName='CS-Manager-controls.json';
+ const savedArchive=await page.evaluate(async name=>{
+   const handle=await savedDirectoryHandle.getFileHandle(name);
+   return (await handle.getFile()).text();
+ },archiveName);
  await page.reload();
  await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true');
  await page.locator('[data-page="timesheets"]').click();
  await page.locator('#rows button[data-i]').first().click();
  await expect(page.locator('#controlValidated')).not.toBeChecked();
+
+ // The synthetic filesystem is disposable. Restore only its saved archive after reloading.
+ await page.evaluate(async({name,contents})=>{
+   const handle=await savedDirectoryHandle.getFileHandle(name);
+   const writer=await handle.createWritable();
+   await writer.write(contents);
+   await writer.close();
+   await runAnalysis(true);
+ },{name:archiveName,contents:savedArchive});
+ await page.locator('[data-page="delivery"]').click();
+ await page.locator('#mailMonth').selectOption('2026-10');
+ await page.locator('#mailCS').selectOption('DEMO/CS001');
+ const savedConfirmation=page.locator('#pdfTrackingRows td').filter({hasText:'Conferma salvata · PDF da verificare'});
+ await expect(savedConfirmation).toHaveCount(2);
+ await expect(confirmSignature).toHaveCount(0);
+
+ await page.locator('#pickPdfFolder').click();
+ await expect(confirmSignature).toHaveCount(2);
+ await expect(confirmSignature.first()).toHaveText('Revoca conferma');
+ await expect(confirmSignature.last()).toHaveText('Revoca conferma');
+
+ await page.evaluate(async()=>{
+   const handle=pdfTrackingSnapshot.rows[0].pdf.handle;
+   const writer=await handle.createWritable();
+   await writer.write('%PDF-1.4\n% changed synthetic PDF\n%%EOF');
+   await writer.close();
+ });
+ await page.locator('#refreshPdfTracking').click();
+ await expect(confirmSignature.first()).toHaveText('Conferma firma DISP');
+ await expect(confirmSignature.last()).toHaveText('Revoca conferma');
+ await expect(page.locator('#pdfTrackingRows td').filter({hasText:'Conferma precedente · da verificare'})).toHaveCount(1);
 });
 for(const [width,height,language,dark,collapse] of [[1920,1080,'en',false,false],[1440,900,'fr',true,false],[1280,800,'it',false,true]]){
  test('visual evidence '+width+' '+language,async({page})=>{
