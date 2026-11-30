@@ -3,18 +3,20 @@ const {test,expect}=require('@playwright/test');
 test('annual FA budgets and new PRJ allocations persist in the master workbook',async({page})=>{
  await page.goto('/demo/index.html');
  await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true',{timeout:30000});
- const text=appropriation=>'FA\tHeading\t Appropriations \tCC\r\n\t\t\t\r\nDEMO-FA-1\tSynthetic FA\t €'+appropriation+' \tCC-100\r\nDEMO-FA-2\tSynthetic FA two\t€10.000,00\tCC-200';
+ const text=(year,appropriation)=>[
+   ['FA','Heading','Appropriations','CC','FiscalYear'],
+   ['DEMO-FA-1','Synthetic FA','€'+appropriation,'CC-100',year],
+   ['DEMO-FA-2','Synthetic FA two','€10.000,00','CC-200',year]
+ ].map(row=>row.join('\t')).join('\n');
  const budgetPage=page.locator('[data-page="faBudget"]');
  await budgetPage.click();
  await page.locator('#faBudgetImport summary').click();
  const importYear=async(year,appropriation)=>{
-   await page.locator('#faImportYear').fill(year);
-   await page.locator('#faImportPaste').fill(text(appropriation));
+   await page.locator('#faImportPaste').fill(text(year,appropriation));
    await page.locator('#faImportSubmit').click();
    await expect(page.locator('#faImportStatus')).toHaveText('Stanziamenti FA salvati nel file Excel.');
  };
  await importYear('2026','150.000,00');
- await page.locator('#faImportYear').fill('2027');
  await page.locator('#faImportPaste').clear();
  await page.evaluate(async()=>{
    const source=await writeFaMaster(await savedMasterHandle.getFile(),'budget',[
@@ -95,24 +97,40 @@ test('reads the FA and CS-Distribution sheets directly and shows only matched al
      const cells=new Map(rows.flatMap((row,r)=>row.map((value,c)=>[r+','+c,value])));
      return {cells,get:(row,col)=>cells.get(row+','+col)??''};
    };
-   const source=new Map([
-     ['FA',range([['FA','Heading','Appropriations','CC'],['DEMO-FA','Example work',10000,'DEMO-CC']])],
-     ['CS-Distribution',range([[' PO ','FA','FA-Description','\u00a0Amount\u00a0'],['1000000001','DEMO-FA','Example work',3000],['1000000001','MISSING-FA','Missing example',1000],['1000000001','','',2000]])]
-   ]);
-   const workbook={sheets:[...source.keys()].map(name=>({name})),read:sheet=>source.get(sheet.name)};
-   faData=await readFaMaster(workbook);
-   contractDetails=[{po:'1000000001',ref:'DEMO/CS001',sheetRow:2}];
+   const faHeaders=['FA','Heading','Appropriations','CC','FiscalYear'];
+   const distributionHeaders=['PO','FA','FA-Description',' Amount ','FiscalYear'];
+   const faRows=[['DEMO-FA','Example work',10000,'DEMO-CC',2026]];
+   const distributions=[
+     ['1000000001','DEMO-FA','Example work',3000,2026],
+     ['1000000001','MISSING-FA','Missing example',1000,2026],
+     ['1000000001','','',2000,2026]
+   ];
+   const read=(budget,distributions)=>readFaMaster({
+     sheets:[{name:'FA'},{name:'CS-Distribution'}],
+     read:sheet=>range(sheet.name==='FA'?budget:distributions)
+   });
+   const budget=[faHeaders,[],...faRows];
+   const allocation=[distributionHeaders,...distributions];
+   const missingColumn=await read([faHeaders.slice(0,-1),...faRows],allocation);
+   const missingYear=await read([faHeaders,[],faRows[0].slice(0,-1)],allocation);
+   const missingDistributionColumn=await read(budget,[distributionHeaders.slice(0,-1)]);
+   const invalidDistributionYear=await read(budget,[distributionHeaders,[...distributions[0].slice(0,-1),'unknown']]);
+   faData=invalidDistributionYear;
    masterLoaded=true;
    showPage('faBudget');
-   const dated=range([['FA','Heading','Appropriations','CC','FiscalYear'],['DEMO-FA','Example work',5000,'DEMO-CC',2027]]);
-   const datedData={...faData,budget:parseFaBudget(dated,'',true)};
-   return {error:faData.error,native:faData.native,inferred:templateFaView(datedData,'',contractDetails).allocations[0].year};
+   return {missingColumn,missingYear,missingDistributionColumn,invalidDistributionYear,valid:await read(budget,allocation)};
  });
- expect(loaded).toEqual({error:'',native:true,inferred:'2027'});
- await expect(page.locator('#faBudgetYear option')).toHaveText('Senza anno');
- await page.locator('#faTemplateYearLabel summary').click();
- await page.locator('#faTemplateYear').fill('2026');
- await page.locator('#faTemplateYear').blur();
+ expect(loaded.missingColumn.error).toBe('Colonna FiscalYear mancante in FA (riga 1).');
+ expect(loaded.missingYear.error).toBe('Esercizio mancante o non valido in FA (riga 3).');
+ expect(loaded.missingDistributionColumn.error).toBe('Colonna FiscalYear mancante in CS-Distribution (riga 1).');
+ expect(loaded.invalidDistributionYear.error).toBe('Esercizio mancante o non valido in CS-Distribution (riga 2).');
+ await expect(page.locator('#faBudgetEmpty')).toHaveText(loaded.invalidDistributionYear.error);
+ await expect(page.locator('#faBudgetRows tr')).toHaveCount(0);
+ await page.evaluate(valid=>{
+   faData=valid;
+   contractDetails=[{po:'1000000001',ref:'DEMO/CS001',sheetRow:2}];
+   renderFaBudget();
+ },loaded.valid);
  await expect(page.locator('#faBudgetYear')).toHaveValue('2026');
  const metrics=page.locator('#faBudgetMetrics strong');
  await expect(metrics.nth(1)).toContainText('3.000,00');
