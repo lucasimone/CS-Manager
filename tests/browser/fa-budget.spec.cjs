@@ -73,8 +73,8 @@ test('annual FA budgets and new PRJ allocations persist in the master workbook',
    return {names:w.sheets.map(x=>x.name),...(await readFaMaster(w))};
  });
  expect(saved.names).toEqual(expect.arrayContaining(['Contracts','CSM FA Budget','CSM FA Distribution']));
- expect(saved.budget).toHaveLength(4);
- expect(saved.allocations).toEqual([{year:'2026',fa:'DEMO-FA-1',cc:'CC-100',po:'0999000041',ref:'DEMO-CS-FA',cents:4200000}]);
+ expect(saved.budget.filter(row=>/^DEMO-FA-[12]$/.test(row.fa))).toHaveLength(4);
+ expect(saved.allocations.filter(row=>row.ref==='DEMO-CS-FA')).toEqual([{year:'2026',fa:'DEMO-FA-1',cc:'CC-100',po:'0999000041',ref:'DEMO-CS-FA',cents:4200000}]);
 });
 
 test('distributes only attributable spend and reconciles the annual total',async({page})=>{

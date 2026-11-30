@@ -43,5 +43,15 @@ for k,title in enumerate(titles,1):
                 else:c[(row,4)]=h;ns+=h
             c.update({(42,2):'TOTAL',(42,3):('SUM(D11:D41)',os),(42,4):('SUM(E11:E41)',ns),(43,3):('D42+E42',os+ns)})
             write(out/'2026'/f'{month:02d}'/f'CS{k:03d}'/f'resource-{k:02d}-{j+1:02d}.xlsx',{'TIMESHEET':c})
-write(out/'master.xlsx',{'Calendar':lib['synthetic_calendar'](),'Contracts':rows(contracts),'Persone e tariffe PO':rows(people)})
+funding={
+    1:[('DEMO-FA-WEB',65000),('DEMO-FA-DATA',42000)],
+    2:[('DEMO-FA-DATA',134000)],
+    3:[('DEMO-FA-VIS',161000)],
+    4:[('DEMO-FA-INT',105000),('DEMO-FA-WEB',83000)],
+    5:[('DEMO-FA-OPS',100000)],
+}
+distributions=[(contracts[k][1],contracts[k][0],fa,amount)
+    for k,allocations in funding.items() for fa,amount in allocations]
+write(out/'master.xlsx',{'Calendar':lib['synthetic_calendar'](),'Contracts':rows(contracts),
+    'Persone e tariffe PO':rows(people),**lib['synthetic_fa_sheets'](distributions)})
 print('Synthetic portfolio:',len(contracts)-1,'contracts,',len(people)-1,'resources')

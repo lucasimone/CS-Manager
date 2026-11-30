@@ -1,4 +1,16 @@
 const {test,expect}=require('@playwright/test');
+async function expectDemoFunding(page,committed,remaining){
+ await page.locator('[data-page="faBudget"]').click();
+ await expect(page.locator('#faBudgetYear')).toHaveValue('2026');
+ await expect(page.locator('#faBudgetRows tr')).toHaveCount(6);
+ const totals=page.locator('#faBudgetMetrics .metric strong');
+ await expect(totals.nth(0)).toContainText('2.000.000,00');
+ await expect(totals.nth(1)).toContainText(committed);
+ await expect(totals.nth(2)).toContainText(remaining);
+ const web=page.locator('#faBudgetRows tr').filter({hasText:'DEMO-FA-WEB'});
+ await web.locator('summary').click();
+ await expect(web.getByRole('button').filter({hasText:'1000000001 · DEMO/CS001'})).toBeVisible();
+}
 test('production preferences opens demo in a separate tab',async({page,context})=>{
  await page.goto('/');
  await page.locator('#workspacePreferences summary').click();
@@ -13,6 +25,8 @@ test('production preferences opens demo in a separate tab',async({page,context})
  await expect(page.locator('#demoBanner')).toHaveCount(0);
  await demo.locator('#workspacePreferences summary').click();
  await expect(demo.locator('#launchDemo')).not.toBeVisible();
+ await demo.locator('#workspacePreferences summary').click();
+ await expectDemoFunding(demo,'100.000,00','1.900.000,00');
  await demo.close();
 });
 test('expanded synthetic portfolio loads isolated data and varied operational states',async({page})=>{
@@ -28,6 +42,7 @@ test('expanded synthetic portfolio loads isolated data and varied operational st
  expect(snapshot.contracts).toBe(12);expect(snapshot.resources).toBe(40);expect(snapshot.months).toEqual(['2026-08','2026-09','2026-10']);
  expect(snapshot.validated).toBeGreaterThan(0);expect(snapshot.excluded).toBeGreaterThan(0);expect(snapshot.issues).toBeGreaterThan(0);expect(snapshot.unvalidated).toBeGreaterThan(0);
  expect(snapshot.localUser).toBe('production sentinel');expect(snapshot.localTheme).toBe('dark');
+ await expectDemoFunding(page,'690.000,00','1.310.000,00');
  await page.locator('[data-page="timesheets"]').click();
  await page.screenshot({path:'test-results/expanded-demo-timesheets.png',fullPage:true});
  await page.locator('[data-page="consumption"]').click();
