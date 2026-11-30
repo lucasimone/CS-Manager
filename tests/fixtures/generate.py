@@ -42,9 +42,26 @@ def synthetic_calendar():
         d=datetime.date(2026,1,1)+datetime.timedelta(days=i)
         data.append([d.strftime('%B'),(d-datetime.date(1899,12,30)).days,synthetic_hours(d),d.strftime('%A'), 'LU' if (d.month,d.day)==(8,17) else 'BR' if (d.month,d.day)==(9,16) else '', 'Synthetic local holiday' if (d.month,d.day) in {(8,17),(9,16)} else 'Synthetic closure' if (d.month,d.day)==(10,15) else ''])
     return rows(data)
+def synthetic_fa_sheets(distributions):
+    budget=[
+        ('DEMO-FA-WEB','Web services',500000,'DEMO-CC-DIGITAL'),
+        ('DEMO-FA-DATA','Data platforms',450000,'DEMO-CC-DIGITAL'),
+        ('DEMO-FA-VIS','Visitor services',350000,'DEMO-CC-SERVICES'),
+        ('DEMO-FA-INT','Integration',300000,'DEMO-CC-DIGITAL'),
+        ('DEMO-FA-OPS','Operations',250000,'DEMO-CC-SERVICES'),
+        ('DEMO-FA-ARC','Archives',150000,'DEMO-CC-SERVICES'),
+    ]
+    centres={fa:cc for fa,_,_,cc in budget}
+    return {
+        'CSM FA Budget':rows([['Year','FA','Heading','Appropriations','CC'],
+            *([2026,fa,heading,amount,cc] for fa,heading,amount,cc in budget)]),
+        'CSM FA Distribution':rows([['Year','FA','CC','PO','CS','Amount'],
+            *([2026,fa,centres[fa],po,ref,amount] for po,ref,fa,amount in distributions)]),
+    }
 ref='DEMO/CS001'
 po='1000000001'
-write(ROOT/'master.xlsx',{'Calendar':synthetic_calendar(),'Contracts':rows([['CS','PO','VALID_FROM','VALID_TO','FTU','Owner','BUDGET','Available','TYPE','Status','TITLE'],[ref,po,'2026-01-01','2026-12-31',2,'Demo',100000,90000,'TM','Active','Synthetic contract']]),'Persone e tariffe PO':rows([['Profilo','Nome e cognome','PO','PM','Tariffa NS / ora','Tariffa OS / ora','Contratto','Foglio origine','Riga origine','Note','Active','Contractor'],['DEV','Demo Standard',po,'Demo PM',40,60,ref,'',0,'','yes','Demo company'],['DEV','Demo Vtwo',po,'Demo PM',40,60,ref,'',0,'','yes','Demo company']])})
+write(ROOT/'master.xlsx',{'Calendar':synthetic_calendar(),'Contracts':rows([['CS','PO','VALID_FROM','VALID_TO','FTU','Owner','BUDGET','Available','TYPE','Status','TITLE'],[ref,po,'2026-01-01','2026-12-31',2,'Demo',100000,90000,'TM','Active','Synthetic contract']]),'Persone e tariffe PO':rows([['Profilo','Nome e cognome','PO','PM','Tariffa NS / ora','Tariffa OS / ora','Contratto','Foglio origine','Riga origine','Note','Active','Contractor'],['DEV','Demo Standard',po,'Demo PM',40,60,ref,'',0,'','yes','Demo company'],['DEV','Demo Vtwo',po,'Demo PM',40,60,ref,'',0,'','yes','Demo company']]),
+    **synthetic_fa_sheets([(po,ref,'DEMO-FA-WEB',60000),(po,ref,'DEMO-FA-DATA',40000)])})
 def timesheet(v2=False,wrong=False,formula_missing=False):
     c={
         (0,1):'TIME SHEET FORM',(1,1):'Duly signed time sheet form',

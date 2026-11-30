@@ -1,4 +1,4 @@
-# CS-Manager 2.9.1: user guide
+# CS-Manager 2.11.0: user guide
 
 Open `index.html` (identified by the CS-Manager icon in the browser tab) and configure the contract workbook and timesheet folder in **Settings**. See `INSTALLATION.md` for setup and permissions. The application reads selected files locally in your browser.
 
@@ -11,6 +11,16 @@ A blank template contains the expected sheets and headers, but no contracts, res
 Use **Contracts** to browse contracts and open a dedicated page to view, create or edit one. Saving writes to the selected workbook after the browser grants access. The contract page shows associated resources, planned NS and OS hours, rates, calculated costs and comparisons with budget and FTU. New resources can use suggestions from existing people and profiles. A newly added resource may also need manual integration in the workbook's PO sheet. Recalculate and review the workbook in Excel after changes, especially where formulas or queries are involved.
 
 **Profiles and rates** summarizes available people and rates and provides filters for contractor, project manager and status. Contract consumption includes cost, remaining budget, monthly and per-person views, and projections based on available data. Forecasts are estimates and can be incomplete when source information is missing.
+
+## FA budget and funding
+
+Open **FA budget → Import FA appropriations**. Specify the budget year, then select the source workbook and sheet or paste the four columns from Excel. Use the headers **FA**, **Heading**, **Appropriations** and **CC**. Blank rows are ignored. Reimporting a year updates matching FA and cost centre pairs and retains rows outside the import.
+
+In **Contracts**, create or edit the project’s PO and enter its CS reference and total budget. Add a row under **FA distribution** for each year, FA and cost centre. The **Unallocated** amount is the PO budget less the amounts assigned across all years. You can save a partial distribution and return to it later. For a new PRJ with Pending status, leave the PO empty to save it under a temporary PO. The distribution follows the final PO. The **Budget** tab on the contract shows the saved distribution.
+
+The annual FA table shows appropriations, commitments, the balance available to commit and the underlying PO and CS entries. **Estimated timesheet spend** uses available validated timesheets and apportions their cost by funded shares. For a partially funded PO with commitments in one year, costs attributable to the still-unallocated share are shown separately. Partial multi-year distributions leave costs unallocated until the annual split can be determined. The estimated spend is a reporting figure and is not posted as an accounting entry.
+
+The selected contracts workbook stores these data in **CSM FA Budget** and **CSM FA Distribution**. Save from Chrome or Edge with write access to the workbook. Importing appropriation data does not change the source sheet.
 
 ## Timesheet checks
 

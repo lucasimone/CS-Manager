@@ -1,5 +1,10 @@
 # CS-Manager changelog
 
+## 2.11.0 — Annual FA budget
+
+- Import annual appropriations from Excel and view committed and available amounts by FA and cost centre.
+- Assign FA funding when creating or editing a PO and trace commitments and estimated timesheet spend back to the PO and CS.
+
 ## 2.9.1 — Full A4 timesheet template
 
 - Reserve space for the signature section and refit the complete template when the browser switches to print layout.
