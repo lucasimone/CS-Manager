@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.9.1 — Full A4 timesheet template
+
+- Reserve space for the signature section and refit the complete template when the browser switches to print layout.
+
 ## 2.9.0 — PDF signature detection
 
 - Detect embedded digital signatures during the PDF scan and display reported signer names when available.

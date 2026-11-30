@@ -1,4 +1,4 @@
-# CS-Manager 2.9.0: user guide
+# CS-Manager 2.9.1: user guide
 
 Open `index.html` (identified by the CS-Manager icon in the browser tab) and configure the contract workbook and timesheet folder in **Settings**. See `INSTALLATION.md` for setup and permissions. The application reads selected files locally in your browser.
 
@@ -42,7 +42,7 @@ Use the button in the top bar, to the right of the sidebar, to collapse or reope
 
 ## PDF from the browser
 
-For a saved, validated timesheet, select **Print PDF from browser** and choose A4 portrait and Save as PDF in the print dialog. Standard forms are reconstructed in a portrait layout with the heading, daily hours, totals and signature spaces; the standard form uses the embedded PDF_TEMPLATE workbook for its labels and layout and fills it with the validated timesheet values; technical column K is excluded; V2 timesheets are also mapped to the template, combining on-site and near-site additional hours in the corresponding categories; refer to the source for that breakdown. Other layouts use a generic table. The A4 form uses 16 mm top and bottom margins and 8 mm side margins; a physical printer may require wider margins. Check the values and one-page A4 preview against the workbook: formatting can differ, formula values may be unavailable, and signatures are not added. The timesheet is not modified.
+For a saved, validated timesheet, select **Print PDF from browser** and choose A4 portrait and Save as PDF in the print dialog. Standard forms are reconstructed in a portrait layout with the heading, daily hours, totals and signature spaces; the standard form uses the embedded PDF_TEMPLATE workbook for its labels and layout and fills it with the validated timesheet values; technical column K is excluded; V2 timesheets are also mapped to the template, combining on-site and near-site additional hours in the corresponding categories; refer to the source for that breakdown. Other layouts use a generic table. The A4 form uses 12 mm top and bottom margins and 8 mm side margins; a physical printer may require wider margins. Check the values and one-page A4 preview against the workbook: formatting can differ, formula values may be unavailable, and signatures are not added. The timesheet is not modified.
 
 ## Release history
 
