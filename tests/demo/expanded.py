@@ -8,7 +8,14 @@ out=Path(__file__).resolve().parent/'generated'
 if out.exists():shutil.rmtree(out)
 contracts=[['CS','PO','VALID_FROM','VALID_TO','FTU','Owner','BUDGET','Available','TYPE','Status','TITLE']]
 people=[['Profilo','Nome e cognome','PO','PM','Tariffa NS / ora','Tariffa OS / ora','Contratto','Foglio origine','Riga origine','Note','Active','Contractor','Ore previste NS','Ore previste OS','Gestione risorsa']]
-titles=['Web portal','Data catalogue','Visitor services','Search platform','Reporting','Identity services','Content platform','Metadata services','Integration hub','Operations support','Analytics','Archive services']
+titles=[
+    'Frozen — animation production', 'The Lion King — digital restoration',
+    'Moana — localisation and dubbing', 'Encanto — picture and sound mastering',
+    'Beauty and the Beast — accessibility versions', 'Aladdin — subtitle review',
+    'Mulan — colour grading', 'Lilo & Stitch — archive digitisation',
+    'Tangled — audio quality control', 'Hercules — distribution mastering',
+    'The Little Mermaid — metadata review', 'Dumbo — archival preservation',
+]
 profiles=['DEV','QA','BA','PM']
 for k,title in enumerate(titles,1):
     ref=f'DEMO/CS{k:03d}'
@@ -43,15 +50,29 @@ for k,title in enumerate(titles,1):
                 else:c[(row,4)]=h;ns+=h
             c.update({(42,2):'TOTAL',(42,3):('SUM(D11:D41)',os),(42,4):('SUM(E11:E41)',ns),(43,3):('D42+E42',os+ns)})
             write(out/'2026'/f'{month:02d}'/f'CS{k:03d}'/f'resource-{k:02d}-{j+1:02d}.xlsx',{'TIMESHEET':c})
-funding={
-    1:[('DEMO-FA-WEB',65000),('DEMO-FA-DATA',42000)],
-    2:[('DEMO-FA-DATA',134000)],
-    3:[('DEMO-FA-VIS',161000)],
-    4:[('DEMO-FA-INT',105000),('DEMO-FA-WEB',83000)],
-    5:[('DEMO-FA-OPS',100000)],
+film_budgets={
+    'DEMO-FA-ANIM':('Animation production',500000,'DEMO-CC-PRODUCTION'),
+    'DEMO-FA-RESTORATION':('Digital restoration',450000,'DEMO-CC-POST'),
+    'DEMO-FA-LOCALISATION':('Localisation and dubbing',350000,'DEMO-CC-POST'),
+    'DEMO-FA-MASTERING':('Picture and sound mastering',300000,'DEMO-CC-POST'),
+    'DEMO-FA-ACCESS':('Accessibility',250000,'DEMO-CC-POST'),
+    'DEMO-FA-ARCHIVE':('Film archive',150000,'DEMO-CC-PRODUCTION'),
 }
-distributions=[(contracts[k][1],contracts[k][0],fa,amount)
-    for k,allocations in funding.items() for fa,amount in allocations]
+funding={
+    1:[('DEMO-FA-ANIM',65000),('DEMO-FA-RESTORATION',42000)],
+    2:[('DEMO-FA-RESTORATION',134000)],
+    3:[('DEMO-FA-LOCALISATION',161000)],
+    4:[('DEMO-FA-MASTERING',105000),('DEMO-FA-ANIM',83000)],
+    5:[('DEMO-FA-ACCESS',215000)],
+}
+budget_rows=[['FA','Heading','Appropriations','CC','FiscalYear']]
+budget_rows.extend([fa,heading,amount,cc,2026] for fa,(heading,amount,cc) in film_budgets.items())
+distribution_rows=[['PO','FA','FA-Description','Amount','FiscalYear','CC','CS']]
+for k,allocations in funding.items():
+    ref,po=contracts[k][:2]
+    for fa,amount in allocations:
+        heading,_,cc=film_budgets[fa]
+        distribution_rows.append([po,fa,heading,amount,2026,cc,ref])
 write(out/'master.xlsx',{'Calendar':lib['synthetic_calendar'](),'Contracts':rows(contracts),
-    'Persone e tariffe PO':rows(people),**lib['synthetic_fa_sheets'](distributions)})
+    'Persone e tariffe PO':rows(people),'FA':rows(budget_rows),'CS-Distribution':rows(distribution_rows)})
 print('Synthetic portfolio:',len(contracts)-1,'contracts,',len(people)-1,'resources')

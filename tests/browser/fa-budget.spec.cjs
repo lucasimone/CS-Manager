@@ -110,6 +110,7 @@ test('reads the FA and CS-Distribution sheets directly and shows only matched al
  });
  expect(loaded).toEqual({error:'',native:true,inferred:'2027'});
  await expect(page.locator('#faBudgetYear option')).toHaveText('Senza anno');
+ await page.locator('#faTemplateYearLabel summary').click();
  await page.locator('#faTemplateYear').fill('2026');
  await page.locator('#faTemplateYear').blur();
  await expect(page.locator('#faBudgetYear')).toHaveValue('2026');

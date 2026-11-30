@@ -1,4 +1,4 @@
-# CS-Manager 2.13.0: user guide
+# CS-Manager 2.14.0: user guide
 
 Open `index.html` (identified by the CS-Manager icon in the browser tab) and configure the contract workbook and timesheet folder in **Settings**. See `INSTALLATION.md` for setup and permissions. The application reads selected files locally in your browser.
 
@@ -14,7 +14,10 @@ Use **Contracts** to browse contracts and open a dedicated page to view, create 
 
 ## FA budget and funding
 
-If the contracts workbook contains **FA** and **CS-Distribution**, CS-Manager reads those sheets directly. **FA** supplies the FA code, Heading, Appropriations and CC. **CS-Distribution** supplies PO, FA, FA-Description and Amount. Use **FiscalYear** or **Year** for multi-year data. A distribution without a year uses the year of its matching FA if that year is unique. Use **Year for sheets without a year** for unassigned years in the current view. Provide **CC** in CS-Distribution when a FA occurs in more than one cost centre. CS-Manager associates a PO with its CS when the contract reference is unique.
+In **Settings**, download the blank Excel template with **Contracts**, **Persone e tariffe PO**, **Calendar**, **FA** and **CS-Distribution**. Enter fiscal years in the budget and distribution sheets. The public demo includes a downloadable sample workbook with fictional contracts and budgets based on Disney film projects.
+
+
+If the contracts workbook contains **FA** and **CS-Distribution**, CS-Manager reads those sheets directly. **FA** supplies the FA code, Heading, Appropriations and CC. **CS-Distribution** supplies PO, FA, FA-Description and Amount. Use **FiscalYear** or **Year** for multi-year data. A distribution without a year uses the year of its matching FA if that year is unique. Open **Excel rows without a budget year** to select a temporary budget year for the current view. Provide **CC** in CS-Distribution when a FA occurs in more than one cost centre. CS-Manager associates a PO with its CS when the contract reference is unique.
 
 Filter by year or cost centre and search by FA, PO or CS. The annual view shows appropriations, commitments to contracts and available balances. Select a FA code to see the amounts assigned to each PO and CS. The balance equals appropriations less matching allocations. Amounts without a FA or matching appropriation appear separately.
 

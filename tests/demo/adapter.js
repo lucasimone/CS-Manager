@@ -34,11 +34,19 @@ function decodeDemo(value){return Uint8Array.from(atob(value),c=>c.charCodeAt(0)
 async function startDemo(){
  const banner=document.createElement('div');
  banner.id='demoBanner';banner.setAttribute('role','status');
- banner.style.cssText='position:relative;z-index:1;padding:6px 12px;background:#573d91;color:white;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 12px system-ui';
- const label=document.createElement('span');label.textContent='DEMO / QA — synthetic data only · changes reset on reload';
+ banner.style.cssText='position:relative;z-index:1;padding:6px 12px;background:#573d91;color:white;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;font:600 12px system-ui';
+ const label=document.createElement('span');label.textContent=demoExpanded?'Demo · Disney film projects · fictional contracts and budgets':'DEMO / QA — synthetic data only · changes reset on reload';
  const reset=document.createElement('button');reset.id='demoReset';reset.textContent='Reset demo';reset.style.cssText='background:white;color:#573d91;padding:3px 10px;border:0;border-radius:4px';
  reset.onclick=()=>{if(confirm('Reset synthetic demo data?'))location.reload()};
- const exit=document.createElement('a');exit.id='demoExit';exit.href='../';exit.target='_blank';exit.rel='noopener noreferrer';exit.textContent='Open production';exit.style.cssText='color:white;text-decoration:underline';banner.append(label,exit,reset);document.body.prepend(banner);
+ const exit=document.createElement('a');exit.id='demoExit';exit.href='../';exit.target='_blank';exit.rel='noopener noreferrer';exit.textContent='Open production';exit.style.cssText='color:white;text-decoration:underline';banner.append(label,exit,reset);
+ if(demoExpanded){
+   const download=document.createElement('button');
+   download.id='demoDownloadWorkbook';download.textContent='Download sample Excel';download.style.cssText=reset.style.cssText;
+   download.onclick=()=>downloadWorkbook(new Blob([decodeDemo(demoFixtures['master.xlsx'])],
+     {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'CS-Manager-demo-film.xlsx');
+   banner.insertBefore(download,exit);
+ }
+ document.body.prepend(banner);
  document.title='CS-Manager — DEMO / QA';
  for(const id of ['pickMaster','pickDirectory','reconnectMaster','reconnectDirectory','master','yearFolder','files','folder','nativeMasterLabel']){
    const node=$('#'+id);if(!node)continue;
