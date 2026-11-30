@@ -24,15 +24,15 @@ for(const theme of ['light','dark']){
    await page.locator('#workspacePreferences summary').click();
   }
   const tabs=page.locator('.contract-tabs [role="tab"]');
-  await expect(tabs).toHaveCount(4);
-  for(let selected=0;selected<4;selected++){
+  await expect(tabs).toHaveCount(5);
+  for(let selected=0;selected<5;selected++){
    await tabs.nth(selected).click();
    await page.locator('#contractReadTitle').hover();
    const active=await tabColors(tabs.nth(selected));
    expect(active.opaque).toBe(true);
    expect(active.contrast).toBeGreaterThanOrEqual(4.5);
    await expect(tabs.nth(selected)).toHaveAttribute('aria-selected','true');
-   for(let i=0;i<4;i++){
+   for(let i=0;i<5;i++){
     if(i===selected)continue;
     const inactive=await tabColors(tabs.nth(i));
     expect(inactive.opaque).toBe(true);

@@ -1,4 +1,4 @@
-# CS-Manager 2.12.0: user guide
+# CS-Manager 2.13.0: user guide
 
 Open `index.html` (identified by the CS-Manager icon in the browser tab) and configure the contract workbook and timesheet folder in **Settings**. See `INSTALLATION.md` for setup and permissions. The application reads selected files locally in your browser.
 
@@ -16,17 +16,15 @@ Use **Contracts** to browse contracts and open a dedicated page to view, create 
 
 If the contracts workbook contains **FA** and **CS-Distribution**, CS-Manager reads those sheets directly. **FA** supplies the FA code, Heading, Appropriations and CC. **CS-Distribution** supplies PO, FA, FA-Description and Amount. Use **FiscalYear** or **Year** for multi-year data. A distribution without a year uses the year of its matching FA if that year is unique. Use **Year for sheets without a year** for unassigned years in the current view. Provide **CC** in CS-Distribution when a FA occurs in more than one cost centre. CS-Manager associates a PO with its CS when the contract reference is unique.
 
-Filter by year or cost centre and search by FA, PO or CS. Available to commit equals appropriations less matching allocations. Amounts without a FA or without a matching appropriation are shown separately. In this workbook format, maintain the inputs in Excel and reload the workbook to see updates.
+Filter by year or cost centre and search by FA, PO or CS. The annual view shows appropriations, commitments to contracts and available balances. Select a FA code to see the amounts assigned to each PO and CS. The balance equals appropriations less matching allocations. Amounts without a FA or matching appropriation appear separately.
+
+Create the CS, define its resources and enter the final contract amount after receiving the offer. Open the contract's **FA funding** tab, choose **Edit FA funding**, and add each year, FA and amount. The app saves the distribution when it equals the CS amount exactly and any new allocations fit the corresponding FA balances. Save from Chrome or Edge with write access to the workbook.
+
+The app saves distributions in **CSM FA Distribution**. A saved distribution supplies the allocations for its PO and CS in place of the corresponding rows from **CS-Distribution**. Other POs continue to use their existing allocations. Enter the fiscal year in the **FA** worksheet before funding a contract. For a Pending PRJ, its funding carries over when the temporary PO is replaced.
 
 ### Workbook without the FA template
 
-Open **FA budget → Import FA appropriations**. Specify the budget year, then select the source workbook and sheet or paste the four columns from Excel. Use the headers **FA**, **Heading**, **Appropriations** and **CC**. Blank rows are ignored. Reimporting a year updates matching FA and cost centre pairs and retains rows outside the import.
-
-In **Contracts**, create or edit the project’s PO and enter its CS reference and total budget. Add a row under **FA distribution** for each year, FA and cost centre. The **Unallocated** amount is the PO budget less the amounts assigned across all years. You can save a partial distribution and return to it later. For a new PRJ with Pending status, leave the PO empty to save it under a temporary PO. The distribution follows the final PO. The **Budget** tab on the contract shows the saved distribution.
-
-The annual FA table shows appropriations, commitments, the balance available to commit and the underlying PO and CS entries. **Estimated timesheet spend** uses available validated timesheets and apportions their cost by funded shares. For a partially funded PO with commitments in one year, costs attributable to the still-unallocated share are shown separately. Partial multi-year distributions leave costs unallocated until the annual split can be determined. The estimated spend is a reporting figure and is not posted as an accounting entry.
-
-The selected contracts workbook stores these data in **CSM FA Budget** and **CSM FA Distribution**. Save from Chrome or Edge with write access to the workbook. Importing appropriation data does not change the source sheet.
+Open **FA budget → Import FA appropriations**. Specify the budget year, then select the source workbook and sheet or paste the four columns from Excel. Use the headers **FA**, **Heading**, **Appropriations** and **CC**. Reimporting a year updates matching FA and cost centre pairs in **CSM FA Budget**.
 
 ## Timesheet checks
 

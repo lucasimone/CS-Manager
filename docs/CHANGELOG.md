@@ -1,5 +1,10 @@
 # CS-Manager changelog
 
+## 2.13.0 — Contract FA funding
+
+- Show appropriations, commitments and available balances and open per-FA contract details on demand.
+- Edit allocations in the contract’s FA funding tab and check that they add up to the CS amount before saving.
+
 ## 2.12.0 — FA workbook template
 
 - Read annual appropriations and PO funding directly from the FA and CS-Distribution sheets. Show available balances and amounts without a matching appropriation.

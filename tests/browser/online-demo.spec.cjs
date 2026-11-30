@@ -8,8 +8,9 @@ async function expectDemoFunding(page,committed,remaining){
  await expect(totals.nth(1)).toContainText(committed);
  await expect(totals.nth(2)).toContainText(remaining);
  const web=page.locator('#faBudgetRows tr').filter({hasText:'DEMO-FA-WEB'});
- await web.locator('summary').click();
- await expect(web.getByRole('button').filter({hasText:'1000000001 · DEMO/CS001'})).toBeVisible();
+ await web.locator('[data-fa-usage]').click();
+ await expect(page.locator('#faUsageRows tr').filter({hasText:'1000000001'})).toContainText('DEMO/CS001');
+ await page.keyboard.press('Escape');
 }
 test('production preferences opens demo in a separate tab',async({page,context})=>{
  await page.goto('/');
