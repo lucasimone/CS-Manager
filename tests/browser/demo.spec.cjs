@@ -123,14 +123,16 @@ test('isolated demo validates both timesheets and prepares financial summary',as
  await confirmSent.click();
  await expect(history).toContainText('Invio dichiarato');
  await expect(history).toContainText('demo@example.invalid');
- await expect(history.locator('time[datetime=+iso+]').first()).toHaveText(display);
+ await expect(history.locator('tbody time').first()).toHaveAttribute('datetime',iso);
+ await expect(history.locator('tbody time').first()).toHaveText(display);
  expect((await page.evaluate(()=>window.signatureSteps)).slice(0,2)).toEqual(['readwrite','verify']);
 
  await confirmSent.click();
  await expect(trackingStatus).toHaveText('Questa consegna è già registrata.');
  await expect(history.locator('tbody tr')).toHaveCount(1);
  await page.locator('#reloadFinancialHistory').click();
- await expect(history.locator('time[datetime=+iso+]').first()).toHaveText(display);
+ await expect(history.locator('tbody time').first()).toHaveAttribute('datetime',iso);
+ await expect(history.locator('tbody time').first()).toHaveText(display);
  await page.screenshot({path:'test-results/demo-delivery-validated.png',fullPage:true});
  await page.reload();
  await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true');
