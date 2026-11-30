@@ -187,3 +187,21 @@ test('financial delivery refuses invalidated signature and future timestamps',as
  await store.savePdfConfirmation({...signArgs,expected:sign,signed:false});
  await assert.rejects(store.recordDelivery(d),/firma modificata/);
 });
+
+test('closed month snapshots are shared and a revoked validation stops them being reused',async()=>{
+ const {store,dir,args}=setup();
+ const saved=await store.save(args);
+ const closure={month:'2026-10',rows:[{
+  controlPath:args.path,controlValidated:true,controlSourceHash:args.expectedSourceHash,controlRevision:saved.revision
+ }]};
+ await store.closeMonth(dir,closure);
+ const state=await store.readMonthClosures(dir);
+ assert.equal(state.current['10'].month,'2026-10');
+ await store.save({...args,expectedRevision:saved.revision,validated:false});
+ const stale=await store.readMonthClosures(dir);
+ assert.equal(stale.current['10'],undefined);
+ const analysis=await store.beginAnalysis(dir,[],true,stale.snapshot);
+ analysis.batch.setMonthClosures(stale.saved,{});
+ await analysis.batch.commit();
+ assert.deepEqual(Object.keys((await store.readMonthClosures(dir)).saved),[]);
+});

@@ -1,5 +1,10 @@
 # CS-Manager changelog
 
+## 2.8.0 — Saved validations and closed months
+
+- Retain saved validation and manual decisions when the source timesheet and its checks are unchanged, even after edits to unrelated contract data.
+- Close fully reviewed months, include their saved results in annual totals, and skip their source folders during normal analysis. Use Analyze all to reread them.
+
 ## 2.7.6 — Interface language coverage
 
 - Localize timesheet preview labels, navigation, check summaries, and status messages in English and French.
