@@ -1,5 +1,10 @@
 # CS-Manager changelog
 
+## 2.14.0 — FA template and film demo
+
+- Add Calendar, FA and CS-Distribution to the downloadable Excel template.
+- Clarify the optional year picker and provide a film-themed workbook in the public demo.
+
 ## 2.13.0 — Contract FA funding
 
 - Show appropriations, commitments and available balances and open per-FA contract details on demand.
