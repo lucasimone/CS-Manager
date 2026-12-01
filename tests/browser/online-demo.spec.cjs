@@ -80,5 +80,5 @@ test('the Settings download provides the blank master workbook with fiscal-year 
  },(await readFile(await download.path())).toString('base64'));
  expect(Object.keys(sheets)).toEqual(['Contracts','Persone e tariffe PO','Calendar','FA','CS-Distribution']);
  expect(sheets.FA).toEqual(['FA','Heading','Appropriations','CC','FiscalYear']);
- expect(sheets['CS-Distribution']).toContain('FiscalYear');
+ expect(sheets['CS-Distribution']).toEqual(['PO','FA','FA-Description','Amount','CC','CS']);
 });

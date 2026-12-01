@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.16.1 — CS distribution fiscal year
+
+- Resolve undated CS distributions using the contract start year and flag allocations that cannot be matched.
+
 ## 2.16.0 — Timesheet task descriptions
 
 - Require a task description on each row with recorded hours and link missing descriptions to the Excel preview. Preserve saved validations for unchanged timesheets that pass the check.
