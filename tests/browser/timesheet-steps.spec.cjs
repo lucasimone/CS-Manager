@@ -79,3 +79,36 @@ test('revoking validation requires confirmation and blocks printing and DISP aga
  await expect(page.locator('[data-timesheet-step="disp"]')).toBeDisabled();
  await expect(page.locator('#validateTimesheet')).toBeEnabled();
 });
+
+test('all steps keep their actions reachable on tablet and phone in both themes',async({page})=>{
+ await page.setViewportSize({width:768,height:900});
+ await openTimesheet(page);
+ await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+ await page.addStyleTag({content:'*, *::before, *::after { transition: none !important }'});
+ const audit=async()=>{
+  for(const [width,theme] of [[768,'light'],[390,'dark']]){
+   await page.setViewportSize({width,height:900});
+   await page.evaluate(theme=>{document.documentElement.dataset.theme=theme},theme);
+   const report=await page.evaluate(async()=>{
+    const result=await axe.run('#timesheetDetailView',{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa']});
+    return {viewport:document.documentElement.clientWidth,pageWidth:document.documentElement.scrollWidth,
+      violations:result.violations.map(v=>({rule:v.id,targets:v.nodes.map(n=>[n.target,n.failureSummary])}))};
+   });
+   expect(report.pageWidth).toBe(report.viewport);
+   expect(report.violations).toEqual([]);
+  }
+ };
+ await audit();
+ const validate=page.locator('#validateTimesheet');
+ expect((await validate.boundingBox()).height).toBeGreaterThanOrEqual(44);
+ await validate.click();
+ await expect(page.locator('#timesheetPrintPreview table').first()).toBeVisible();
+ await audit();
+ const print=page.locator('#browserPdf'),continueToDisp=page.locator('#goToDisp');
+ expect((await print.boundingBox()).height).toBe((await continueToDisp.boundingBox()).height);
+ await continueToDisp.click();
+ await page.locator('#dispId').fill('123456');
+ await page.locator('#saveDisp').click();
+ await expect(page.locator('#dispLink a')).toBeVisible();
+ await audit();
+});
