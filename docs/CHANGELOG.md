@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.20.3 — Contrast and keyboard accessibility
+
+Improve navigation, settings and email preview contrast. Make the analysis log keyboard-scrollable and require the accessibility checks in browser CI.
+
 ## 2.20.2 — Excel save conflict recovery
 
 Use one guarded write path for contracts, resources and FA and identify new backups by file.
