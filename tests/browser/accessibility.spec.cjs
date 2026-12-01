@@ -44,6 +44,19 @@ test('analysis log can be reached and scrolled with the keyboard',async({page})=
  await page.keyboard.press('End');
  await expect.poll(()=>log.evaluate(element=>element.scrollTop)).toBeGreaterThan(0);
 });
+test('profiles and rates can be reached and scrolled with the keyboard when the table overflows',async({page})=>{
+ await page.setViewportSize({width:768,height:900});
+ await ready(page);
+ await page.locator('[data-page="profiles"]').click();
+ const table=page.locator('#profilesView > .tablewrap');
+ expect(await table.evaluate(element=>element.scrollWidth-element.clientWidth)).toBeGreaterThan(0);
+ await page.locator('#profileStatus').focus();
+ await page.keyboard.press('Tab');
+ await expect(table).toBeFocused();
+ await expect(table).toHaveCSS('outline-style','solid');
+ await page.keyboard.press('ArrowRight');
+ await expect.poll(()=>table.evaluate(element=>element.scrollLeft)).toBeGreaterThan(0);
+});
 test('representative pages pass automated WCAG accessibility rules',async({page})=>{
  await ready(page);await page.addScriptTag({path:axe});
  await page.addStyleTag({content:'*, *::before, *::after { transition: none !important }'});
