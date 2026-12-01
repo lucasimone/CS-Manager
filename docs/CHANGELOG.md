@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.22.3 — Preferences footer
+
+Show Preferences as a plain sidebar row beneath a single divider.
+
 ## 2.22.2 — Compact icon rail
 
 Fit navigation to shorter windows and show only a centered settings icon in the collapsed footer.
