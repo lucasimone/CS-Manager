@@ -1,4 +1,4 @@
-# CS-Manager 2.18.0: user guide
+# CS-Manager 2.19.0: user guide
 
 Open `index.html` (identified by the CS-Manager icon in the browser tab) and configure the contract workbook and timesheet folder in **Settings**. See `INSTALLATION.md` for setup and permissions. The application reads selected files locally in your browser.
 
@@ -139,3 +139,5 @@ After each run, open **Log** and look for the **Analysis timings** entry. It rep
 The analysis log also shows **Annual control archive size**. Existing control archives remain readable and become compact the next time the app saves a change. Exclusions, saved validations and history are preserved.
 
 After generating the validated PDF, enter the numeric DISP request ID in Timesheet Detail and save it. The ID opens the request in DISP from both the detail and Delivery. Signature confirmation remains manual.
+
+Direct workbook saves retain the three most recent pre-save copies per filename in this browser profile. Open Settings → Excel backups with the workbook selected to download a copy. Clearing site data removes these backups.
