@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.20.0 — Workbook reload indicator
+
+Show a status banner while reopening the saved workbook, including after a page refresh.
+
 ## 2.19.2 — Excel FA amount precision
 
 Read numeric Excel amounts at cent precision in budgets and distributions.
