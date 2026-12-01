@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.23.0 — Compact preferences
+
+Choose a language by name, select either theme directly, and open the changelog from the labeled version row.
+
 ## 2.22.4 — Preferences alignment
 
 Center the gear and label together in the sidebar footer.
