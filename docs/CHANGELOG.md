@@ -1,5 +1,10 @@
 # CS-Manager changelog
 
+## 2.17.2 — Planned cost comparison and FA budget precision
+
+- Compare complete costs for resources entered in CS-Manager and flag missing PO sheet links separately.
+- Round numeric Excel budgets to cents before validating FA allocations.
+
 ## 2.17.1 — FA allocation saving
 
 - Show allocation validation errors next to Save and download an updated workbook when direct saving is unavailable.

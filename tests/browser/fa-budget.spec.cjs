@@ -176,6 +176,15 @@ test('saves an app distribution over a native Excel distribution without countin
  });
  await page.locator('[data-page="contracts"]').click();
  await page.locator('#contractRows [data-contract-row]').first().click();
+ await page.evaluate(()=>{
+   editingContract.budget=100000.00000000001;
+   const resources=roster.filter(row=>row.po===editingContract.po);
+   for(const resource of resources)Object.assign(resource,{maxNS:1250,maxOS:0,appManaged:true});
+   renderContractBudgetCheck(editingContract,resources);
+ });
+ await page.locator('#contractBudgetTab').click();
+ await expect(page.locator('#contractBudgetCheck')).toContainText('Il costo previsto coincide con il budget.');
+ await expect(page.locator('#contractBudgetCheck')).toContainText('non sono collegate alle righe del foglio PO');
  await page.locator('#contractFundingTab').click();
  await page.locator('#editFaFunding').click();
  const amounts=page.locator('[data-fa-amount]');
