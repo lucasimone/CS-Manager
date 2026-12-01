@@ -179,7 +179,7 @@ test('saves an app distribution over a native Excel distribution without countin
  await page.evaluate(()=>{
    editingContract.budget=100000.00000000001;
    const resources=roster.filter(row=>row.po===editingContract.po);
-   for(const resource of resources)Object.assign(resource,{maxNS:1250,maxOS:0,appManaged:true});
+   for(const resource of resources)Object.assign(resource,{maxNS:1250,maxOS:0,appManaged:true,row:null});
    renderContractBudgetCheck(editingContract,resources);
  });
  await page.locator('#contractBudgetTab').click();
