@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.19.0 — Rolling Excel backups
+
+Keep three downloadable pre-save copies and rebuild the XLSX archive without obsolete local entries.
+
 ## 2.18.0 — DISP request links
 
 Save the DISP request ID in Timesheet Detail and open it from Delivery.
