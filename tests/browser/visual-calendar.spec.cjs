@@ -27,6 +27,7 @@ test('calendar links preserve the reporting month',async({page})=>{
  await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true',{timeout:30000});
  await page.locator('[data-page="timesheets"]').click();
  await page.locator('#rows button[data-i]').first().click();
+ await page.locator('#timesheetCalendarMetrics summary').click();
  await page.locator('#openTimesheetCalendar').click();
  await expect(page.locator('#epCalendarView')).toBeVisible();
  await expect(page.locator('#calendarMonthInput')).toHaveValue('2026-10');
