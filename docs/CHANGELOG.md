@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.22.4 — Preferences alignment
+
+Center the gear and label together in the sidebar footer.
+
 ## 2.22.3 — Preferences footer
 
 Show Preferences as a plain sidebar row beneath a single divider.
