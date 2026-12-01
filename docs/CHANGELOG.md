@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.21.1 — Timesheet step layout
+
+Give review, print and DISP consistent responsive action bars, prominent current steps and a contained PDF preview.
+
 ## 2.21.0 — Guided timesheet validation
 
 Review pending checks, validate, print the PDF and record the DISP request in separate steps.
