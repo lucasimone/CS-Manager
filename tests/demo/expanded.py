@@ -68,12 +68,12 @@ funding={
 }
 budget_rows=[['FA','Heading','Appropriations','CC','FiscalYear']]
 budget_rows.extend([fa,heading,amount,cc,2026] for fa,(heading,amount,cc) in film_budgets.items())
-distribution_rows=[['PO','FA','FA-Description','Amount','CC','CS']]
+distribution_rows=[['PO','FA','FA-Description','Amount','Fiscal Year','CC','CS']]
 for k,allocations in funding.items():
     ref,po=contracts[k][:2]
     for fa,amount in allocations:
         heading,_,cc=film_budgets[fa]
-        distribution_rows.append([po,fa,heading,amount,cc,ref])
+        distribution_rows.append([po,fa,heading,amount,2026,cc,ref])
 write(out/'master.xlsx',{'Calendar':lib['synthetic_calendar'](),'Contracts':rows(contracts),
     'Persone e tariffe PO':rows(people),'FA':rows(budget_rows),'CS-Distribution':rows(distribution_rows)})
 print('Synthetic portfolio:',len(contracts)-1,'contracts,',len(people)-1,'resources')
