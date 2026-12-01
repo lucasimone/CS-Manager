@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.20.1 — Resource lookup and workbook saving
+
+Use the unique contract for a PO and prepare resource changes from a stable workbook snapshot.
+
 ## 2.20.0 — Workbook reload indicator
 
 Show a status banner while reopening the saved workbook, including after a page refresh.
