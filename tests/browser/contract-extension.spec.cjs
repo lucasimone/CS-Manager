@@ -1,9 +1,10 @@
+const {openPage}=require('./navigation.cjs');
 const {test,expect}=require('@playwright/test');
 
 test('contract extension preserves resources when replacing its temporary PO',async({page})=>{
  await page.goto('/demo/index.html');
  await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true',{timeout:30000});
- await page.locator('[data-page="contracts"]').click();
+ await openPage(page,'contracts');
  await page.locator('#contractRows button[data-contract-row]').click();
 
  const original=await page.evaluate(()=>({po:editingContract.po,ref:editingContract.ref}));

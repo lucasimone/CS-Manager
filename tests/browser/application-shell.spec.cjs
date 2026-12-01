@@ -1,3 +1,4 @@
+const {openPage}=require('./navigation.cjs');
 const {test,expect}=require('@playwright/test');
 for(const width of [1280,1440,1920]){
  test('compact shell navigation and preferences at '+width,async({page})=>{
@@ -6,7 +7,7 @@ for(const width of [1280,1440,1920]){
   await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true',{timeout:30000});
   await expect(page.locator('#quickAnalyze')).toBeVisible();
   await expect(page.locator('#openAlerts')).toBeVisible();
-  await expect(page.locator('.nav-group-label')).toHaveCount(4);
+  await expect(page.locator('.nav-disclosure')).toHaveCount(3);
   await expect(page.locator('#language')).not.toBeVisible();
   await page.locator('#workspacePreferences summary').click();
   await page.locator('#language').selectOption('en');
@@ -16,11 +17,11 @@ for(const width of [1280,1440,1920]){
   await page.keyboard.press('Escape');
   await expect(page.locator('#language')).not.toBeVisible();
   await expect(page.locator('#workspacePreferences summary')).toBeFocused();
-  await page.locator('[data-page="timesheets"]').click();
+  await openPage(page,'timesheets');
   await expect(page.locator('#filesView')).toBeVisible();
   await page.locator('#burger').click();
   await expect(page.locator('#burger')).toHaveAttribute('aria-expanded','false');
-  await page.locator('[data-page="contracts"]').click();
+  await openPage(page,'contracts');
   await expect(page.locator('#contractsView')).toBeVisible();
   const faBudget=page.locator('[data-page="contracts"] + [data-page="faBudget"]');
   await expect(faBudget).toHaveAccessibleName('FA budget');

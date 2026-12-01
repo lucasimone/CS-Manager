@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.22.0 — Compact navigation
+
+Group sidebar pages by activity, place the current page title in the top bar and keep preferences in the sidebar.
+
 ## 2.21.1 — Timesheet step layout
 
 Give review, print and DISP consistent responsive action bars, prominent current steps and a contained PDF preview.

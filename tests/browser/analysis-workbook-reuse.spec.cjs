@@ -1,3 +1,4 @@
+const {openPage}=require('./navigation.cjs');
 const {test,expect}=require('@playwright/test');
 
 test('analysis opens each timesheet once and reads a changed master again',async({page})=>{
@@ -97,7 +98,7 @@ test('the analysis window closes automatically after completion and keeps early 
 test('saved validation survives an unrelated master edit, and closed months can be reread explicitly',async({page})=>{
  await page.goto('/demo/index.html');
  await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true',{timeout:30000});
- await page.locator('[data-page="timesheets"]').click();
+ await openPage(page,'timesheets');
  await expect(page.locator('#closeMonth')).toBeHidden();
 
  for(let i=0;i<2;i++){
@@ -162,7 +163,7 @@ test('saved validation survives an unrelated master edit, and closed months can 
   await writer.write(await replaceZipFile(file,sheet.path,(await read(sheet.path))+'\n'));
   await writer.close();
  });
- await page.locator('[data-page="settings"]').click();
+ await openPage(page,'settings');
  await page.locator('#runAll').click();
  await expect(page.locator('#closeAnalysisDialog')).toBeEnabled();
  await page.locator('#closeAnalysisDialog').click();

@@ -1,3 +1,4 @@
+const {openPage}=require('./navigation.cjs');
 const {test,expect}=require('@playwright/test');
 const routes=[['overview','overviewView'],['contracts','contractsView'],['profiles','profilesView'],['timesheets','filesView'],['delivery','deliveryView'],['calendar','epCalendarView'],['consumption','costView'],['settings','settingsView'],['log','activityLog'],['guide','guideView']];
 async function ready(page){
@@ -7,7 +8,7 @@ async function ready(page){
 test('isolated demo validates both timesheets and prepares financial summary',async({page})=>{
  await ready(page);
  await expect(page.locator('#contractRows tr')).toHaveCount(1);
- await page.locator('[data-page="timesheets"]').click();
+ await openPage(page,'timesheets');
  await expect(page.locator('#rows tr')).toHaveCount(2);
  for(let i=0;i<2;i++){
    await page.locator('#rows button[data-i]').nth(i).click();
@@ -16,7 +17,7 @@ test('isolated demo validates both timesheets and prepares financial summary',as
    await expect(page.locator('#browserPdf')).toBeEnabled();
    await page.locator('#timesheetBack').click();
  }
- await page.locator('[data-page="delivery"]').click();
+ await openPage(page,'delivery');
  await page.locator('#mailMonth').selectOption('2026-10');
  await page.locator('#mailCS').selectOption('DEMO/CS001');
  await page.locator('#mailRecipient').fill('demo@example.invalid');
@@ -171,7 +172,7 @@ test('isolated demo validates both timesheets and prepares financial summary',as
  },archiveName);
  await page.reload();
  await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true');
- await page.locator('[data-page="timesheets"]').click();
+ await openPage(page,'timesheets');
  await page.locator('#rows button[data-i]').first().click();
  await expect(page.locator('#timesheetSteps button').nth(1)).toBeDisabled();
 
@@ -183,7 +184,7 @@ test('isolated demo validates both timesheets and prepares financial summary',as
    await writer.close();
    await runAnalysis(true);
  },{name:archiveName,contents:savedArchive});
- await page.locator('[data-page="delivery"]').click();
+ await openPage(page,'delivery');
  await page.locator('#mailMonth').selectOption('2026-10');
  await page.locator('#mailCS').selectOption('DEMO/CS001');
  const savedConfirmation=page.locator('#pdfTrackingRows td').filter({hasText:'Conferma salvata · PDF da verificare'});
@@ -216,15 +217,15 @@ for(const [width,height,language,dark,collapse] of [[1920,1080,'en',false,false]
   if(collapse)await page.locator('#burger').click();
   const prefix='test-results/visual/'+width+'-'+language;
   for(const [route,id] of routes){
-   await page.locator('[data-page="'+route+'"]').click();
+   await openPage(page,route);
    await expect(page.locator('#'+id)).toBeVisible();
    await page.screenshot({path:prefix+'/'+route+'.png',fullPage:true,animations:'disabled'});
   }
-  await page.locator('[data-page="contracts"]').click();
+  await openPage(page,'contracts');
   await page.locator('#contractRows button[data-contract-row]').first().click();
   await expect(page.locator('#contractDetailView')).toBeVisible();
   await page.screenshot({path:prefix+'/contract-detail.png',fullPage:true});
-  await page.locator('[data-page="timesheets"]').click();
+  await openPage(page,'timesheets');
   await page.locator('#rows button[data-i]').first().click();
   await expect(page.locator('#timesheetDetailView')).toBeVisible();
   await page.screenshot({path:prefix+'/timesheet-detail.png',fullPage:true});

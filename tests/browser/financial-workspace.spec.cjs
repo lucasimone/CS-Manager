@@ -1,3 +1,4 @@
+const {openPage}=require('./navigation.cjs');
 const {test,expect}=require('@playwright/test');
 async function ready(page){
  await page.goto('/demo/index.html');
@@ -5,7 +6,7 @@ async function ready(page){
 }
 test('portfolio summary distinguishes Excel balance from calculated cost and supports drill-down',async({page})=>{
  await ready(page);
- await page.locator('[data-page="consumption"]').click();
+ await openPage(page,'consumption');
  await expect(page.locator('#costPortfolio')).toBeVisible();
  await expect(page.locator('#costPortfolioRows tr')).toHaveCount(1);
  await expect(page.locator('#costPortfolioRows tr td').nth(0)).toContainText('1000000001');
@@ -21,7 +22,7 @@ test('portfolio summary distinguishes Excel balance from calculated cost and sup
 });
 test('delivery readiness follows persisted validations without claiming PDF existence',async({page})=>{
  await ready(page);
- await page.locator('[data-page="delivery"]').click();
+ await openPage(page,'delivery');
  await page.locator('#mailMonth').selectOption('2026-10');
  await page.locator('#mailCS').selectOption('DEMO/CS001');
  await expect(page.locator('#deliveryReadiness .finance-check-row').first()).toContainText('0 / 2');

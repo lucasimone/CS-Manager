@@ -1,9 +1,10 @@
+const {openPage}=require('./navigation.cjs');
 const {test,expect}=require('@playwright/test');
 test('calendar displays monthly and annual coverage, holidays and violations',async({page})=>{
  test.setTimeout(120000);
  await page.goto('/demo/expanded.html');
  await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true',{timeout:90000});
- await page.locator('[data-page="calendar"]').click();
+ await openPage(page,'calendar');
  await page.locator('#calendarMonthInput').fill('2026-10');
  await expect(page.locator('#calendarGrid [data-date]')).toHaveCount(31);
  await expect(page.locator('[data-date="2026-10-15"]')).toHaveAttribute('data-kind','closed');
@@ -25,14 +26,14 @@ test('calendar displays monthly and annual coverage, holidays and violations',as
 test('calendar links preserve the reporting month',async({page})=>{
  await page.goto('/demo/index.html');
  await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true',{timeout:30000});
- await page.locator('[data-page="timesheets"]').click();
+ await openPage(page,'timesheets');
  await page.locator('#rows button[data-i]').first().click();
  await page.locator('#timesheetCalendarMetrics summary').click();
  await page.locator('#openTimesheetCalendar').click();
  await expect(page.locator('#epCalendarView')).toBeVisible();
  await expect(page.locator('#calendarMonthInput')).toHaveValue('2026-10');
  await page.screenshot({path:'test-results/calendar-light.png',fullPage:true});
- await page.locator('[data-page="delivery"]').click();
+ await openPage(page,'delivery');
  await page.locator('#mailMonth').selectOption('2026-10');
  await page.locator('#openDeliveryCalendar').click();
  await expect(page.locator('#calendarMonthInput')).toHaveValue('2026-10');

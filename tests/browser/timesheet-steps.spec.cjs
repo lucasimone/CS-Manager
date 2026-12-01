@@ -1,9 +1,10 @@
+const {openPage}=require('./navigation.cjs');
 const {test,expect}=require('@playwright/test');
 
 async function openTimesheet(page){
  await page.goto('/demo/index.html');
  await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true');
- await page.locator('[data-page="timesheets"]').click();
+ await openPage(page,'timesheets');
  await page.locator('#rows button[data-i]').first().click();
 }
 

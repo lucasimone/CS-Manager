@@ -1,10 +1,11 @@
+const {openPage}=require('./navigation.cjs');
 const {test,expect}=require('@playwright/test');
 
 for(const format of ['Standard','V2','Generic']){
  test(format+' PDF prints the final row on one A4 page',async({page})=>{
   await page.goto('/demo/index.html');
   await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true',{timeout:30000});
-  await page.locator('[data-page="timesheets"]').click();
+  await openPage(page,'timesheets');
   const index=await page.evaluate(format=>results.findIndex(row=>row.format===(format==='Generic'?'Standard':format)),format);
   expect(index).toBeGreaterThanOrEqual(0);
   await page.locator('#rows button[data-i="'+index+'"]').click();
