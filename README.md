@@ -1,8 +1,10 @@
 # CS-Manager
 
+[![Regression tests](https://github.com/lucasimone/CS-Manager/actions/workflows/regression-tests.yml/badge.svg?branch=main)](https://github.com/lucasimone/CS-Manager/actions/workflows/regression-tests.yml) [![Browser and XLSX tests](https://github.com/lucasimone/CS-Manager/actions/workflows/browser-tests.yml/badge.svg?branch=main)](https://github.com/lucasimone/CS-Manager/actions/workflows/browser-tests.yml) [![GitHub Pages](https://github.com/lucasimone/CS-Manager/actions/workflows/deploy-pages.yml/badge.svg?branch=main)](https://github.com/lucasimone/CS-Manager/actions/workflows/deploy-pages.yml)
+
 **Contract management, timesheet validation and financial monitoring in a standalone browser application.**
 
-Current documented release: **2.20.2** — see the [changelog](docs/CHANGELOG.md).
+Current documented release: **2.20.3** — see the [changelog](docs/CHANGELOG.md).
 
 CS-Manager brings contract information, resource allocation, monthly timesheet review and financial delivery preparation into a single workspace. It reads selected Excel workbooks locally in the browser and stores review decisions in an annual JSON archive.
 

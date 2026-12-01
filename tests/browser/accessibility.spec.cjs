@@ -32,8 +32,21 @@ test('dark log success rows and demo banner have safe visual styles',async({page
  await expect(success.locator('.log-message')).toHaveCSS('color','rgb(225, 240, 232)');
  await expect(page.locator('#demoBanner')).toHaveCSS('position','relative');
 });
-test('capture WCAG accessibility audit baseline for representative pages',async({page})=>{
+test('analysis log can be reached and scrolled with the keyboard',async({page})=>{
+ await ready(page);
+ await page.locator('[data-page="log"]').click();
+ const log=page.locator('#logEntries');
+ await page.evaluate(()=>{for(let i=0;i<60;i++)logActivity('info','Synthetic operation '+i)});
+ await page.locator('#logSearch').focus();
+ await page.keyboard.press('Tab');
+ await expect(log).toBeFocused();
+ await expect(log).toHaveCSS('outline-style','solid');
+ await page.keyboard.press('End');
+ await expect.poll(()=>log.evaluate(element=>element.scrollTop)).toBeGreaterThan(0);
+});
+test('representative pages pass automated WCAG accessibility rules',async({page})=>{
  await ready(page);await page.addScriptTag({path:axe});
+ await page.addStyleTag({content:'*, *::before, *::after { transition: none !important }'});
  const reports=[];
  for(const theme of ['light','dark']){
   if(theme==='dark'){await page.locator('#workspacePreferences summary').click();await page.locator('#themeToggle').click();await page.locator('#workspacePreferences summary').click();}
@@ -47,5 +60,5 @@ test('capture WCAG accessibility audit baseline for representative pages',async(
  await fs.writeFile('test-results/accessibility/axe-baseline.json',JSON.stringify(reports,null,2));
  expect(reports).toHaveLength(20);
  expect(reports.filter(r=>r.route==='overview').map(r=>r.theme).sort()).toEqual(['dark','light']);
- // Report-only baseline: existing violations remain visible for later remediation.
+ expect(reports.filter(report=>report.violations.length)).toEqual([]);
 });
