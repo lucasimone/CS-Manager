@@ -1,4 +1,4 @@
-# CS-Manager 2.16.0: user guide
+# CS-Manager 2.16.1: user guide
 
 Open `index.html` (identified by the CS-Manager icon in the browser tab) and configure the contract workbook and timesheet folder in **Settings**. See `INSTALLATION.md` for setup and permissions. The application reads selected files locally in your browser.
 
@@ -18,10 +18,10 @@ The **Portfolio Overview** shows FA appropriations, matched commitments and avai
 
 Open **Contract management → FA budget** in the sidebar.
 
-In **Settings**, download the blank Excel template with **Contracts**, **Persone e tariffe PO**, **Calendar**, **FA** and **CS-Distribution**. Enter fiscal years in the budget and distribution sheets. The public demo includes a downloadable sample workbook with fictional contracts and budgets based on Disney film projects.
+In **Settings**, download the blank Excel template with **Contracts**, **Persone e tariffe PO**, **Calendar**, **FA** and **CS-Distribution**. Enter fiscal years in the FA sheet. The public demo includes a downloadable sample workbook with fictional contracts and budgets based on Disney film projects.
 
 
-If the contracts workbook contains **FA** and **CS-Distribution**, CS-Manager reads those sheets directly. **FA** supplies the FA code, Heading, Appropriations and CC. **CS-Distribution** supplies PO, FA, FA-Description and Amount. Enter a fiscal year on every populated row of both sheets, using **FiscalYear** or **Year**. If the year is missing or invalid, correct the indicated row in Excel and reload the workbook. Provide **CC** in CS-Distribution when a FA occurs in more than one cost centre. CS-Manager associates a PO with its CS when the contract reference is unique.
+If the contracts workbook contains **FA** and **CS-Distribution**, CS-Manager reads those sheets directly. **FA** supplies the FA code, Heading, Appropriations and CC. **CS-Distribution** supplies PO, FA, FA-Description and Amount. Enter a fiscal year on every populated row of **FA**, using **FiscalYear** or **Year**. **CS-Distribution** can omit the year. CS-Manager resolves the PO against **Contracts** and uses the year of **VALID_FROM**, including for multi-year contracts. An explicit year in an existing distribution row is retained. Undated rows without a unique contract and a valid start date appear separately and are excluded from annual totals. Provide **CC** in CS-Distribution when a FA occurs in more than one cost centre. CS-Manager associates a PO with its CS when the contract reference is unique.
 
 Filter by year or cost centre and search by FA, PO or CS. The annual view shows appropriations, commitments to contracts and available balances. Select a FA code to open **Funded contracts** and see the FA balance and amounts assigned to each PO and CS. Select a contract reference to open its funding tab. Use **Back to FA budget** to return to the same filters. The balance equals appropriations less matching allocations. Amounts without a FA or matching appropriation appear separately.
 
