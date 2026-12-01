@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.17.0 — Timesheet project manager
+
+- Show the associated PM in Timesheet Review and the timesheet detail header.
+
 ## 2.16.2 — Explicit CS distribution year
 
 - Require the fiscal year in CS-Distribution and match allocations by FA and fiscal year for each PO.
