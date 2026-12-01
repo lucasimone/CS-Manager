@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.19.2 — Excel FA amount precision
+
+Read numeric Excel amounts at cent precision in budgets and distributions.
+
 ## 2.19.1 — Resource balances by PO and person
 
 Resolve resource rows without manual source references.
