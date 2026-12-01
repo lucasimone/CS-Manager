@@ -1,3 +1,4 @@
+const {openPage}=require('./navigation.cjs');
 const {test,expect}=require('@playwright/test');
 
 test('annual FA budgets and new PRJ allocations persist in the master workbook',async({page})=>{
@@ -9,7 +10,7 @@ test('annual FA budgets and new PRJ allocations persist in the master workbook',
    ['DEMO-FA-2','Synthetic FA two','€10.000,00','CC-200',year]
  ].map(row=>row.join('\t')).join('\n');
  const budgetPage=page.locator('[data-page="faBudget"]');
- await budgetPage.click();
+ await openPage(page,'faBudget');
  await page.locator('#faBudgetImport summary').click();
  const importYear=async(year,appropriation)=>{
    await page.locator('#faImportPaste').fill(text(year,appropriation));
@@ -37,7 +38,7 @@ test('annual FA budgets and new PRJ allocations persist in the master workbook',
  await page.locator('#faBudgetYear').selectOption('2026');
  await expect(firstFA).toContainText('150.000,00');
 
- await page.locator('[data-page="contracts"]').click();
+ await openPage(page,'contracts');
  await page.locator('#newContract').click();
  await page.locator('#editType').fill('PRJ');
  await page.locator('#editRef').fill('DEMO-CS-FA');
@@ -71,7 +72,7 @@ test('annual FA budgets and new PRJ allocations persist in the master workbook',
  await page.locator('#editPO').fill('0999000041');
  await page.locator('#saveContract').click();
  await expect(page.locator('#contractSaveNotice')).toBeVisible();
- await budgetPage.click();
+ await openPage(page,'faBudget');
  await firstFA.locator('[data-fa-usage]').click();
  await expect(page.locator('#faUsageView')).toBeVisible();
  await expect(page.locator('#faBudgetView')).toBeHidden();
@@ -174,7 +175,7 @@ test('saves an app distribution over a native Excel distribution without countin
    await writer.close();
    await activateMaster(await savedMasterHandle.getFile());
  });
- await page.locator('[data-page="contracts"]').click();
+ await openPage(page,'contracts');
  await page.locator('#contractRows [data-contract-row]').first().click();
  await page.evaluate(()=>{
    editingContract.budget=100000.00000000001;
@@ -198,7 +199,7 @@ test('saves an app distribution over a native Excel distribution without countin
  });
  expect(saved).toEqual({source:[6000000,4000000],effective:[7000000,3000000]});
  await page.setViewportSize({width:860,height:850});
- await page.locator('[data-page="faBudget"]').click();
+ await openPage(page,'faBudget');
  const metrics=page.locator('#faBudgetMetrics strong');
  await expect(metrics).toHaveCount(3);
  expect(await metrics.evaluateAll(elements=>elements.every(element=>element.scrollWidth<=element.clientWidth))).toBe(true);
@@ -206,11 +207,11 @@ test('saves an app distribution over a native Excel distribution without countin
 
 test('can download a valid edited allocation with a file-input workbook',async({page})=>{
  await page.goto('/');
- await page.locator('[data-page="settings"]').click();
+ await openPage(page,'settings');
  const input=page.locator('#master');
  await input.setInputFiles(require('node:path').join(__dirname,'../fixtures/generated/master.xlsx'));
  await expect(page.locator('#masterState')).toHaveAttribute('data-state','valid');
- await page.locator('[data-page="contracts"]').click();
+ await openPage(page,'contracts');
  await page.locator('#contractRows [data-contract-row]').first().click();
  await page.locator('#contractFundingTab').click();
  await page.locator('#editFaFunding').click();
@@ -231,7 +232,7 @@ test('can download a valid edited allocation with a file-input workbook',async({
  expect(download.suggestedFilename()).toBe('master-FA-updated.xlsx');
  await expect(page.locator('#faFundingStatus')).toContainText('file scaricato');
  await expect(page.locator('#faContractReadRows tr')).toHaveCount(3);
- await page.locator('[data-page="settings"]').click();
+ await openPage(page,'settings');
  await input.setInputFiles(await download.path());
  await expect(page.locator('#masterState')).toHaveAttribute('data-state','valid');
  const saved=await page.evaluate(()=>currentFaView().allocations.map(row=>[row.fa,row.cents]));

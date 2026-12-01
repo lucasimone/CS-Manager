@@ -1,3 +1,4 @@
+const {openPage}=require('./navigation.cjs');
 const {test,expect}=require('@playwright/test');
 test('production opens overview without invented financial values',async({page})=>{
  await page.goto('/');
@@ -30,11 +31,11 @@ test('expanded demo opens portfolio and supports month and financial drill-down'
  await expect(page.locator('#viewMonth')).toHaveValue('2026-10');
  await expect(page.locator('#filter')).toHaveValue('unvalidated');
  await expect(page.locator('#rows tr')).toHaveCount(count);
- await page.locator('[data-page="overview"]').click();
+ await openPage(page,'overview');
  await page.locator('[data-overview-action="active-consumption"]').first().click();
  await expect(page.locator('#costPortfolio')).toBeVisible();
  await expect(page.locator('#costStatus')).toHaveValue('Active');
- await page.locator('[data-page="overview"]').click();
+ await openPage(page,'overview');
  await page.evaluate(()=>{
    const row={year:'2027',fa:'DEMO-FA-TEST',cc:'TEST',heading:'Synthetic check',cents:10000};
    faData.budget.push(row);

@@ -1,8 +1,9 @@
+const {openPage}=require('./navigation.cjs');
 const {test,expect}=require('@playwright/test');
 async function ready(page){
  await page.goto('/demo/index.html');
  await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true',{timeout:30000});
- await page.locator('[data-page="timesheets"]').click();
+ await openPage(page,'timesheets');
  await expect(page.locator('#rows tr')).toHaveCount(2);
 }
 test('operational counters stay scoped before status filtering',async({page})=>{

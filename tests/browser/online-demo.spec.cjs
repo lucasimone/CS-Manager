@@ -1,7 +1,8 @@
+const {openPage}=require('./navigation.cjs');
 const {test,expect}=require('@playwright/test');
 const {readFile}=require('node:fs/promises');
 async function expectDemoFunding(page,committed,remaining,fa='DEMO-FA-WEB'){
- await page.locator('[data-page="faBudget"]').click();
+ await openPage(page,'faBudget');
  await expect(page.locator('#faBudgetYear')).toHaveValue('2026');
  await expect(page.locator('#faBudgetRows tr')).toHaveCount(6);
  const totals=page.locator('#faBudgetMetrics .metric strong');
@@ -57,16 +58,16 @@ test('expanded synthetic portfolio loads isolated data and varied operational st
    return w.sheets.map(sheet=>sheet.name);
  },(await readFile(await download.path())).toString('base64'));
  expect(names).toEqual(['Calendar','Contracts','Persone e tariffe PO','FA','CS-Distribution']);
- await page.locator('[data-page="timesheets"]').click();
+ await openPage(page,'timesheets');
  await page.screenshot({path:'test-results/expanded-demo-timesheets.png',fullPage:true});
- await page.locator('[data-page="consumption"]').click();
+ await openPage(page,'consumption');
  await expect(page.locator('#costPortfolio')).toBeVisible();
  await page.screenshot({path:'test-results/expanded-demo-consumption.png',fullPage:true});
 });
 
 test('the Settings download provides the blank master workbook with fiscal-year columns',async({page})=>{
  await page.goto('/');
- await page.locator('[data-page="settings"]').click();
+ await openPage(page,'settings');
  const downloadPromise=page.waitForEvent('download');
  await page.locator('#createTemplate').click();
  const download=await downloadPromise;

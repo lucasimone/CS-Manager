@@ -1,8 +1,9 @@
+const {openPage}=require('./navigation.cjs');
 const {test,expect}=require('@playwright/test');
 test('timesheet preview calendar navigates to source cells',async({page})=>{
  await page.goto('/demo/index.html');
  await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true',{timeout:30000});
- await page.locator('[data-page="timesheets"]').click();
+ await openPage(page,'timesheets');
  await page.locator('#rows button[data-i]').first().click();
  await page.locator('#detailsTab').click();
  await expect(page.locator('#tsCalendarGrid [data-ts-date]')).toHaveCount(31);
@@ -45,7 +46,7 @@ test('timesheet preview calendar navigates to source cells',async({page})=>{
 test('changing the language translates an open timesheet without changing its draft or Excel values', async({page})=>{
  await page.goto('/demo/index.html');
  await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true',{timeout:30000});
- await page.locator('[data-page="timesheets"]').click();
+ await openPage(page,'timesheets');
  await page.locator('#rows button[data-i]').first().click();
  const comment=page.locator('#controlCheckRows input').first();
  await comment.fill('Review draft');

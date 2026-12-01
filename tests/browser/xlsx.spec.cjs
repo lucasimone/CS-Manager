@@ -1,3 +1,4 @@
+const {openPage}=require('./navigation.cjs');
 const {test,expect}=require('@playwright/test');
 const path=require('node:path');
 const root=path.join(__dirname,'..','fixtures','generated');
@@ -51,7 +52,7 @@ test('wrong month, missing cached value and malformed XLSX are detected',async({
  expect(cases['bad.xlsx'].status).toBe('error');
 });
 test('native file input fallback analyses synthetic annual directory',async({page})=>{
- await page.locator('[data-page="settings"]').click();
+ await openPage(page,'settings');
  await page.locator('#master').setInputFiles(path.join(root,'master.xlsx'));
  await expect(page.locator('#masterState')).toHaveAttribute('data-state','valid');
  await page.locator('#yearFolder').setInputFiles(path.join(root,'2026'));
@@ -68,7 +69,7 @@ test('native file input fallback analyses synthetic annual directory',async({pag
 test('main navigation renders without page errors',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  for(const [route,id] of [['overview','overviewView'],['contracts','contractsView'],['profiles','profilesView'],['timesheets','filesView'],['delivery','deliveryView'],['calendar','epCalendarView'],['consumption','costView'],['settings','settingsView'],['log','activityLog'],['guide','guideView']]){
-  await page.locator('[data-page="'+route+'"]').click();
+  await openPage(page,route);
   await expect(page.locator('#'+id)).toBeVisible();
  }
  expect(errors).toEqual([]);
