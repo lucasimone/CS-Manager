@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.17.0 — Timesheet project manager
+
+- Show the associated PM in Timesheet Review and the timesheet detail header.
+
 ## 2.16.1 — CS distribution fiscal year
 
 - Resolve undated CS distributions using the contract start year and flag allocations that cannot be matched.

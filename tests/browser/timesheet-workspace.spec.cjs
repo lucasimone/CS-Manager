@@ -23,10 +23,19 @@ test('operational counters stay scoped before status filtering',async({page})=>{
 });
 test('hours remain visible across detail tabs and validation changes counters',async({page})=>{
  await ready(page);
+ await expect(page.locator('#rows [data-timesheet-pm]')).toHaveText(['Demo PM','Demo PM']);
+ await page.evaluate(()=>{
+  const person=roster.find(entry=>entry.person==='Demo Standard');
+  roster.push({...person,po:'9000000000',pm:'Other contract PM'});
+  update();
+ });
+ await expect(page.locator('#rows [data-timesheet-pm]')).toHaveText(['Demo PM','Demo PM']);
  await page.locator('#rows button[data-i]').first().click();
+ await expect(page.locator('#timesheetDetailPm')).toHaveText('Demo PM');
  await expect(page.locator('#timesheetHoursOverview > div')).toHaveCount(3);
  await page.locator('#detailsTab').click();
  await expect(page.locator('#timesheetHoursOverview')).toBeVisible();
+ await expect(page.locator('#timesheetDetailPm')).toBeVisible();
  await page.locator('#checksTab').click();
  await expect(page.locator('#browserPdf')).toBeDisabled();
  await page.locator('#controlValidated').check();
@@ -36,6 +45,16 @@ test('hours remain visible across detail tabs and validation changes counters',a
  await page.locator('#timesheetBack').click();
  await expect(page.locator('[data-status-filter="validated"] strong')).toHaveText('1');
  await expect(page.locator('[data-status-filter="ready"] strong')).toHaveText('1');
+ await page.evaluate(()=>{
+  const person=roster.find(entry=>entry.person==='Demo Standard');
+  roster.push({...person,pm:'Conflicting PM'});
+  update();
+ });
+ const standard=page.locator('#rows tr').filter({hasText:'Demo Standard'});
+ await expect(standard.locator('[data-timesheet-pm]')).toHaveText('—');
+ await standard.locator('button[data-i]').click();
+ await expect(page.locator('#timesheetDetailPm')).toHaveText('—');
+
 });
 
 test('one unrecognized period filter includes malformed files and permits persistent exclusion',async({page})=>{
