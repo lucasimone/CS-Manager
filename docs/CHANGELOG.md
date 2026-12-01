@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.18.0 — DISP request links
+
+Save the DISP request ID in Timesheet Detail and open it from Delivery.
+
 ## 2.17.2 — Planned cost comparison and FA budget precision
 
 - Compare complete costs for resources entered in CS-Manager and flag missing PO sheet links separately.

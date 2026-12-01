@@ -157,8 +157,16 @@ test('invalid relative path is rejected',async()=>{
 test('manual DISP confirmation persists with PDF hash and supports revocation',async()=>{
  const {store,dir,args,source}=setup(),saved=await store.save(args),pdf={name:'demo-VALIDATED.pdf',content:'synthetic pdf',async getFile(){return {text:async()=>this.content}}};
  const data={directory:dir,path:args.path,sourceHandle:source,sourceHash:args.expectedSourceHash,revision:saved.revision,signature:saved.data.context.signature,pdfHandle:pdf,pdfHash:digest(pdf.content),expected:null,signed:true,author:'QA'};
+ const x={controlDirectory:dir,controlPath:args.path,sourceHandle:source,controlRevision:saved.revision,controlSourceHash:args.expectedSourceHash};
+ await assert.rejects(store.saveDispRequest(x,'abc',''),/numerico/);
+ await store.saveDispRequest(x,'12345','');
+ const pending=(await store.readPdfConfirmations(dir))[args.path];
+ assert.equal(pending.dispId,'12345');
+ assert.ok(!pending.signed);
+ await assert.rejects(store.saveDispRequest(x,'222',''),/modificata/);
+ data.expected=pending;
  const confirmed=await store.savePdfConfirmation(data);assert.equal(confirmed.signed,true);assert.equal((await store.readPdfConfirmations(dir))[args.path].pdfHash,data.pdfHash);
- const revoked=await store.savePdfConfirmation({...data,expected:confirmed,signed:false});assert.equal(revoked.signed,false);assert.equal(revoked.history.length,1);assert.equal(revoked.history[0].signed,true);
+ const revoked=await store.savePdfConfirmation({...data,expected:confirmed,signed:false});assert.equal(revoked.dispId,'12345');assert.equal(revoked.signed,false);assert.equal(revoked.history.length,1);assert.equal(revoked.history[0].signed,true);
  await assert.rejects(store.savePdfConfirmation(data),/altra sessione/);
 });
 test('changed PDF or invalidated source validation cannot be confirmed',async()=>{
