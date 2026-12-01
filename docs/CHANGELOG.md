@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.20.2 — Excel save conflict recovery
+
+Use one guarded write path for contracts, resources and FA and identify new backups by file.
+
 ## 2.20.1 — Resource lookup and workbook saving
 
 Use the unique contract for a PO and prepare resource changes from a stable workbook snapshot.

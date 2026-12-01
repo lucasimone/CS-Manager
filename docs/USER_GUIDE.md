@@ -1,4 +1,4 @@
-# CS-Manager 2.20.1: user guide
+# CS-Manager 2.20.2: user guide
 
 Open `index.html` (identified by the CS-Manager icon in the browser tab) and configure the contract workbook and timesheet folder in **Settings**. See `INSTALLATION.md` for setup and permissions. The application reads selected files locally in your browser.
 
@@ -140,6 +140,8 @@ The analysis log also shows **Annual control archive size**. Existing control ar
 
 After generating the validated PDF, enter the numeric DISP request ID in Timesheet Detail and save it. The ID opens the request in DISP from both the detail and Delivery. Signature confirmation remains manual.
 
-Direct workbook saves retain the three most recent pre-save copies per filename in this browser profile. Open Settings → Excel backups with the workbook selected to download a copy. Clearing site data removes these backups.
+Direct workbook saves retain the three most recent pre-save copies per file in this browser profile. Open Settings → Excel backups with the workbook selected to download a copy. Clearing site data removes these backups. Older backups made by filename are marked separately.
+
+If a direct save detects a changed workbook or fails after preparing the changes, download the offered recovery workbook before reloading. The recovery workbook is based on the version originally opened. Review the differences in Excel before applying any changes to the shared file.
 
 Resource balances use the worksheet named after the PO and the person on that sheet. The source sheet and row columns are optional.
