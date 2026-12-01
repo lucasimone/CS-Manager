@@ -83,7 +83,7 @@ async function startDemo(){
      const x=results[i];
      if(x.status!=='ok'||!x.controlEvaluation||!x.sourceHandle||!x.controlSignature||x.controlBlocked)continue;
      if(i%3!==0){
-       await seedBatch.stage({directory:x.controlDirectory,path:x.controlPath,sourceHandle:x.sourceHandle,expectedSourceHash:x.controlSourceHash,expectedRevision:x.controlRevision,context:x.controlContext,checks:x.controlEvaluation.checks,author:'Demo reviewer',validated:true});
+       await seedBatch.stage({directory:x.controlDirectory,path:x.controlPath,sourceHandle:x.sourceHandle,expectedSourceHash:x.controlSourceHash,expectedRevision:x.controlRevision,context:x.controlContext,checks:archiveTimesheetChecks(x.controlEvaluation.checks),author:'Demo reviewer',validated:true});
      }
    }
    await seedBatch.commit();

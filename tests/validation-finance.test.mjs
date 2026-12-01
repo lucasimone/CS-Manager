@@ -30,12 +30,12 @@ function facts(overrides={}){
     days:[{date:'2026-10-01',ns:8.5,os:0},{date:'2026-10-02',ns:0,os:5}],
     reportedNS:8.5,reportedOS:5,reportedTotal:13.5,
     expectedMonth:'2026-10',actualMonth:'2026-10',formulaScanComplete:true,
-    formulaErrors:[],hourIssues:[],duplicate:false,...overrides};
+    formulaErrors:[],hourIssues:[],missingTaskCells:[],duplicate:false,...overrides};
 }
 const state=(r,id)=>r.checks.find(x=>x.id===id);
-test('all twelve checks pass for consistent synthetic input',()=>{
+test('all thirteen checks pass for consistent synthetic input',()=>{
   const r=setup().evaluateTimesheetControls(facts());
-  assert.equal(r.checks.length,12);assert.equal(r.valid,true);
+  assert.equal(r.checks.length,13);assert.equal(r.valid,true);
   assert.equal(r.ns,8.5);assert.equal(r.os,5);assert.equal(r.total,13.5);
 });
 for(const [label,overrides,id] of [
@@ -45,6 +45,8 @@ for(const [label,overrides,id] of [
   ['ambiguous resource',{personMatchCount:2},'person'],
   ['wrong month',{actualMonth:'2026-09'},'month'],
   ['wrong year with explicit expected period',{actualMonth:'2025-10'},'month'],
+  ['missing task description',{missingTaskCells:['C12']},'tasks'],
+  ['unrecognized task column',{missingTaskCells:null},'tasks'],
   ['wrong total',{reportedTotal:14},'sum'],
   ['missing formula cache',{formulaErrors:['Sheet A1']},'formulas'],
   ['incomplete formula scan',{formulaScanComplete:false},'formulas'],

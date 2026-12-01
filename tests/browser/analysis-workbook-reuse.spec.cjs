@@ -108,6 +108,13 @@ test('saved validation survives an unrelated master edit, and closed months can 
   await page.locator('#timesheetBack').click();
  }
 
+ const archivedTaskChecks=await page.evaluate(async()=>Promise.all(results.map(async row=>{
+  const saved=await controlStore.readControl(savedDirectoryHandle,row.controlPath);
+  return [row.controlEvaluation.checks.find(check=>check.id==='tasks')?.automatic,
+    saved.data.checks.some(check=>check.id==='tasks')];
+ })));
+ expect(archivedTaskChecks).toEqual([['OK',false],['OK',false]]);
+
  const result=await page.evaluate(async()=>{
   const prior=results.map(row=>row.controlRevision);
   const master=await savedMasterHandle.getFile();
