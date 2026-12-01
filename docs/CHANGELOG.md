@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.16.2 — Explicit CS distribution year
+
+- Require the fiscal year in CS-Distribution and match allocations by FA and fiscal year for each PO.
+
 ## 2.16.1 — CS distribution fiscal year
 
 - Resolve undated CS distributions using the contract start year and flag allocations that cannot be matched.
