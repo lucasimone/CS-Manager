@@ -18,7 +18,7 @@ function setup(approve, dirty = true) {
   const nodes = new Map();
   const node = () => ({ classList: {toggle(){}}, dataset:{}, setAttribute(){}, removeAttribute(){}, focus(){}, hasAttribute(){return true;} });
   const $ = key => {if(!nodes.has(key)) nodes.set(key,node());return nodes.get(key);};
-  const state = { $, document:{querySelector:$, querySelectorAll:()=>[]}, activeAppPage:'timesheetDetail', pdfDirty:dirty, previewToken:4, previewCurrent:{file:'demo.xlsx'}, detailReturnPage:'timesheets', translateText:x=>x, confirm:()=>{state.prompts++;return approve;}, prompts:0, runs:0, updates:0, results:[1,2], pageInfo:{timesheets:['Timesheets','']}, updatePdfAction(){}, analysisRunning:false, analysisDialogCloseTimer:undefined, clearTimeout, analysisDialog:{open:false,showModal(){this.open=true;}}, async runAnalysis(){state.runs++;}, setAnalysisProgress(){}, clearActivityLog(){}, renderProfiles(){}, update(){state.updates++;} };
+  const state = { $, document:{querySelector:$, querySelectorAll:()=>[]}, activeAppPage:'timesheetDetail', reviewSaving:false,dispSaving:false,dispDraftDirty:()=>false,pdfDirty:dirty, previewToken:4, previewCurrent:{file:'demo.xlsx'}, detailReturnPage:'timesheets', translateText:x=>x, confirm:()=>{state.prompts++;return approve;}, prompts:0, runs:0, updates:0, results:[1,2], pageInfo:{timesheets:['Timesheets','']}, updatePdfAction(){}, analysisRunning:false, analysisDialogCloseTimer:undefined, clearTimeout, analysisDialog:{open:false,showModal(){this.open=true;}}, async runAnalysis(){state.runs++;}, setAnalysisProgress(){}, clearActivityLog(){}, renderProfiles(){}, update(){state.updates++;} };
   vm.createContext(state);
   vm.runInContext(navigation + ';' + back + ';' + run + ';' + reset + ';', state);
   return state;

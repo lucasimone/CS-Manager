@@ -11,9 +11,8 @@ test('isolated demo validates both timesheets and prepares financial summary',as
  await expect(page.locator('#rows tr')).toHaveCount(2);
  for(let i=0;i<2;i++){
    await page.locator('#rows button[data-i]').nth(i).click();
-   await expect(page.locator('#controlValidated')).toBeEnabled();
-   await page.locator('#controlValidated').check();
-   await page.locator('#saveControl').click();
+   await expect(page.locator('#validateTimesheet')).toBeEnabled();
+   await page.locator('#validateTimesheet').click();
    await expect(page.locator('#browserPdf')).toBeEnabled();
    await page.locator('#timesheetBack').click();
  }
@@ -174,7 +173,7 @@ test('isolated demo validates both timesheets and prepares financial summary',as
  await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true');
  await page.locator('[data-page="timesheets"]').click();
  await page.locator('#rows button[data-i]').first().click();
- await expect(page.locator('#controlValidated')).not.toBeChecked();
+ await expect(page.locator('#timesheetSteps button').nth(1)).toBeDisabled();
 
  // The synthetic filesystem is disposable. Restore only its saved archive after reloading.
  await page.evaluate(async({name,contents})=>{

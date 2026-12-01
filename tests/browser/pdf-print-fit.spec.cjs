@@ -8,8 +8,7 @@ for(const format of ['Standard','V2','Generic']){
   const index=await page.evaluate(format=>results.findIndex(row=>row.format===(format==='Generic'?'Standard':format)),format);
   expect(index).toBeGreaterThanOrEqual(0);
   await page.locator('#rows button[data-i="'+index+'"]').click();
-  await page.locator('#controlValidated').check();
-  await page.locator('#saveControl').click();
+  await page.locator('#validateTimesheet').click();
   await expect(page.locator('#browserPdf')).toBeEnabled();
 
   await page.evaluate(isGeneric=>{
