@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.20.4 — Keyboard scrolling in profiles and rates
+
+Make the profiles and rates table reachable and scrollable by keyboard.
+
 ## 2.20.3 — Contrast and keyboard accessibility
 
 Improve navigation, settings and email preview contrast. Make the analysis log keyboard-scrollable and require the accessibility checks in browser CI.
