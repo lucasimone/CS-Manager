@@ -26,8 +26,7 @@ test('delivery readiness follows persisted validations without claiming PDF exis
  await page.locator('#mailCS').selectOption('DEMO/CS001');
  await expect(page.locator('#deliveryReadiness .finance-check-row').first()).toContainText('0 / 2');
  await page.locator('#deliveryReview button[data-delivery-i]').first().click();
- await page.locator('#controlValidated').check();
- await page.locator('#saveControl').click();
+ await page.locator('#validateTimesheet').click();
  await expect(page.locator('#browserPdf')).toBeEnabled();
  await page.locator('#timesheetBack').click();
  await expect(page.locator('#deliveryReadiness .finance-check-row').first()).toContainText('1 / 2');

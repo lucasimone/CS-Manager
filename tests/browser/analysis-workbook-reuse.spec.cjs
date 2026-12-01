@@ -102,8 +102,7 @@ test('saved validation survives an unrelated master edit, and closed months can 
 
  for(let i=0;i<2;i++){
   await page.locator('#rows button[data-i]').nth(i).click();
-  await page.locator('#controlValidated').check();
-  await page.locator('#saveControl').click();
+  await page.locator('#validateTimesheet').click();
   await expect(page.locator('#browserPdf')).toBeEnabled();
   await page.locator('#timesheetBack').click();
  }

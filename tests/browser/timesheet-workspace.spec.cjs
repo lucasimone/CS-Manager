@@ -38,8 +38,7 @@ test('hours remain visible across detail tabs and validation changes counters',a
  await expect(page.locator('#timesheetDetailPm')).toBeVisible();
  await page.locator('#checksTab').click();
  await expect(page.locator('#browserPdf')).toBeDisabled();
- await page.locator('#controlValidated').check();
- await page.locator('#saveControl').click();
+ await page.locator('#validateTimesheet').click();
  await expect(page.locator('#browserPdf')).toBeEnabled();
  await page.screenshot({path:'test-results/timesheet-workspace-validated.png',fullPage:true});
  await page.locator('#timesheetBack').click();
@@ -97,8 +96,9 @@ test('one unrecognized period filter includes malformed files and permits persis
  const exclude=page.locator('#toggleExclusion');
  await openStandard();
  await expect(exclude).toBeEnabled();
- await expect(page.locator('#controlValidated')).toBeDisabled();
+ await expect(page.locator('#validateTimesheet')).toBeDisabled();
  page.once('dialog',dialog=>dialog.accept('Unreadable reporting period'));
+ await page.locator('#reviewMore summary').click();
  await exclude.click();
  await expect(page.locator('#exclusionInfo')).toContainText('Unreadable reporting period');
 
@@ -108,6 +108,7 @@ test('one unrecognized period filter includes malformed files and permits persis
  await expect(rows.filter({hasText:'standard.xlsx'}).locator('[data-operational-state="excluded"]')).toHaveCount(1);
  await openStandard();
  await expect(exclude).toBeEnabled();
+ await page.locator('#reviewMore summary').click();
  await exclude.click();
  await expect(page.locator('#exclusionInfo')).not.toContainText('Unreadable reporting period');
 });

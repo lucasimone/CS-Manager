@@ -1,4 +1,4 @@
-# CS-Manager 2.20.4: user guide
+# CS-Manager 2.21.0: user guide
 
 Open `index.html` (identified by the CS-Manager icon in the browser tab) and configure the contract workbook and timesheet folder in **Settings**. See `INSTALLATION.md` for setup and permissions. The application reads selected files locally in your browser.
 
@@ -93,7 +93,7 @@ If changes are unsaved, confirm before leaving the details, reopening a timeshee
 
 In timesheet details, use the Checks, Issues, Preview and History tabs. The compact action bar follows the workflow: contact the PM, exclude if necessary, copy the suggested filename and print after validation.
 
-Timesheet details places the validation checkbox and Save checks in the top toolbar. Saving checks does not automatically validate; printing requires a saved validation.
+In the checks step, **Save checks** records the current review and **Validate timesheet** saves the validation when the checks are complete. To undo a saved validation, open **More actions** and choose **Revoke validation**.
 
 
 ## EP working calendar (2.1.0)
@@ -138,7 +138,7 @@ After each run, open **Log** and look for the **Analysis timings** entry. It rep
 
 The analysis log also shows **Annual control archive size**. Existing control archives remain readable and become compact the next time the app saves a change. Exclusions, saved validations and history are preserved.
 
-After generating the validated PDF, enter the numeric DISP request ID in Timesheet Detail and save it. The ID opens the request in DISP from both the detail and Delivery. Signature confirmation remains manual.
+In Timesheet Detail, review pending checks and select **Validate timesheet** to save and move to **Print PDF**. Save the PDF from the browser print window, then select **Continue to DISP** to enter and save the numeric request ID. Use **Save checks** to keep an incomplete review. The ID opens the request in DISP from both the detail and Delivery. Signature confirmation remains manual.
 
 Direct workbook saves retain the three most recent pre-save copies per file in this browser profile. Open Settings → Excel backups with the workbook selected to download a copy. Clearing site data removes these backups. Older backups made by filename are marked separately.
 

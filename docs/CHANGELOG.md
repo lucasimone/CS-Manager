@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.21.0 — Guided timesheet validation
+
+Review pending checks, validate, print the PDF and record the DISP request in separate steps.
+
 ## 2.20.4 — Keyboard scrolling in profiles and rates
 
 Make the profiles and rates table reachable and scrollable by keyboard.
