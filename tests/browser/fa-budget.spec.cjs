@@ -101,12 +101,13 @@ test('reads the FA and CS-Distribution sheets directly and shows only matched al
      return {cells,get:(row,col)=>cells.get(row+','+col)??''};
    };
    const faHeaders=['FA','Heading','Appropriations','CC','FiscalYear'];
-   const distributionHeaders=['PO','FA','FA-Description',' Amount ','FiscalYear'];
-   const faRows=[['DEMO-FA','Example work',10000,'DEMO-CC',2026]];
+   const distributionHeaders=['PO','FA','FA-Description',' Amount ','Fiscal Year'];
+   const faRows=[['DEMO-FA','Example work',10000,'DEMO-CC',2026],['DEMO-FA','Example work',20000,'DEMO-CC',2027]];
    const distributions=[
      ['1000000001','DEMO-FA','Example work',3000,2026],
      ['1000000001','MISSING-FA','Missing example',1000,2026],
-     ['1000000001','','',2000,2026]
+     ['1000000001','DEMO-FA','Example work','€4.000,00',2027],
+     ['1000000001','','','€2.000,00',2027]
    ];
    const read=(budget,distributions)=>readFaMaster({
      sheets:[{name:'FA'},{name:'CS-Distribution'}],
@@ -115,42 +116,40 @@ test('reads the FA and CS-Distribution sheets directly and shows only matched al
    const budget=[faHeaders,[],...faRows];
    const missingColumn=await read([faHeaders.slice(0,-1),...faRows],[]);
    const missingYear=await read([faHeaders,[],faRows[0].slice(0,-1)],[]);
-   const withoutDistributionYear=await read(budget,[distributionHeaders.slice(0,-1),
-     ...distributions.map(row=>row.slice(0,-1)),['9999999999','DEMO-FA','Unknown PO',123]]);
-   const contract={po:'1000000001',ref:'DEMO/CS001',sheetRow:2,from:'46096',to:'2027-02-28'};
-   const ambiguous=templateFaView(withoutDistributionYear,[contract,{...contract,from:'2027-01-01'}]);
-   const explicit=await read(budget,[distributionHeaders,[...distributions[0].slice(0,-1),2027]]);
-   const explicitYear=templateFaView(explicit,[contract]).allocations[0].year;
+   const missingDistributionColumn=await read(budget,[distributionHeaders.slice(0,-1)]);
+   const missingDistributionYear=await read(budget,[distributionHeaders,distributions[0].slice(0,-1)]);
    const invalidDistributionYear=await read(budget,[distributionHeaders,[...distributions[0].slice(0,-1),'unknown']]);
    faData=invalidDistributionYear;
    masterLoaded=true;
    showPage('faBudget');
-   return {missingColumn,missingYear,invalidDistributionYear,valid:withoutDistributionYear,ambiguous:ambiguous.undated.length,contract,explicitYear};
+   return {missingColumn,missingYear,invalidDistributionYear,missingDistributionColumn,missingDistributionYear,valid:await read(budget,[distributionHeaders,...distributions])};
  });
  expect(loaded.missingColumn.error).toBe('Colonna FiscalYear mancante in FA (riga 1).');
  expect(loaded.missingYear.error).toBe('Esercizio mancante o non valido in FA (riga 3).');
  expect(loaded.valid.error).toBe('');
- expect(loaded.ambiguous).toBe(4);
- expect(loaded.explicitYear).toBe('2027');
+ expect(loaded.missingDistributionColumn.error).toBe('Colonna FiscalYear mancante in CS-Distribution (riga 1).');
+ expect(loaded.missingDistributionYear.error).toBe('Esercizio mancante o non valido in CS-Distribution (riga 2).');
  expect(loaded.invalidDistributionYear.error).toBe('Esercizio mancante o non valido in CS-Distribution (riga 2).');
  await expect(page.locator('#faBudgetEmpty')).toHaveText(loaded.invalidDistributionYear.error);
  await expect(page.locator('#faBudgetRows tr')).toHaveCount(0);
- await page.evaluate(({valid,contract})=>{
+ await page.evaluate(valid=>{
    faData=valid;
-   contractDetails=[contract];
+   contractDetails=[{po:'1000000001',ref:'DEMO/CS001',sheetRow:2,from:'2026-03-15',to:'2027-02-28'}];
    renderFaBudget();
- },{valid:loaded.valid,contract:loaded.contract});
- await expect(page.locator('#faBudgetYear')).toHaveValue('2026');
+ },loaded.valid);
+ await expect(page.locator('#faBudgetYear')).toHaveValue('2027');
  const metrics=page.locator('#faBudgetMetrics strong');
+ await expect(metrics.nth(1)).toContainText('4.000,00');
+ await expect(metrics.nth(2)).toContainText('16.000,00');
+ await page.locator('#faUnassigned summary').click();
+ await expect(page.locator('#faUnassignedRows')).toContainText('2.000,00');
+ await page.locator('#faBudgetYear').selectOption('2026');
+ await expect(page.locator('#faUnassigned')).toBeHidden();
  await expect(metrics.nth(1)).toContainText('3.000,00');
  await expect(metrics.nth(2)).toContainText('7.000,00');
  await expect(metrics).toHaveCount(3);
  await expect(page.locator('#faUnmatched')).toContainText('1.000,00');
- await page.locator('#faUndated summary').click();
- await expect(page.locator('#faUndatedRows')).toContainText('9999999999');
  await expect(page.locator('#faBudgetRows')).toContainText('Stanziamento FA non trovato');
- await page.locator('#faUnassigned summary').click();
- await expect(page.locator('#faUnassignedRows')).toContainText('2.000,00');
  await page.locator('#faBudgetCC').selectOption('DEMO-CC');
  await expect(page.locator('#faBudgetRows tr')).toHaveCount(1);
  await page.locator('#faBudgetRows [data-fa-usage]').click();
