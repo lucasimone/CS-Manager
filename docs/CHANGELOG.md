@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.22.2 — Compact icon rail
+
+Fit navigation to shorter windows and show only a centered settings icon in the collapsed footer.
+
 ## 2.22.1 — Sidebar and header refinements
 
 Move the page description into the header. Center Preferences in a tinted footer and restore the local processing notice.
