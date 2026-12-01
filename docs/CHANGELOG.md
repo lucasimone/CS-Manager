@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.22.1 — Sidebar and header refinements
+
+Move the page description into the header. Center Preferences in a tinted footer and restore the local processing notice.
+
 ## 2.22.0 — Compact navigation
 
 Group sidebar pages by activity, place the current page title in the top bar and keep preferences in the sidebar.
