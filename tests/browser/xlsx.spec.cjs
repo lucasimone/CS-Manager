@@ -73,3 +73,54 @@ test('main navigation renders without page errors',async({page})=>{
  }
  expect(errors).toEqual([]);
 });
+
+test('workbook reread keeps numeric FA cents and assigns a mismatched CS only for a unique PO',async({page})=>{
+ const result=await page.evaluate(async()=>{
+  const file=new File([await (await fetch('/tests/fixtures/generated/master.xlsx')).arrayBuffer()],'master.xlsx');
+  const book=await workbook(file),get=await unzip(file);
+  const rosterPath=book.sheets.find(s=>s.name==='Persone e tariffe PO').path;
+  const faPath=book.sheets.find(s=>s.name==='CSM FA Distribution').path;
+  const source=await replaceZipEntries(file,new Map([
+    [rosterPath,(await get(rosterPath)).replace('>DEMO/CS001<','>DEMO/LEGACY<')],
+    [faPath,(await get(faPath)).replace('<v>60000</v>','<v>59999.99999999999</v>')]
+  ]));
+  await loadMaster(source);
+  const unique={ref:roster[0].ref,sourceRef:roster[0].rosterRef,cents:faData.allocations[0]?.cents,error:faData.error};
+  const contractPath=book.sheets.find(s=>s.name==='Contracts').path;
+  const contractXml=await get(contractPath);
+  const duplicate=contractXml.match(/<row r="2">.*?<\/row>/)[0]
+    .replace(/([A-Z]|r=")2"/g,(match,prefix)=>prefix+'3"').replace('>DEMO/CS001<','>DEMO/CS002<');
+  await loadMaster(await replaceZipFile(source,contractPath,contractXml.replace('</sheetData>',duplicate+'</sheetData>')));
+  return {unique,ambiguous:roster.map(row=>row.ref)};
+ });
+ expect(result).toEqual({unique:{ref:'DEMO/CS001',sourceRef:'DEMO/LEGACY',cents:6000000,error:''},ambiguous:['DEMO/LEGACY','DEMO/CS001']});
+});
+
+test('saving FA through a real browser file handle preserves other worksheets and formula caches',async({page})=>{
+ const result=await page.evaluate(async()=>{
+  const file=await (await fetch('/tests/fixtures/generated/master.xlsx')).blob();
+  const book=await workbook(file),get=await unzip(file);
+  const contract=book.sheets.find(s=>s.name==='Contracts');
+  const xmlWithFormula=(await get(contract.path)).replace('<v>100000</v>','<f>2*50000</f><v>100000</v>');
+  const source=await replaceZipFile(file,contract.path,xmlWithFormula);
+  const root=await navigator.storage.getDirectory();
+  const handle=await root.getFileHandle('roundtrip.xlsx',{create:true});
+  const writer=await handle.createWritable();
+  await writer.write(source);
+  await writer.close();
+  savedMasterHandle=handle;
+  await activateMaster(handle);
+  const allocations=faData.allocations.map((row,index)=>({...row,cents:row.cents+(index===0?-25:25)}));
+  await commitWorkbook(handle,loadedWorkbookHash,await writeFaMaster(loadedWorkbookSnapshot,'allocations',allocations));
+  const saved=await handle.getFile(),reopened=await workbook(saved);
+  const data=await reopened.read(reopened.sheets.find(s=>s.name==='Contracts'));
+  return {
+    sheets:reopened.sheets.map(s=>s.name),
+    unchanged:(await (await unzip(saved))(contract.path))===xmlWithFormula,
+    formula:data.hasFormula(1,6),budget:data.get(1,6),
+    cents:(await readFaMaster(reopened)).allocations.map(row=>row.cents)
+  };
+ });
+ expect(result).toEqual({sheets:['Calendar','Contracts','Persone e tariffe PO','CSM FA Budget','CSM FA Distribution'],
+  unchanged:true,formula:true,budget:'100000',cents:[5999975,4000025]});
+});

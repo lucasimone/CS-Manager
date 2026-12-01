@@ -62,3 +62,36 @@ test('resource save retains the Resources tab and shows feedback',async({page})=
  await expect(page.locator('#resourceSaveNotice')).toBeVisible();
  await expect(page.locator('#contractResourceRows')).toContainText('Demo updated PM');
 });
+
+test('a stale resource edit preserves the draft and downloads a readable recovery workbook',async({page})=>{
+ await openContract(page);
+ await page.locator('#contractResourcesTab').click();
+ await page.locator('#contractResourceRows button[data-resource-row]').first().click();
+ await page.locator('#resourcePM').fill('Recovery PM');
+ const diskHash=await page.evaluate(async()=>{
+   const writer=await savedMasterHandle.createWritable();
+   const file=await savedMasterHandle.getFile();
+   const doc=await workbook(file);
+   const get=await unzip(file),path=doc.sheets.find(sheet=>sheet.name==='Contracts').path;
+   const amended=await replaceZipFile(file,path,(await get(path))+'\n');
+   await writer.write(amended);
+   await writer.close();
+   return workbookHash(await savedMasterHandle.getFile());
+ });
+ await page.locator('#resourceSave').click();
+ await expect(page.locator('#resourceError')).toContainText('Excel è cambiato');
+ await expect(page.locator('#resourcePM')).toHaveValue('Recovery PM');
+ expect(await page.evaluate(async()=>workbookHash(await savedMasterHandle.getFile()))).toBe(diskHash);
+ const pendingDownload=page.waitForEvent('download');
+ await page.locator('#resourceError button').click();
+ const download=await pendingDownload;
+ const content=require('node:fs').readFileSync(await download.path()).toString('base64');
+ const recovered=await page.evaluate(async content=>{
+   const file=new File([Uint8Array.from(atob(content),c=>c.charCodeAt(0))],'recovered.xlsx');
+   const book=await workbook(file);
+   const sheet=await book.read(book.sheets.find(s=>s.name==='Persone e tariffe PO'));
+   const pm=[...sheet.cells].find(([,value])=>value==='Recovery PM');
+   return {pm:pm?.[1],hasContracts:book.sheets.some(s=>s.name==='Contracts')};
+ },content);
+ expect(recovered).toEqual({pm:'Recovery PM',hasContracts:true});
+});
