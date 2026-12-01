@@ -1,4 +1,4 @@
-# CS-Manager 2.17.0: user guide
+# CS-Manager 2.17.1: user guide
 
 Open `index.html` (identified by the CS-Manager icon in the browser tab) and configure the contract workbook and timesheet folder in **Settings**. See `INSTALLATION.md` for setup and permissions. The application reads selected files locally in your browser.
 
@@ -25,7 +25,7 @@ If the contracts workbook contains **FA** and **CS-Distribution**, CS-Manager re
 
 Filter by year or cost centre and search by FA, PO or CS. The annual view shows appropriations, commitments to contracts and available balances. Select a FA code to open **Funded contracts** and see the FA balance and amounts assigned to each PO and CS. Select a contract reference to open its funding tab. Use **Back to FA budget** to return to the same filters. The balance equals appropriations less matching allocations. Amounts without a FA or matching appropriation appear separately.
 
-Create the CS, define its resources and enter the final contract amount after receiving the offer. Open the contract's **FA funding** tab, choose **Edit FA funding**, and add each year, FA and amount. The app saves the distribution when it equals the CS amount exactly and any new allocations fit the corresponding FA balances. Save from Chrome or Edge with write access to the workbook.
+Create the CS, define its resources and enter the final contract amount after receiving the offer. Open the contract's **FA funding** tab, choose **Edit FA funding**, and add each year, FA and amount. The app saves the distribution when it equals the CS amount exactly and any new allocations fit the corresponding FA balances. Validation messages appear next to Save. If the workbook was opened without direct write access, choose **Download updated Excel** and use the downloaded workbook to keep your allocations.
 
 The app saves distributions in **CSM FA Distribution**. A saved distribution supplies the allocations for its PO and CS in place of the corresponding rows from **CS-Distribution**. Other POs continue to use their existing allocations. Enter the fiscal year in the **FA** worksheet before funding a contract. For a Pending PRJ, its funding carries over when the temporary PO is replaced.
 

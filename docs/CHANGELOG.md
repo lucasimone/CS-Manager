@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.17.1 — FA allocation saving
+
+- Show allocation validation errors next to Save and download an updated workbook when direct saving is unavailable.
+
 ## 2.17.0 — Timesheet project manager
 
 - Show the associated PM in Timesheet Review and the timesheet detail header.
