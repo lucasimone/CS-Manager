@@ -36,7 +36,7 @@ for k,title in enumerate(titles,1):
         for month in (8,9,10):
             if (k+j+month)%13==0:continue
             actual=month-1 if (k+j+month)%19==0 else month
-            c={(4,3):ref,(5,3):po,(6,3):f'2026-{actual:02d}',(7,3):name,(8,3):profile,(9,3):'STD',(10,1):'DAY',(10,3):'On-site',(10,4):'Near-site',(10,5):'Number of additional hours'}
+            c={(4,3):ref,(5,3):po,(6,3):f'2026-{actual:02d}',(7,3):name,(8,3):profile,(9,3):'STD',(10,1):'DAY',(10,2):'TASKS',(10,3):'On-site',(10,4):'Near-site',(10,5):'Number of additional hours'}
             os=ns=0
             for day in range(1,calendar.monthrange(2026,actual)[1]+1):
                 row=10+day;c[(row,1)]=day
@@ -46,6 +46,7 @@ for k,title in enumerate(titles,1):
                 if k==1 and j==0 and month==10 and day==15:h=8.5
                 if k==4 and j==0 and month==9 and wd==4 and h==5:h=8.5
                 if not h:continue
+                c[(row,2)]='Review delivery and update documentation'
                 if (day+k+j)%4==0:c[(row,3)]=h;os+=h
                 else:c[(row,4)]=h;ns+=h
             c.update({(42,2):'TOTAL',(42,3):('SUM(D11:D41)',os),(42,4):('SUM(E11:E41)',ns),(43,3):('D42+E42',os+ns)})

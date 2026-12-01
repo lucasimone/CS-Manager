@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.16.0 — Timesheet task descriptions
+
+- Require a task description on each row with recorded hours and link missing descriptions to the Excel preview. Preserve saved validations for unchanged timesheets that pass the check.
+
 ## 2.15.0 — FA funding overview
 
 - Show annual FA appropriations, matched commitments, available balances and exceptions on the overview.

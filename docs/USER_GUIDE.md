@@ -1,4 +1,4 @@
-# CS-Manager 2.15.0: user guide
+# CS-Manager 2.16.0: user guide
 
 Open `index.html` (identified by the CS-Manager icon in the browser tab) and configure the contract workbook and timesheet folder in **Settings**. See `INSTALLATION.md` for setup and permissions. The application reads selected files locally in your browser.
 
@@ -34,6 +34,8 @@ The app saves distributions in **CSM FA Distribution**. A saved distribution sup
 Open **FA budget → Import FA appropriations**. Select the source workbook and sheet or paste the columns from Excel. Include **FA**, **Heading**, **Appropriations**, **CC** and **FiscalYear** on every populated row. Reimporting a year updates matching FA and cost centre pairs in **CSM FA Budget**.
 
 ## Timesheet checks
+
+Each row with positive on-site, near-site or additional hours needs a task description. CS-Manager identifies the **Task** column by its heading. Select a missing cell in **Issues** to locate it in the Excel preview. Saved validations for unchanged timesheets that pass the new check remain valid.
 
 When a timesheet profile ends with a recognized seniority after a hyphen or space, such as `PDVS-STD` or `PDVS Senior`, it is displayed separately if no dedicated seniority value is present.
 
