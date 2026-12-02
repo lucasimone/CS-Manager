@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.24.1 — Manual EP Calendar review
+
+Allow reviewers to resolve daily and monthly calendar warnings before validation and PDF generation.
+
 ## 2.24.0 — DISP signature reminders
 
 Group request actions in a compact panel and prepare a localized email reminder for the saved DISP request.
