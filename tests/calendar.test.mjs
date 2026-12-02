@@ -14,4 +14,11 @@ test('missing or duplicate dates and invalid hours are not a valid calendar',()=
 test('daily and monthly limits allow valid short and full days',()=>{let x=c.calendarChecks(facts([d('2026-10-02',5),d('2026-10-09',8.5)]));assert.equal(x.daily,true);assert.equal(x.monthly,true);assert.equal(x.maximum,251.5)});
 test('closure and short day violations are flagged even below monthly total',()=>{let x=c.calendarChecks(facts([d('2026-10-15',4.25),d('2026-10-02',8.5)]));assert.equal(x.daily,false);assert.equal(x.monthly,true);assert.equal(x.violations.length,2);assert.match(x.violations[0],/D12/)});
 test('daily duplicate rows and monthly reported totals cannot bypass calendar cap',()=>{let x=c.calendarChecks(facts([d('2026-10-02',4.25),d('2026-10-02',4.25)],{reportedTotal:300}));assert.equal(x.daily,false);assert.equal(x.monthly,false)});
-test('calendar failure cannot be manually accepted or marked OK',()=>{let r=c.evaluateTimesheetControls(facts([d('2026-10-15',8.5)]),{calendarDaily:{state:'OK',signature:'s'}},'s');assert.equal(r.checks.find(x=>x.id==='calendarDaily').state,'Anomalo');assert.equal(r.valid,false)});
+test('calendar warnings retain automatic findings and apply only current manual decisions',()=>{
+ const input=facts([d('2026-10-15',8.5)],{reportedTotal:300});
+ const decisions={calendarDaily:{state:'OK',signature:'s'},calendarMonthly:{state:'Accettato con commento',comment:'Checked',signature:'s'}};
+ const checks=signature=>c.evaluateTimesheetControls(input,decisions,signature).checks.filter(row=>row.id.startsWith('calendar'));
+ assert.deepEqual(Array.from(checks('s'),row=>row.state),['OK','Accettato con commento']);
+ assert.ok(checks('s').every(row=>row.automatic==='Anomalo'&&row.decisionApplied));
+ assert.ok(checks('changed').every(row=>row.state==='Anomalo'));
+});
