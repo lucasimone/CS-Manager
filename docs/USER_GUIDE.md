@@ -1,4 +1,4 @@
-# CS-Manager 2.23.0: user guide
+# CS-Manager 2.24.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -147,3 +147,5 @@ Direct workbook saves retain the three most recent pre-save copies per file in t
 If a direct save detects a changed workbook or fails after preparing the changes, download the offered recovery workbook before reloading. The recovery workbook is based on the version originally opened. Review the differences in Excel before applying any changes to the shared file.
 
 Resource balances use the worksheet named after the PO and the person on that sheet. The source sheet and row columns are optional.
+
+After saving a DISP request ID, select **Signature reminder** to open an email draft with the PDF name and the request link. Choose the signer in your email client and send the message.

@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.24.0 — DISP signature reminders
+
+Group request actions in a compact panel and prepare a localized email reminder for the saved DISP request.
+
 ## 2.23.0 — Compact preferences
 
 Choose a language by name, select either theme directly, and open the changelog from the labeled version row.
