@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.24.2 — Timesheet detail button
+
+Use a document icon and visible Details label in the timesheet list.
+
 ## 2.24.1 — Manual EP Calendar review
 
 Allow reviewers to resolve daily and monthly calendar warnings before validation and PDF generation.
