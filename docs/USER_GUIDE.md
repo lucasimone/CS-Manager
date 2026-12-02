@@ -1,4 +1,4 @@
-# CS-Manager 2.24.2: user guide
+# CS-Manager 2.25.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -149,3 +149,5 @@ If a direct save detects a changed workbook or fails after preparing the changes
 Resource balances use the worksheet named after the PO and the person on that sheet. The source sheet and row columns are optional.
 
 After saving a DISP request ID, select **Signature reminder** to open an email draft with the PDF name and the request link. Choose the signer in your email client and send the message.
+
+Timesheet review shows the saved DISP request number under Result when it matches the current file.

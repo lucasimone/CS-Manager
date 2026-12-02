@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.25.0 — DISP in Timesheet review
+
+Display the recorded DISP ID alongside the validation result.
+
 ## 2.24.2 — Timesheet detail button
 
 Use a document icon and visible Details label in the timesheet list.
