@@ -1,10 +1,12 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PM timesheet review · CS-Manager</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#21324a;font:16px/1.5 system-ui}main{max-width:900px;margin:auto;padding:clamp(16px,4vw,48px)}h1{margin-top:0}section{background:white;border:1px solid #dfe3ed;border-radius:12px;padding:20px;margin:16px 0}button,select,input{font:inherit;padding:8px 12px;border:1px solid #bac2d0;border-radius:7px;background:white;color:inherit;max-width:100%}button{cursor:pointer}button.primary{background:#533bb2;color:white}label{display:inline-grid;gap:3px;margin:5px}.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #eee;padding:10px 0}#status{white-space:pre-line}button:disabled{opacity:.55}
+
+h1,h2,h3{letter-spacing:-.025em}h2{margin-bottom:4px}#source{overflow-wrap:anywhere;color:#536077}#checks .line{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(145px,.8fr) minmax(120px,1fr);padding:16px 0}.check-info{display:grid;gap:5px}.check-info small{color:#46536b;overflow-wrap:anywhere}.auto{width:fit-content;border-radius:20px;padding:2px 9px;background:#def1e9;color:#17583c;font-size:.8rem}.warn{background:#fff0ce;color:#764600}#summary{font-weight:600}#checks label{margin:0;font-size:.85rem}#checks input{width:100%}#checks .line[hidden]{display:none}@media(max-width:680px){#checks .line{grid-template-columns:1fr}}
 </style><main><h1>PM timesheet review</h1><p>Open the shared timesheet folder to see the checks published by your manager.</p>
 <button id="open" class="primary">Open shared folder</button> <button id="refresh" disabled>Refresh</button><p id="status" role="status"></p>
 <section hidden id="list"><label>Filter by PM<select id="filter"></select></label><div id="rows"></div></section>
-<section hidden id="detail"><h2 id="heading"></h2><p id="source"></p><div id="history"></div><form id="form"><div id="checks"></div><label>Reviewed by<input id="author" required></label> <button class="primary" id="save">Save decision</button></form></section></main>
+<section hidden id="detail"><h2 id="heading"></h2><p id="source"></p><div id="history"></div><form id="form"><h3>Timesheet checks</h3><p id="summary"></p><label><span><input type="checkbox" id="issuesOnly"> Show automatic issues only</span></label><div id="checks"></div><label>Reviewed by<input id="author" required></label> <button class="primary" id="save">Save decision</button></form></section></main>
 <script type="module">
 import {readDecisions,reconcileTimesheet,writeJson} from './src/pm-reconciliation.mjs'
 const el=id=>document.getElementById(id)
@@ -61,13 +63,21 @@ async function show(item){
   const {current,status}=state(item);parents=current.map(x=>x.id);selected=item
   el('heading').textContent=item.person+' · '+item.period;el('source').textContent=item.path+' · OS '+item.os+' h · NS '+item.ns+' h'
   el('history').textContent=current.map(r=>[r.author,r.at,r.status,...Object.values(r.checks).map(c=>c.comment).filter(Boolean)].join(' · ')).join('\n')
+  const issues=item.checks.filter(c=>c.outcome!=='OK').length
+  el('summary').textContent=(item.checks.length-issues)+' passed · '+issues+' to review'
+  el('issuesOnly').checked=false
+  el('issuesOnly').onchange=()=>{for(const row of el('checks').children)row.hidden=el('issuesOnly').checked&&row.dataset.passed==='true'}
   el('checks').replaceChildren()
   for(const c of item.checks){
-    const row=node('div','');row.className='line';const label=node('label',c.label)
+    const row=node('div','');row.className='line';row.dataset.passed=String(c.outcome==='OK')
+    const info=node('div','');info.className='check-info';info.append(node('strong',c.label))
+    const badge=node('span',c.outcome==='OK'?'Automatic · Passed':'Automatic · Needs review');badge.className=c.outcome==='OK'?'auto':'auto warn'
+    info.append(badge);if(c.detail)info.append(node('small',c.detail))
+    const label=node('label','Review outcome')
     const choice=node('select','');for(const opt of ['OK','Anomalo','Accettato con commento','Rifiutato'])choice.add(new Option(({Anomalo:'Needs review','Accettato con commento':'Accepted with comment',Rifiutato:'Rejected'})[opt]||opt,opt))
-    const old=current[0]?.checks[c.id];choice.value=old?.outcome||c.outcome;label.append(choice)
+    const old=current[0]?.checks[c.id];choice.setAttribute('aria-label',c.label);choice.value=old?.outcome||(c.state==='Accettato con commento'?c.outcome:c.state)||c.outcome;label.append(choice)
     const comment=node('input','');comment.placeholder='Comment';comment.setAttribute('aria-label','Comment — '+c.label);comment.value=old?.comment||''
-    row.append(label,comment);el('checks').append(row)
+    const commentLabel=node('label','Comment');commentLabel.append(comment);row.append(info,label,commentLabel);el('checks').append(row)
   }
   el('save').disabled=item.blocked||status==='conflict'
   el('status').textContent=status==='conflict'?'Conflicting reviews require a manager decision.':item.blocked?'Source correction or re-analysis required.':''

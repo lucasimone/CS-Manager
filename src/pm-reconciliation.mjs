@@ -35,13 +35,16 @@ export function reconcileTimesheet(timesheetId, fingerprint, records) {
   return { status: outcomes.size > 1 ? 'conflict' : current[0]?.status ?? (stale ? 'stale' : 'pending'), current }
 }
 
+const reviewCheckIds = new Set(["po","cs","person","hours","tasks","sum","weekend","month","formulas","anomalies","duplicate","calendarDaily","calendarMonthly"])
+
 export function publishableTimesheets(results, getPM) {
   return results.filter(r => r.controlPath && r.controlSourceHash && r.controlSignature &&
     r.controlEvaluation?.checks?.length && !r.manualExclusion?.active && !r.closedMonth).map(r => ({
     path: r.controlPath, hash: r.controlSourceHash, context: r.controlSignature,
     person: r.person, pm: getPM(r), period: r.period, po: r.po, ns: r.ns, os: r.os,
     blocked: Boolean(r.controlBlocked || r.controlReadError || r.controlFailure || r.controlMigrationPending),
-    checks: r.controlEvaluation.checks.map(c => ({ id: c.id, label: c.label, outcome: c.automatic }))
+    checks: r.controlEvaluation.checks.map(c => ({ id: c.id, label: c.label, outcome: c.automatic, state: c.state,
+      detail: reviewCheckIds.has(c.id) ? c.detail : undefined }))
   }))
 }
 

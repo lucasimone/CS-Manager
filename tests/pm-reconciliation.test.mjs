@@ -30,9 +30,10 @@ test('Incomplete or cyclic history and reused IDs raise errors', () => {
 test('PM publication excludes financial data and private master fields', async () => {
   const {publishableTimesheets} = await import('../src/pm-reconciliation.mjs')
   const row = {controlPath:'file.xlsx',controlSourceHash:'hash',controlSignature:'context',rate:987654,
-    controlEvaluation:{checks:[{id:'hours',label:'Hours',automatic:'OK',detail:'987654'}]}}
+    controlEvaluation:{checks:[{id:'hours',label:'Hours',automatic:'OK',detail:'Hours checked',rate:987654}]}}
   const items = publishableTimesheets([row,{...row,closedMonth:true}], ()=>'PM')
   assert.equal(items.length,1)
   assert.equal(items[0].pm,'PM')
+  assert.equal(items[0].checks[0].detail,'Hours checked')
   assert.ok(!JSON.stringify(items).includes('987654'))
 })
