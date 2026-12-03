@@ -34,3 +34,36 @@ export function reconcileTimesheet(timesheetId, fingerprint, records) {
   const stale = records.some(record => record.timesheetId === timesheetId && record.fingerprint !== fingerprint)
   return { status: outcomes.size > 1 ? 'conflict' : current[0]?.status ?? (stale ? 'stale' : 'pending'), current }
 }
+
+export function publishableTimesheets(results, getPM) {
+  return results.filter(r => r.controlPath && r.controlSourceHash && r.controlSignature &&
+    r.controlEvaluation?.checks?.length && !r.manualExclusion?.active && !r.closedMonth).map(r => ({
+    path: r.controlPath, hash: r.controlSourceHash, context: r.controlSignature,
+    person: r.person, pm: getPM(r), period: r.period, po: r.po, ns: r.ns, os: r.os,
+    blocked: Boolean(r.controlBlocked || r.controlReadError || r.controlFailure || r.controlMigrationPending),
+    checks: r.controlEvaluation.checks.map(c => ({ id: c.id, label: c.label, outcome: c.automatic }))
+  }))
+}
+
+export async function writeJson(directory, name, value) {
+  const handle = await directory.getFileHandle(name, { create: true })
+  const stream = await handle.createWritable()
+  try {
+    await stream.write(JSON.stringify(value))
+    await stream.close()
+  } catch (error) {
+    await stream.abort().catch(() => {})
+    throw error
+  }
+}
+
+export async function readDecisions(directory) {
+  const records = []
+  for await (const [name, handle] of directory.entries()) {
+    if (handle.kind !== 'file' || !/^decision-[\da-f-]{36}\.json$/i.test(name)) continue
+    const record = JSON.parse(await (await handle.getFile()).text())
+    if (name !== 'decision-' + record.id + '.json') throw Error('Invalid decision file: ' + name)
+    records.push(record)
+  }
+  return records
+}

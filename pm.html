@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PM timesheet review · CS-Manager</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#21324a;font:16px/1.5 system-ui}main{max-width:900px;margin:auto;padding:clamp(16px,4vw,48px)}h1{margin-top:0}section{background:white;border:1px solid #dfe3ed;border-radius:12px;padding:20px;margin:16px 0}button,select,input{font:inherit;padding:8px 12px;border:1px solid #bac2d0;border-radius:7px;background:white;color:inherit;max-width:100%}button{cursor:pointer}button.primary{background:#533bb2;color:white}label{display:inline-grid;gap:3px;margin:5px}.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #eee;padding:10px 0}#status{white-space:pre-line}button:disabled{opacity:.55}
+</style><main><h1>PM timesheet review</h1><p>Open the shared timesheet folder to see the checks published by your manager.</p>
+<button id="open" class="primary">Open shared folder</button> <button id="refresh" disabled>Refresh</button><p id="status" role="status"></p>
+<section hidden id="list"><label>Filter by PM<select id="filter"></select></label><div id="rows"></div></section>
+<section hidden id="detail"><h2 id="heading"></h2><p id="source"></p><div id="history"></div><form id="form"><div id="checks"></div><label>Reviewed by<input id="author" required></label> <button class="primary" id="save">Save decision</button></form></section></main>
+<script type="module">
+import {readDecisions,reconcileTimesheet,writeJson} from './src/pm-reconciliation.mjs'
+const el=id=>document.getElementById(id)
+const node=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text})
+let root, exchange, items=[], records=[], selected, parents=[], busy=false
+const version=item=>item.hash+'/'+item.context
+const state=item=>reconcileTimesheet(item.path,version(item),records)
+async function run(action){
+  if(busy)return
+  busy=true;document.querySelector('main').inert=true
+  try{await action()}catch(e){if(e.name!=='AbortError')el('status').textContent=e.message}
+  finally{busy=false;document.querySelector('main').inert=false}
+}
+function rows(){
+  el('rows').replaceChildren()
+  for(const item of items.filter(x=>!el('filter').value||x.pm===el('filter').value)){
+    const row=node('div','');row.className='line'
+    row.append(node('span',[item.person,item.period,item.pm,state(item).status].filter(Boolean).join(' · ')))
+    const btn=node('button','Review');btn.onclick=()=>run(()=>show(item));row.append(btn);el('rows').append(row)
+  }
+}
+async function load(){
+  const data=JSON.parse(await (await (await exchange.getFileHandle('checks.json')).getFile()).text())
+  if(data.version!==1||!Array.isArray(data.items))throw Error('Unsupported review package.')
+  const decisions=await readDecisions(exchange)
+  items=data.items;records=decisions;selected=null;el('detail').hidden=true
+  const filter=el('filter'),previous=filter.value;filter.replaceChildren(new Option('All PMs',''))
+  for(const pm of [...new Set(items.map(x=>x.pm).filter(Boolean))].sort())filter.add(new Option(pm,pm))
+  filter.value=previous;el('list').hidden=false;rows();el('status').textContent=items.length+' timesheets';el('refresh').disabled=false
+}
+el('open').onclick=()=>run(async()=>{
+  if(!window.showDirectoryPicker)throw Error('Open this page in Edge or Chrome to select a shared folder.')
+  const dir=await showDirectoryPicker({mode:'readwrite'})
+  const folder=await dir.getDirectoryHandle('PM-Review');root=dir;exchange=folder;await load()
+})
+el('refresh').onclick=()=>run(load);el('filter').onchange=rows
+async function verify(item){
+  let dir=root;const parts=item.path.split('/')
+  for(const p of parts.slice(0,-1))dir=await dir.getDirectoryHandle(p)
+  const file=await (await dir.getFileHandle(parts.at(-1))).getFile()
+  const bytes=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
+  if(Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')!==item.hash)throw Error('Timesheet changed. Ask the manager to analyse and publish it again.')
+}
+async function show(item){
+  el('detail').hidden=true;selected=null;await verify(item)
+  const {current,status}=state(item);parents=current.map(x=>x.id);selected=item
+  el('heading').textContent=item.person+' · '+item.period;el('source').textContent=item.path+' · OS '+item.os+' h · NS '+item.ns+' h'
+  el('history').textContent=current.map(r=>[r.author,r.at,r.status,...Object.values(r.checks).map(c=>c.comment).filter(Boolean)].join(' · ')).join('\n')
+  el('checks').replaceChildren()
+  for(const c of item.checks){
+    const row=node('div','');row.className='line';const label=node('label',c.label)
+    const choice=node('select','');for(const opt of ['OK','Anomalo','Accettato con commento','Rifiutato'])choice.add(new Option(({Anomalo:'Needs review','Accettato con commento':'Accepted with comment',Rifiutato:'Rejected'})[opt]||opt,opt))
+    const old=current[0]?.checks[c.id];choice.value=old?.outcome||c.outcome;label.append(choice)
+    const comment=node('input','');comment.placeholder='Comment';comment.setAttribute('aria-label','Comment — '+c.label);comment.value=old?.comment||''
+    row.append(label,comment);el('checks').append(row)
+  }
+  el('save').disabled=item.blocked||status==='conflict'
+  el('status').textContent=status==='conflict'?'Conflicting reviews require a manager decision.':item.blocked?'Source correction or re-analysis required.':''
+  el('detail').hidden=false;el('detail').scrollIntoView()
+}
+el('form').onsubmit=e=>{e.preventDefault();run(async()=>{
+  const item=selected,author=el('author').value.trim();if(!author)throw Error('Enter your name.')
+  const checks=Object.fromEntries(item.checks.map((c,i)=>{
+    const row=el('checks').children[i],outcome=row.querySelector('select').value,comment=row.querySelector('input').value.trim()
+    if(outcome==='Accettato con commento'&&!comment)throw Error('Enter a comment for '+c.label)
+    return [c.id,{outcome,comment}]
+  }))
+  await verify(item);const id=crypto.randomUUID(),outcomes=Object.values(checks).map(c=>c.outcome)
+  const status=outcomes.includes('Rifiutato')?'rejected':outcomes.includes('Anomalo')?'review':'validated'
+  await writeJson(exchange,'decision-'+id+'.json',{id,timesheetId:item.path,fingerprint:version(item),parents,author,at:new Date().toISOString(),status,checks})
+  await load();el('status').textContent='Decision saved · '+status
+})}
+</script></html>
