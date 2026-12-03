@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.26.0 — Monthly PM timesheet review
+
+Publish checks and review decisions from the manager workspace. PMs can inspect the original Excel, filter by month and save independent decisions.
+
 ## 2.25.0 — DISP in Timesheet review
 
 Display the recorded DISP ID alongside the validation result.

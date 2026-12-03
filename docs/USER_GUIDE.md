@@ -1,4 +1,4 @@
-# CS-Manager 2.25.0: user guide
+# CS-Manager 2.26.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -151,3 +151,7 @@ Resource balances use the worksheet named after the PO and the person on that sh
 After saving a DISP request ID, select **Signature reminder** to open an email draft with the PDF name and the request link. Choose the signer in your email client and send the message.
 
 Timesheet review shows the saved DISP request number under Result when it matches the current file.
+
+## Monthly PM review
+
+After analysis, open Timesheet review and select Publish checks in PM timesheet review. Share the pm.html link and the annual timesheet folder. Keep the master workbook and its backups in a private location. PMs select the month, inspect checks and the original Excel preview, then save their review. Use Refresh PM decisions in the manager workspace to inspect and apply their decisions.
