@@ -30,11 +30,23 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Browser tests
         run: npx playwright test --config=playwright.config.cjs
-      - name: Stage production and synthetic demo only
+      - name: Check out the PM preview
+        uses: actions/checkout@v4
+        with:
+          ref: feature/pm-timesheet-review
+          path: pm-preview
+          persist-credentials: false
+      - name: Test PM preview
+        working-directory: pm-preview
+        run: node --test tests/*.test.mjs
+      - name: Stage stable app, demo and PM preview
         run: |
           mkdir -p pages-site/demo
           cp index.html pages-site/index.html
           cp demo/expanded.html pages-site/demo/index.html
+          mkdir -p pages-site/preview/pm/src
+          cp pm-preview/index.html pages-site/preview/pm/index.html
+          cp pm-preview/src/pm-reconciliation.mjs pages-site/preview/pm/src/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: pages-site
