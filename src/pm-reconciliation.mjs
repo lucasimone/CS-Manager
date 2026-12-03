@@ -41,7 +41,7 @@ export function publishableTimesheets(results, getPM) {
   return results.filter(r => r.controlPath && r.controlSourceHash && r.controlSignature &&
     r.controlEvaluation?.checks?.length && !r.manualExclusion?.active && !r.closedMonth).map(r => ({
     path: r.controlPath, hash: r.controlSourceHash, context: r.controlSignature,
-    person: r.person, pm: getPM(r), period: r.period, po: r.po, ns: r.ns, os: r.os,
+    sheet: r.sheet, person: r.person, pm: getPM(r), period: r.period, po: r.po, ns: r.ns, os: r.os,
     blocked: Boolean(r.controlBlocked || r.controlReadError || r.controlFailure || r.controlMigrationPending),
     checks: r.controlEvaluation.checks.map(c => ({ id: c.id, label: c.label, outcome: c.automatic, state: c.state,
       detail: reviewCheckIds.has(c.id) ? c.detail : undefined }))

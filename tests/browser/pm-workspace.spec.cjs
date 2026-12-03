@@ -9,7 +9,9 @@ test('concurrent PM decisions survive refresh and expose disagreement', async ({
     const {writeJson} = await import('/src/pm-reconciliation.mjs')
     const root = await navigator.storage.getDirectory()
     const exchange = await root.getDirectoryHandle('PM-Review', {create:true})
-    await writeJson(root,'source.xlsx','sample hours')
+    const stream=await (await root.getFileHandle('source.xlsx',{create:true})).createWritable()
+    await stream.write(await (await fetch('/tests/fixtures/generated/2026/10/demo/standard.xlsx')).arrayBuffer())
+    await stream.close()
     const source = await (await root.getFileHandle('source.xlsx')).getFile()
     const digest = await crypto.subtle.digest('SHA-256',await source.arrayBuffer())
     const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,'0')).join('')
@@ -21,6 +23,10 @@ test('concurrent PM decisions survive refresh and expose disagreement', async ({
     await page.getByRole('button',{name:'Review',exact:true}).click()
     await page.getByLabel('Reviewed by').fill(page === a ? 'Alice' : 'Bob')
   }
+  await expect(a.locator('#month')).toHaveValue('2026-10')
+  await a.getByRole('button',{name:'Excel preview'}).click()
+  await expect(a.locator('#previewGrid')).toContainText('Demo Standard')
+  await a.getByRole('button',{name:'Checks',exact:true}).click()
   await b.getByRole('combobox',{name:'Hours',exact:true}).selectOption('Rifiutato')
   for (const page of [a,b]) {
     await page.getByRole('button',{name:'Save decision'}).click()
