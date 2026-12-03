@@ -26,8 +26,11 @@ function rows(){
     const btn=node('button','Review');btn.onclick=()=>run(()=>show(item));row.append(btn);el('rows').append(row)
   }
 }
+async function requiredFile(operation,message){
+  try{return await operation()}catch(e){if(e.name==='NotFoundError')throw Error(message);throw e}
+}
 async function load(){
-  const data=JSON.parse(await (await (await exchange.getFileHandle('checks.json')).getFile()).text())
+  const data=JSON.parse(await requiredFile(async()=>(await (await exchange.getFileHandle('checks.json')).getFile()).text(),'PM-Review/checks.json is missing. Ask your manager to publish checks for this folder, then refresh.'))
   if(data.version!==1||!Array.isArray(data.items))throw Error('Unsupported review package.')
   const decisions=await readDecisions(exchange)
   items=data.items;records=decisions;selected=null;el('detail').hidden=true
@@ -38,13 +41,18 @@ async function load(){
 el('open').onclick=()=>run(async()=>{
   if(!window.showDirectoryPicker)throw Error('Open this page in Edge or Chrome to select a shared folder.')
   const dir=await showDirectoryPicker({mode:'readwrite'})
-  const folder=await dir.getDirectoryHandle('PM-Review');root=dir;exchange=folder;await load()
+  if(dir.name==='PM-Review')throw Error('Select the annual timesheet folder that contains PM-Review.')
+  const folder=await requiredFile(()=>dir.getDirectoryHandle('PM-Review'),'No PM-Review folder found in '+dir.name+'. Choose the annual timesheet folder or ask your manager to publish checks.')
+  selected=null;el('detail').hidden=el('list').hidden=true
+  root=dir;exchange=folder;el('refresh').disabled=false;await load()
 })
 el('refresh').onclick=()=>run(load);el('filter').onchange=rows
 async function verify(item){
   let dir=root;const parts=item.path.split('/')
-  for(const p of parts.slice(0,-1))dir=await dir.getDirectoryHandle(p)
-  const file=await (await dir.getFileHandle(parts.at(-1))).getFile()
+  const file=await requiredFile(async()=>{
+    for(const p of parts.slice(0,-1))dir=await dir.getDirectoryHandle(p)
+    return (await dir.getFileHandle(parts.at(-1))).getFile()
+  },'Timesheet not found: '+item.path+'. Check the path with your manager. If the file moved, analyse again and publish updated checks.')
   const bytes=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
   if(Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')!==item.hash)throw Error('Timesheet changed. Ask the manager to analyse and publish it again.')
 }
