@@ -1,0 +1,147 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PM timesheet review · CS-Manager</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#21324a;font:16px/1.5 system-ui}main{max-width:900px;margin:auto;padding:clamp(16px,4vw,48px)}h1{margin-top:0}section{background:white;border:1px solid #dfe3ed;border-radius:12px;padding:20px;margin:16px 0}button,select,input{font:inherit;padding:8px 12px;border:1px solid #bac2d0;border-radius:7px;background:white;color:inherit;max-width:100%}button{cursor:pointer}button.primary{background:#533bb2;color:white}label{display:inline-grid;gap:3px;margin:5px}.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #eee;padding:10px 0}#status{white-space:pre-line}button:disabled{opacity:.55}
+
+h1,h2,h3{letter-spacing:-.025em}h2{margin-bottom:4px}#source{overflow-wrap:anywhere;color:#536077}#checks .line{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(145px,.8fr) minmax(120px,1fr);padding:16px 0}.check-info{display:grid;gap:5px}.check-info small{color:#46536b;overflow-wrap:anywhere}.auto{width:fit-content;border-radius:20px;padding:2px 9px;background:#def1e9;color:#17583c;font-size:.8rem}.warn{background:#fff0ce;color:#764600}#summary{font-weight:600}#checks label{margin:0;font-size:.85rem}#checks input{width:100%}#checks .line[hidden]{display:none}@media(max-width:680px){#checks .line{grid-template-columns:1fr}}
+#previewGrid{overflow:auto;max-height:60vh}#previewGrid table{border-collapse:collapse;font-size:.85rem}#previewGrid td,#previewGrid th{padding:4px 8px;border:1px solid #dfe3ed;white-space:pre}#previewGrid th{background:#eeeef8}.formula-missing{color:#985400}nav{display:flex;gap:8px;margin:12px 0}nav button[aria-pressed=true]{background:#533bb2;color:white}</style><main><h1>PM timesheet review</h1><p>Open the shared timesheet folder to see the checks published by your manager.</p>
+<button id="open" class="primary">Open shared folder</button> <button id="refresh" disabled>Refresh</button><p id="status" role="status"></p>
+<section hidden id="list"><label>Review month<select id="month"></select></label><label>Filter by PM<select id="filter"></select></label><div id="rows"></div></section>
+<section hidden id="detail"><h2 id="heading"></h2><p id="source"></p><div id="history"></div><nav aria-label="Timesheet detail"><button id="checkTab" aria-pressed="true">Checks</button><button id="previewTab" aria-pressed="false">Excel preview</button></nav>
+<div id="previewPanel" hidden><label>Worksheet<select id="previewSheet"></select></label><div id="previewMessage" role="status"></div><div id="previewGrid"></div><button id="previewPrev">Previous rows</button> <span id="previewRange"></span> <button id="previewNext">Next rows</button></div><form id="form"><h3>Timesheet checks</h3><p id="summary"></p><label><span><input type="checkbox" id="issuesOnly"> Show automatic issues only</span></label><div id="checks"></div><label>Reviewed by<input id="author" required></label> <button class="primary" id="save">Save decision</button></form></section></main>
+<script type="module">
+import {readDecisions,reconcileTimesheet,writeJson} from './src/pm-reconciliation.mjs'
+const el=id=>document.getElementById(id)
+const node=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text})
+let root, exchange, items=[], records=[], selected, parents=[], busy=false
+const version=item=>item.hash+'/'+item.context
+const state=item=>reconcileTimesheet(item.path,version(item),records)
+async function run(action){
+  if(busy)return
+  busy=true;document.querySelector('main').inert=true
+  try{await action()}catch(e){if(e.name!=='AbortError')el('status').textContent=e.message}
+  finally{busy=false;document.querySelector('main').inert=false}
+}
+function rows(){
+  el('rows').replaceChildren()
+  for(const item of items.filter(x=>(x.period||'Unknown')===el('month').value && (!el('filter').value||x.pm===el('filter').value))){
+    const row=node('div','');row.className='line'
+    row.append(node('span',[item.person,item.period,item.pm,state(item).status].filter(Boolean).join(' · ')))
+    const btn=node('button','Review');btn.onclick=()=>run(()=>show(item));row.append(btn);el('rows').append(row)
+  }
+}
+async function requiredFile(operation,message){
+  try{return await operation()}catch(e){if(e.name==='NotFoundError')throw Error(message);throw e}
+}
+async function load(){
+  const data=JSON.parse(await requiredFile(async()=>(await (await exchange.getFileHandle('checks.json')).getFile()).text(),'PM-Review/checks.json is missing. Ask your manager to publish checks for this folder, then refresh.'))
+  if(data.version!==1||!Array.isArray(data.items))throw Error('Unsupported review package.')
+  const decisions=await readDecisions(exchange)
+  items=data.items;records=decisions;selected=null;el('detail').hidden=true
+  const months=[...new Set(items.map(x=>x.period||'Unknown'))].sort().reverse()
+  const month=el('month'),priorMonth=month.value
+  month.replaceChildren(...months.map(m=>new Option(m,m)))
+  month.value=months.includes(priorMonth)?priorMonth:months.find(m=>m!=='Unknown')||months[0]||''
+  const filter=el('filter'),previous=filter.value;filter.replaceChildren(new Option('All PMs',''))
+  for(const pm of [...new Set(items.map(x=>x.pm).filter(Boolean))].sort())filter.add(new Option(pm,pm))
+  filter.value=previous;el('list').hidden=false;rows();el('status').textContent=items.length+' timesheets';el('refresh').disabled=false
+}
+el('open').onclick=()=>run(async()=>{
+  if(!window.showDirectoryPicker)throw Error('Open this page in Edge or Chrome to select a shared folder.')
+  const dir=await showDirectoryPicker({mode:'readwrite'})
+  if(dir.name==='PM-Review')throw Error('Select the annual timesheet folder that contains PM-Review.')
+  const folder=await requiredFile(()=>dir.getDirectoryHandle('PM-Review'),'No PM-Review folder found in '+dir.name+'. Choose the annual timesheet folder or ask your manager to publish checks.')
+  selected=null;el('detail').hidden=el('list').hidden=true
+  root=dir;exchange=folder;el('refresh').disabled=false;await load()
+})
+el('refresh').onclick=()=>run(load);el('month').onchange=el('filter').onchange=()=>{el('detail').hidden=true;selected=null;rows()}
+async function verify(item){
+  let dir=root;const parts=item.path.split('/')
+  const file=await requiredFile(async()=>{
+    for(const p of parts.slice(0,-1))dir=await dir.getDirectoryHandle(p)
+    return (await dir.getFileHandle(parts.at(-1))).getFile()
+  },'Timesheet not found: '+item.path+'. Check the path with your manager. If the file moved, analyse again and publish updated checks.')
+  const bytes=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
+  if(Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')!==item.hash)throw Error('Timesheet changed. Ask the manager to analyse and publish it again.')
+  return file
+}
+const enc=new TextDecoder(), $=selector=>document.querySelector(selector)
+const esc=value=>String(value).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])
+let previewWorkbook,previewFile,previewData,previewPage=0,previewToken=0
+const previewPageSize=40,previewMaxColumns=60
+async function unzip(file,bytesPromise=file.arrayBuffer()){const buf=await bytesPromise,v=new DataView(buf),bytes=new Uint8Array(buf);let e=bytes.length-22;while(e>=Math.max(0,bytes.length-65557)&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('Archivio Excel non valido');let count=v.getUint16(e+10,true),off=v.getUint32(e+16,true),map=new Map();for(let i=0;i<count;i++){if(v.getUint32(off,true)!==0x02014b50)throw Error('Indice ZIP non valido');let method=v.getUint16(off+10,true),size=v.getUint32(off+20,true),nl=v.getUint16(off+28,true),el=v.getUint16(off+30,true),cl=v.getUint16(off+32,true),pos=v.getUint32(off+42,true),name=enc.decode(bytes.slice(off+46,off+46+nl));let start=pos+30+v.getUint16(pos+26,true)+v.getUint16(pos+28,true);map.set(name,{method,data:bytes.subarray(start,start+size)});off+=46+nl+el+cl}return async path=>{let z=map.get(path);if(!z)throw Error('Parte Excel mancante: '+path);if(z.method===0)return enc.decode(z.data);if(z.method!==8)throw Error('Compressione ZIP non supportata');if(typeof DecompressionStream==='undefined')throw Error('Browser non supportato: usa una versione recente di Edge o Chrome');let stream;try{stream=new Blob([z.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))}catch{throw Error('Compressione Excel non supportata dal browser: aggiorna Edge o Chrome')};return enc.decode(await new Response(stream).arrayBuffer())}}
+function xml(s){let d=new DOMParser().parseFromString(s,'application/xml');if(d.querySelector('parsererror'))throw Error('XML Excel non valido');return d}const nodes=(x,n)=>Array.from(x.getElementsByTagNameNS('*',n));function path(base,p){let a=(p.startsWith('/')?p.slice(1):base+p).split('/'),out=[];for(let x of a){if(x==='..')out.pop();else if(x&&x!=='.')out.push(x)}return out.join('/')};async function workbook(file,bytesPromise,cacheSheets=false){let get=await unzip(file,bytesPromise),book=xml(await get('xl/workbook.xml')),rels=xml(await get('xl/_rels/workbook.xml.rels')),map=new Map(nodes(rels,'Relationship').map(x=>[x.getAttribute('Id'),path('xl/',x.getAttribute('Target'))])),ss=[];try{ss=nodes(xml(await get('xl/sharedStrings.xml')),'si').map(n=>nodes(n,'t').map(t=>t.textContent).join(''))}catch{}let sheets=[];for(let s of nodes(book,'sheet')){let id=s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');sheets.push({name:s.getAttribute('name'),hidden:s.getAttribute('state')==='hidden'||s.getAttribute('state')==='veryHidden',path:map.get(id)})}async function parseSheet(s){let source=await get(s.path);if(s.name.trim().toLowerCase()==='fa'){
+  // Excel can emit a self-closing row for every formatted row in the worksheet.
+  source=source.replace(/<row\b[^<>]*\/>/g,'');
+}const faAmounts=/^(FA|CS-Distribution|CSM FA Budget|CSM FA Distribution)$/i.test(s.name.trim())?new Map():null;
+let d=xml(source),cells=new Map(),formulas=new Set(),formulaErrors=[],missing=0;for(let c of nodes(d,'c')){let ref=c.getAttribute('r'),m=ref?.match(/^([A-Z]+)(\d+)$/);if(!m)continue;let col=0;for(let l of m[1])col=col*26+l.charCodeAt(0)-64;let v=nodes(c,'v')[0]?.textContent??'',type=c.getAttribute('t');
+if(faAmounts&&(!type||type==='n')&&v.trim()&&Number.isFinite(Number(v)))faAmounts.set((Number(m[2])-1)+','+(col-1),Number(v));
+if(type==='s')v=ss[Number(v)]??'';if(type==='inlineStr')v=nodes(c,'t').map(x=>x.textContent).join('');if(nodes(c,'f').length){formulas.add((Number(m[2])-1)+','+(col-1));if((!nodes(c,'v').length||nodes(c,'v')[0].textContent==='')&&col<=10){missing++;formulaErrors.push(ref+': valore formula non disponibile')}}if(type==='e'&&col<=10)formulaErrors.push(ref+': '+v);cells.set((Number(m[2])-1)+','+(col-1),v)}return {getAmount:(r,c)=>faAmounts?.get(r+','+c)??cells.get(r+','+c),get:(r,c)=>cells.get(r+','+c)??'',hasFormula:(r,c)=>formulas.has(r+','+c),cells,missing,formulaErrors}}const parsedSheets=cacheSheets?new Map():null;
+function read(sheet){
+  if(!parsedSheets)return parseSheet(sheet);
+  if(!parsedSheets.has(sheet))parsedSheets.set(sheet,parseSheet(sheet));
+  return parsedSheets.get(sheet);
+}
+return {sheets,read,date1904:['1','true'].includes(nodes(book,'workbookPr')[0]?.getAttribute('date1904'))}}
+function previewColumn(n){let out='';for(n++;n>0;n=Math.floor((n-1)/26))out=String.fromCharCode(65+(n-1)%26)+out;return out}
+function clearPreview(message){previewData=null;$('#previewGrid').innerHTML='';$('#previewMessage').textContent=message;$('#previewRange').textContent='';$('#previewPrev').disabled=true;$('#previewNext').disabled=true}
+function drawPreview(){if(!previewData)return;let {cells,maxRow,maxCol,hasFormula}=previewData,start=previewPage*previewPageSize,end=Math.min(maxRow+1,start+previewPageSize),columns=Math.min(maxCol+1,previewMaxColumns);$('#previewGrid').innerHTML='<table class="ts-preview-table"><thead><tr><th scope="col">#</th>'+Array.from({length:columns},(_,c)=>`<th scope="col">${previewColumn(c)}</th>`).join('')+'</tr></thead><tbody>'+Array.from({length:Math.max(0,end-start)},(_,i)=>{let row=start+i;return `<tr><th scope="row">${row+1}</th>`+Array.from({length:columns},(_,c)=>`<td data-source-value data-preview-row="${row}" data-preview-col="${c}"${hasFormula(row,c)&&!String(cells.get(row+','+c)??'')?' class="formula-missing" title="Nessun valore salvato per questa formula."':''}>${hasFormula(row,c)&&!String(cells.get(row+','+c)??'')?'◇':esc(cells.get(row+','+c)??'')}</td>`).join('')+'</tr>'}).join('')+'</tbody></table>';$('#previewRange').textContent=`Righe ${start+1}–${end} di ${maxRow+1}`;$('#previewPrev').disabled=previewPage===0;$('#previewNext').disabled=end>=maxRow+1;$('#previewMessage').textContent=maxCol+1>previewMaxColumns?'Anteprima limitata alle prime 60 colonne.':'Scorri orizzontalmente per vedere tutte le colonne; ◇ indica una formula senza valore salvato.'}
+async function loadPreviewSheet(){let token=++previewToken,sheet=previewWorkbook?.sheets.find(s=>s.name===$('#previewSheet').value);clearPreview('Lettura del foglio…');if(!sheet)return;try{let data=await previewWorkbook.read(sheet);if(token!==previewToken)return;let maxRow=-1,maxCol=-1;for(let [key,value] of data.cells){let [row,col]=key.split(',').map(Number);if(String(value??'')===''&&!data.hasFormula(row,col))continue;maxRow=Math.max(maxRow,row);maxCol=Math.max(maxCol,col)}if(maxRow<0){clearPreview('Il foglio non contiene valori salvati.');return}previewPage=0;previewData={cells:data.cells,hasFormula:data.hasFormula,maxRow,maxCol};drawPreview()}catch(e){if(token===previewToken)clearPreview('Anteprima non disponibile: '+(e.message||'errore di lettura'))}}
+
+function switchPanel(preview){
+  el('form').hidden=preview;el('previewPanel').hidden=!preview
+  el('checkTab').setAttribute('aria-pressed',String(!preview));el('previewTab').setAttribute('aria-pressed',String(preview))
+}
+el('checkTab').onclick=()=>switchPanel(false)
+el('previewTab').onclick=()=>run(async()=>{
+  switchPanel(true)
+  if(previewWorkbook)return
+  clearPreview('Reading worksheet…')
+  try{
+    previewWorkbook=await workbook(previewFile)
+    const sheets=previewWorkbook.sheets.filter(s=>!s.hidden)
+    el('previewSheet').replaceChildren(...sheets.map(s=>new Option(s.name,s.name)))
+    if(sheets.some(s=>s.name===selected.sheet))el('previewSheet').value=selected.sheet
+    await loadPreviewSheet()
+  }catch(e){clearPreview(e.message)}
+})
+el('previewSheet').onchange=loadPreviewSheet
+el('previewPrev').onclick=()=>{previewPage--;drawPreview()}
+el('previewNext').onclick=()=>{previewPage++;drawPreview()}
+async function show(item){
+  el('detail').hidden=true;selected=null;const file=await verify(item);previewFile=file;previewWorkbook=null;previewToken++;el('previewSheet').replaceChildren();switchPanel(false)
+  const {current,status}=state(item);parents=current.map(x=>x.id);selected=item
+  el('heading').textContent=item.person+' · '+item.period;el('source').textContent=item.path+' · OS '+item.os+' h · NS '+item.ns+' h'
+  el('history').textContent=current.map(r=>[r.author,r.at,r.status,...Object.values(r.checks).map(c=>c.comment).filter(Boolean)].join(' · ')).join('\n')
+  const issues=item.checks.filter(c=>c.outcome!=='OK').length
+  el('summary').textContent=(item.checks.length-issues)+' passed · '+issues+' to review'
+  el('issuesOnly').checked=false
+  el('issuesOnly').onchange=()=>{for(const row of el('checks').children)row.hidden=el('issuesOnly').checked&&row.dataset.passed==='true'}
+  el('checks').replaceChildren()
+  for(const c of item.checks){
+    const row=node('div','');row.className='line';row.dataset.passed=String(c.outcome==='OK')
+    const info=node('div','');info.className='check-info';info.append(node('strong',c.label))
+    const badge=node('span',c.outcome==='OK'?'Automatic · Passed':'Automatic · Needs review');badge.className=c.outcome==='OK'?'auto':'auto warn'
+    info.append(badge);if(c.detail)info.append(node('small',c.detail))
+    const label=node('label','Review outcome')
+    const choice=node('select','');for(const opt of ['OK','Anomalo','Accettato con commento','Rifiutato'])choice.add(new Option(({Anomalo:'Needs review','Accettato con commento':'Accepted with comment',Rifiutato:'Rejected'})[opt]||opt,opt))
+    const old=current[0]?.checks[c.id];choice.setAttribute('aria-label',c.label);choice.value=old?.outcome||(c.state==='Accettato con commento'?c.outcome:c.state)||c.outcome;label.append(choice)
+    const comment=node('input','');comment.placeholder='Comment';comment.setAttribute('aria-label','Comment — '+c.label);comment.value=old?.comment||''
+    const commentLabel=node('label','Comment');commentLabel.append(comment);row.append(info,label,commentLabel);el('checks').append(row)
+  }
+  el('save').disabled=item.blocked||status==='conflict'
+  el('status').textContent=status==='conflict'?'Conflicting reviews require a manager decision.':item.blocked?'Source correction or re-analysis required.':''
+  el('detail').hidden=false;el('detail').scrollIntoView()
+}
+el('form').onsubmit=e=>{e.preventDefault();run(async()=>{
+  const item=selected,author=el('author').value.trim();if(!author)throw Error('Enter your name.')
+  const checks=Object.fromEntries(item.checks.map((c,i)=>{
+    const row=el('checks').children[i],outcome=row.querySelector('select').value,comment=row.querySelector('input').value.trim()
+    if(outcome==='Accettato con commento'&&!comment)throw Error('Enter a comment for '+c.label)
+    return [c.id,{outcome,comment}]
+  }))
+  await verify(item);const id=crypto.randomUUID(),outcomes=Object.values(checks).map(c=>c.outcome)
+  const status=outcomes.includes('Rifiutato')?'rejected':outcomes.includes('Anomalo')?'review':'validated'
+  await writeJson(exchange,'decision-'+id+'.json',{id,timesheetId:item.path,fingerprint:version(item),parents,author,at:new Date().toISOString(),status,checks})
+  await load();el('status').textContent='Decision saved · '+status
+})}
+</script></html>

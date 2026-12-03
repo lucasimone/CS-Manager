@@ -1,0 +1,39 @@
+const {test, expect} = require('@playwright/test')
+
+test('concurrent PM decisions survive refresh and expose disagreement', async ({context}) => {
+  await context.addInitScript(() => { window.showDirectoryPicker = () => navigator.storage.getDirectory() })
+  const a = await context.newPage()
+  const b = await context.newPage()
+  for (const page of [a,b]) await page.goto('/pm.html')
+  await a.evaluate(async () => {
+    const {writeJson} = await import('/src/pm-reconciliation.mjs')
+    const root = await navigator.storage.getDirectory()
+    const exchange = await root.getDirectoryHandle('PM-Review', {create:true})
+    const stream=await (await root.getFileHandle('source.xlsx',{create:true})).createWritable()
+    await stream.write(await (await fetch('/tests/fixtures/generated/2026/10/demo/standard.xlsx')).arrayBuffer())
+    await stream.close()
+    const source = await (await root.getFileHandle('source.xlsx')).getFile()
+    const digest = await crypto.subtle.digest('SHA-256',await source.arrayBuffer())
+    const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,'0')).join('')
+    await writeJson(exchange,'checks.json',{version:1,items:[{path:'source.xlsx',hash,context:'test',
+      person:'Demo',pm:'Example PM',period:'2026-10',os:8,ns:0,checks:[{id:'hours',label:'Hours',outcome:'OK'}]}]})
+  })
+  for (const page of [a,b]) {
+    await page.getByText('Open shared folder',{exact:true}).click()
+    await page.getByRole('button',{name:'Review',exact:true}).click()
+    await page.getByLabel('Reviewed by').fill(page === a ? 'Alice' : 'Bob')
+  }
+  await expect(a.locator('#month')).toHaveValue('2026-10')
+  await a.getByRole('button',{name:'Excel preview'}).click()
+  await expect(a.locator('#previewGrid')).toContainText('Demo Standard')
+  await a.getByRole('button',{name:'Checks',exact:true}).click()
+  await b.getByRole('combobox',{name:'Hours',exact:true}).selectOption('Rifiutato')
+  for (const page of [a,b]) {
+    await page.getByRole('button',{name:'Save decision'}).click()
+    await expect(page.locator('#status')).toContainText('Decision saved')
+  }
+  await a.getByRole('button',{name:'Refresh'}).click()
+  await expect(a.locator('#rows')).toContainText('conflict')
+  await a.getByRole('button',{name:'Review',exact:true}).click()
+  for (const author of ['Alice','Bob']) await expect(a.locator('#history')).toContainText(author)
+})
