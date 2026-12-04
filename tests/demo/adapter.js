@@ -96,6 +96,13 @@ async function startDemo(){
    const scope=pdfTrackingScope();if(!scope.g)return;
    let folder=syntheticPdfs.get(scope.key);
    if(!folder){folder=demoDirectory('DEMO PDFs');syntheticPdfs.set(scope.key,folder);
+     const report=await PDFLib.PDFDocument.create();
+     report.addPage().drawText('Synthetic Monthly Execution Report');
+     const signature=report.context.obj({Type:'Sig',ByteRange:[0,16,100,25],Contents:PDFLib.PDFHexString.of('0102'),Name:PDFLib.PDFString.of('Demo reviewer')});
+     const field=report.context.obj({FT:'Sig',T:PDFLib.PDFString.of('Demo signature'),V:report.context.register(signature)});
+     report.getForm().acroForm.addField(report.context.register(field));
+     const filename='Monthly Execution Report.pdf';
+     folder.children.set(filename,demoFile(filename,await report.save()));
      let i=0;for(const p of scope.g.rows){if(!p.validated)continue;let name=suggestedPdfFilename(p.active[0]);if(!demoExpanded||i++%3!==2)folder.children.set(name,demoFile(name,new TextEncoder().encode('%PDF-1.4\n% Synthetic QA placeholder; not a signed document\n%%EOF')))}
    }
    pdfTrackingFolder=folder;await scanPdfTracking();

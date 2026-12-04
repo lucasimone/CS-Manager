@@ -111,6 +111,11 @@ test('isolated demo validates both timesheets and prepares financial summary',as
  await page.locator('#refreshPdfTracking').click();
  await expect(confirmSignature.first()).toHaveText('Revoca conferma');
  await expect(confirmSignature.last()).toHaveText('Revoca conferma');
+ await expect(page.locator('#extraPdfList')).toContainText('Monthly Execution Report.pdf');
+ await page.locator('#prepareFinanceMail').click();
+ await expect(page.locator('#financeMailStatus')).toContainText('Monthly Execution Report');
+ await page.locator('#reportFile').selectOption({label:'Monthly Execution Report.pdf'});
+ await page.locator('#reportSigned').check();
  await page.locator('#prepareFinanceMail').click();
  await expect(page.locator('#financeMailPreview')).toHaveValue(/Monthly total: €1,420\.00/);
  const confirmSent=page.locator('#confirmFinancialSent');

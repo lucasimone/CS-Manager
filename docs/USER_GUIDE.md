@@ -1,4 +1,4 @@
-# CS-Manager 2.26.2: user guide
+# CS-Manager 2.27.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -155,3 +155,7 @@ Timesheet review shows the saved DISP request number under Result when it matche
 ## Monthly PM review
 
 After analysis, open Timesheet review and select Publish checks in PM timesheet review. Share the pm.html link and the annual timesheet folder. Keep the master workbook and its backups in a private location. PMs select the month, inspect checks and the original Excel preview, then save their review. Use Refresh PM decisions in the manager workspace to inspect and apply their decisions.
+
+### Monthly Execution Report for TM delivery
+
+Select the contract PDF folder and verify its shared path. Excel timesheets use the monthly folder under the configured annual path. Review additional filenames, choose the Monthly Execution Report and confirm its signature after inspection. A fresh PDF scan requires fresh report confirmation. Specify the sender and Financial Officer in the email section.
