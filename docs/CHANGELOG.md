@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.26.2 — Delivery confirmation guidance
+
+Identify the fields needed to record a sent delivery.
+
 ## 2.26.1 — Timesheet review layout
 
 Align PM actions in a dedicated responsive toolbar above the results.
