@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.26.1 — Timesheet review layout
+
+Align PM actions in a dedicated responsive toolbar above the results.
+
 ## 2.26.0 — Monthly PM timesheet review
 
 Publish checks and review decisions from the manager workspace. PMs can inspect the original Excel, filter by month and save independent decisions.
