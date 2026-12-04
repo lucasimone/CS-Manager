@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.27.0 — Signed monthly report and delivery folders
+
+Require the signed Monthly Execution Report for TM delivery, list unmatched PDFs and reuse the checked folder path in the email.
+
 ## 2.26.2 — Delivery confirmation guidance
 
 Identify the fields needed to record a sent delivery.
