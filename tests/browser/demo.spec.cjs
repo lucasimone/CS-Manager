@@ -20,9 +20,11 @@ test('isolated demo validates both timesheets and prepares financial summary',as
  await openPage(page,'delivery');
  await page.locator('#mailMonth').selectOption('2026-10');
  await page.locator('#mailCS').selectOption('DEMO/CS001');
- await page.locator('#mailRecipient').fill('demo@example.invalid');
  await page.locator('#mailLocation').fill('DEMO/excel');
  await page.locator('#mailPdfLocation').fill('DEMO/pdf');
+ await expect(page.locator('#financialNextStep')).toContainText('Financial Officer');
+ await page.locator('#mailRecipient').fill('demo@example.invalid');
+ await expect(page.locator('#financialNextStep')).toContainText('Prepara riepilogo');
  await page.locator('#prepareFinanceMail').click();
  await expect(page.locator('#financeMailStatus')).toContainText('PDF');
  await page.locator('#pickPdfFolder').click();
