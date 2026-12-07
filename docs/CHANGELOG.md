@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.26.5 — Timesheet header recognition
+
+Read the labelled PO and contract reference even when the reference uses hyphens.
+
 ## 2.26.4 — Timesheet months after an archive error
 
 Show the months and unverified results available from the scan and previously closed months when final archive verification fails.
