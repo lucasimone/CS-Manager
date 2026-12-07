@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.26.4 — Timesheet months after an archive error
+
+Show the months and unverified results available from the scan and previously closed months when final archive verification fails.
+
 ## 2.26.3 — Annual archive recovery
 
 Retry transient stale reads during final verification and check the archive revision before retrying an interrupted write.

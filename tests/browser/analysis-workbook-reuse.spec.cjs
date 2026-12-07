@@ -174,3 +174,22 @@ test('saved validation survives an unrelated master edit, and closed months can 
  expect(reopened).toEqual({validated:1,closed:[]});
  await expect(page.locator('#logEntries')).toContainText('Month reopened after reanalysis: 2026-10');
 });
+
+test('archive failure leaves analyzed months available for review',async({page})=>{
+ await page.goto('/demo/index.html');
+ await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true');
+ await page.evaluate(async()=>{
+  const begin=controlStore.beginAnalysis;
+  controlStore.beginAnalysis=async(...args)=>{
+   const session=await begin(...args);
+   session.batch.commit=async()=>{throw new DOMException('Stale snapshot','InvalidStateError')};
+   return session;
+  };
+  document.querySelector('#viewMonth').replaceChildren();
+  await runAnalysis();
+ });
+ await expect(page.locator('#analysisNotice')).toContainText('Stale snapshot');
+ await expect(page.locator('#viewMonth')).toHaveValue('2026-10');
+ await expect(page.locator('#rows tr')).toHaveCount(2);
+ expect(await page.evaluate(()=>results.every(r=>!r.controlValidated&&!r.controlPersisted))).toBe(true);
+});
