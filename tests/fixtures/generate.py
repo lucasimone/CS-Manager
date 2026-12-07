@@ -83,6 +83,9 @@ def timesheet(v2=False,wrong=False,formula_missing=False):
     return {'TIMESHEET':c}
 write(ROOT/'2026'/'10'/'demo'/'standard.xlsx',timesheet())
 write(ROOT/'2026'/'10'/'demo'/'v2.xlsx',timesheet(True))
+hyphenated=timesheet(True)
+hyphenated['TIMESHEET'].update({(4,3):'DEMO-CS001',(2,6):'PO:',(2,7):'1999999999'})
+write(ROOT/'hyphenated.xlsx',hyphenated)
 write(ROOT/'wrong-month.xlsx',timesheet(wrong=True))
 write(ROOT/'missing-cache.xlsx',timesheet(formula_missing=True))
 missing_task=timesheet()

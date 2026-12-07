@@ -125,3 +125,15 @@ test('saving FA through a real browser file handle preserves other worksheets an
  expect(result).toEqual({sheets:['Calendar','Contracts','Persone e tariffe PO','CSM FA Budget','CSM FA Distribution'],
   unchanged:true,formula:true,budget:'100000',cents:[5999975,4000025]});
 });
+
+test('labelled hyphenated reference selects the detailed PO and builds daily checks',async({page})=>{
+ const actual=await page.evaluate(async()=>{
+  const file=new File([await(await fetch('/tests/fixtures/generated/hyphenated.xlsx')).arrayBuffer()],'hyphenated.xlsx');
+  const r=await parseTS(file,'2026-10');
+  r.sourceFile=file;
+  const {facts}=await buildControlFacts(r,readControlConfiguration());
+  return [r.po,r.reference,r.person,r.total,facts.days.length];
+ });
+ expect(actual.slice(0,4)).toEqual(['1000000001','DEMO-CS001','Demo Vtwo',13.5]);
+ expect(actual[4]).toBeGreaterThan(0);
+});
