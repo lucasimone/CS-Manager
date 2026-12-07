@@ -213,3 +213,47 @@ test('closed month snapshots are shared and a revoked validation stops them bein
  await analysis.batch.commit();
  assert.deepEqual(Object.keys((await store.readMonthClosures(dir)).saved),[]);
 });
+
+test('commit reopens a stale timesheet snapshot and still checks its hash',async()=>{
+ for(const changed of [false,true]){
+  const {store,dir,args,source}=setup(),batch=await store.beginBatch(dir);
+  await batch.stage(args);
+  const get=source.getFile.bind(source);
+  let first=true;
+  source.getFile=async()=>{
+   if(!first)return get();
+   first=false;
+   return {text:async()=>{throw Object.assign(Error('stale'),{name:'NotReadableError'})}};
+  };
+  if(changed){source.content='updated';await assert.rejects(batch.commit(),/cambiato/)}
+  else assert.equal((await batch.commit()).updated,1);
+ }
+});
+
+test('stale close retries only if disk still matches the expected archive',async()=>{
+ for(const conflict of [false,true]){
+  const {store,dir,args}=setup(),get=dir.getFileHandle.bind(dir);
+  let failed=false;
+  dir.getFileHandle=async(...params)=>{
+   const handle=await get(...params),open=handle.createWritable.bind(handle);
+   handle.createWritable=async()=>{
+    const writer=await open();
+    if(failed)return writer;
+    failed=true;
+    writer.close=async()=>{
+     if(conflict)dir.files.set(archiveName,'another session');
+     throw Object.assign(Error('stale'),{name:'InvalidStateError'});
+    };
+    return writer;
+   };
+   return handle;
+  };
+  if(conflict){
+   await assert.rejects(store.save(args),/modificato/);
+   assert.equal(dir.files.get(archiveName),'another session');
+  }else{
+   await store.save(args);
+   assert.equal((await store.readControl(dir,args.path)).data.validation.validated,true);
+  }
+ }
+});
