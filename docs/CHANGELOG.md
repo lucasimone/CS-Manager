@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.28.0 — Monthly timesheet reminders
+
+Align the roster actions, include the month folder in reminder drafts, and separate the contract and year in template filenames.
+
 ## 2.27.0 — Monthly timesheet templates
 
 Generate a blank calendar-coloured Excel workbook for a missing resource.

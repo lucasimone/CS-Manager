@@ -15,12 +15,12 @@ test('download a missing resource template with calendar styles and month-end fo
  });
  await page.locator('#rosterMonth').fill('2026-12');
  await page.locator('#roster summary').click();
- await page.locator('#roster li').filter({hasText:'Demo VAN TEST'}).getByRole('button').click();
+ await page.locator('#roster li').filter({hasText:'Demo VAN TEST'}).locator('[data-roster-template]').click();
  await expect(page.locator('#rtSurname')).toHaveValue('VAN TEST');
  const download=page.waitForEvent('download');
  await page.locator('#rosterForm button[type=submit]').click();
  const saved=await download;
- expect(saved.suggestedFilename()).toBe('TS-DEMOCS0012026-12-DemoVANTEST.xlsx');
+ expect(saved.suggestedFilename()).toBe('TS-DEMOCS001-2026-12-DemoVANTEST.xlsx');
  const data=require('node:fs').readFileSync(await saved.path()).toString('base64');
  const result=await page.evaluate(async data=>{
    const file=new File([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],'blank.xlsx');
@@ -51,4 +51,40 @@ test('November and leap February keep totals at row 43 and use the legend fills 
   return results;
  });
  expect(checks).toEqual([['30','SUM(D13:D42)0','SUM(E13:E42)0'],[true,true,true,'EP Closure',''],['29','SUM(D13:D42)0','SUM(E13:E42)0'],['28','SUM(D13:D42)0','SUM(E13:E42)0']]);
+});
+
+test('roster reminder addresses the person and includes the selected monthly share',async({page})=>{
+ await page.goto('/demo/index.html');
+ await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true');
+ const draft=await page.evaluate(()=>{
+   $('#deliveryBasePath').value='//files/Timesheets/2026';
+   return rosterReminder({...roster[0],person:'Demo Example',email:'demo@example.invalid'},'2026-11');
+ });
+ const url=new URL(draft);
+ expect(decodeURIComponent(url.pathname)).toBe('demo@example.invalid');
+ expect(url.searchParams.get('subject')).toContain('11/2026');
+ expect(url.searchParams.get('body')).toContain('//files/Timesheets/2026/11');
+ expect(url.searchParams.get('body')).toContain('Demo Example');
+});
+
+test('roster actions align between rows and fit narrow screens',async({page})=>{
+ await page.goto('/demo/index.html');
+ await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true');
+ await openPage(page,'timesheets');
+ await page.locator('#rosterMonth').fill('2026-11');
+ await page.locator('#roster summary').click();
+ for(const width of [1280,390]){
+  await page.setViewportSize({width,height:900});
+  const positions=await page.locator('#roster li').evaluateAll(rows=>rows.map(row=>{
+   const [generate,remind]=[...row.querySelectorAll('button')].map(b=>b.getBoundingClientRect());
+   return {left:generate.left,right:generate.right,reminder:remind.left,end:remind.right,limit:row.getBoundingClientRect().right};
+  }));
+  expect(positions.length).toBeGreaterThan(1);
+  for(const p of positions){
+   expect(p.left).toBe(positions[0].left);
+   expect(p.reminder).toBe(positions[0].reminder);
+   expect(p.right).toBeLessThanOrEqual(p.reminder);
+   expect(p.end).toBeLessThanOrEqual(p.limit+1);
+  }
+ }
 });
