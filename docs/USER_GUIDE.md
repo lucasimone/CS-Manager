@@ -1,4 +1,4 @@
-# CS-Manager 2.26.5: user guide
+# CS-Manager 2.27.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -155,3 +155,5 @@ Timesheet review shows the saved DISP request number under Result when it matche
 ## Monthly PM review
 
 After analysis, open Timesheet review and select Publish checks in PM timesheet review. Share the pm.html link and the annual timesheet folder. Keep the master workbook and its backups in a private location. PMs select the month, inspect checks and the original Excel preview, then save their review. Use Refresh PM decisions in the manager workspace to inspect and apply their decisions.
+
+In Timesheet Review, choose the roster month and expand the missing resources. Select Generate timesheet, review the name and profile, then download the blank workbook. The EP calendar must cover the selected month. Save the template outside the incoming folder until the resource has filled it in.

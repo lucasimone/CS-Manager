@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.27.0 — Monthly timesheet templates
+
+Generate a blank calendar-coloured Excel workbook for a missing resource.
+
 ## 2.26.5 — Timesheet header recognition
 
 Read the labelled PO and contract reference even when the reference uses hyphens.
