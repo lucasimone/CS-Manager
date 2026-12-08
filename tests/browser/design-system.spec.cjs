@@ -19,3 +19,24 @@ test('shared design tokens resolve across light and dark themes',async({page})=>
  expect(await snapshot()).toEqual({surface:'rgb(28, 38, 54)',radius:'12px',spacing:'12px'});
  await expect(page.locator('#contractsView')).toHaveCSS('border-radius','12px');
 });
+
+test('EP palette, sidebar logo and favicon follow the persisted choice',async({page})=>{
+ await page.goto('/');
+ const icon=page.locator('link[rel="icon"]'),original=await icon.getAttribute('href');
+ await page.locator('#workspacePreferences summary').click();
+ await page.locator('[data-theme-choice=ep]').click();
+ await expect(page.locator('html')).toHaveAttribute('data-theme','ep');
+ await expect(page.locator('.ep-mark')).toBeVisible();
+ await expect(icon).toHaveAttribute('href',await page.locator('.ep-mark').getAttribute('src'));
+ await page.reload();
+ await expect(page.locator('html')).toHaveAttribute('data-theme','ep');
+ await expect(page.locator('#sidebarVersion')).toHaveText('v'+await page.locator('#openChangelog').textContent());
+ await page.locator('#burger').click();
+ await expect(page.locator('.ep-mark')).toBeVisible();
+ await expect(page.locator('#sidebarVersion')).toBeHidden();
+ await page.locator('#burger').click();
+ await page.locator('#workspacePreferences summary').click();
+ await page.locator('#themeLight').click();
+ await expect(icon).toHaveAttribute('href',original);
+ await expect(page.locator('.ep-mark')).toBeHidden();
+});

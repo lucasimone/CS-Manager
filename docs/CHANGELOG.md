@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.29.0 — EP theme
+
+Optional institutional blue palette and CS flag icon, with the current version beside DATASOL.
+
 ## 2.28.0 — Monthly timesheet reminders
 
 Align the roster actions, include the month folder in reminder drafts, and separate the contract and year in template filenames.
