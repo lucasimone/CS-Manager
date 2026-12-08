@@ -1,4 +1,4 @@
-# CS-Manager 2.28.0: user guide
+# CS-Manager 2.29.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -159,3 +159,5 @@ After analysis, open Timesheet review and select Publish checks in PM timesheet 
 In Timesheet Review, choose the roster month and expand the missing resources. Select Generate timesheet, review the name and profile, then download the blank workbook. The EP calendar must cover the selected month. Save the template outside the incoming folder until the resource has filled it in.
 
 Once the blank workbook is in the shared monthly folder, choose Prepare reminder beside the person. The email opens in your mail client for review. Configure the annual shared base path to include the full folder location. An optional Email or E-mail column in the roster supplies the address.
+
+Choose **EP** under Preferences → Theme for the blue interface and CS flag icon. Your browser remembers the theme. The expanded sidebar shows the release beside DATASOL.
