@@ -6,7 +6,7 @@ Budget amounts stay on one line. Collection and validation share a row, the cost
 
 ## 2.30.1 — Direct delivery confirmations
 
-Confirm DISP signatures and register sent deliveries in one click, with a spinner during saving.
+DISP signature and sent declarations save on click with an inline progress indicator.
 
 ## 2.30.0 — Portfolio overview
 
