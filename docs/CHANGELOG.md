@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.30.1 — Direct delivery confirmations
+
+Confirm DISP signatures and register sent deliveries in one click, with a spinner during saving.
+
 ## 2.30.0 — Portfolio overview
 
 Portfolio validation donut, annual FA budget progress and reviewer name in the top bar.

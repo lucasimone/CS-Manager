@@ -72,9 +72,12 @@ test('isolated demo validates both timesheets and prepares financial summary',as
  await page.locator('#userName').evaluate((input,name)=>{input.value=name},author);
 
  await page.evaluate(()=>{
-   savedDirectoryHandle.requestPermission=async()=> 'denied';
+   savedDirectoryHandle.requestPermission=()=>new Promise(resolve=>{window.denyWrite=()=>resolve('denied')});
  });
  await confirmSignature.first().click();
+ await expect(confirmSignature.first()).toHaveAttribute('aria-busy','true');
+ await expect(confirmSignature.first()).toBeDisabled();
+ await page.evaluate(()=>window.denyWrite());
  await expect(signatureError).toContainText('Scrittura archivio non autorizzata.');
  await page.evaluate(()=>renderDeliveryReview());
  await expect(signatureError).toBeVisible();
@@ -97,13 +100,14 @@ test('isolated demo validates both timesheets and prepares financial summary',as
      yield* entries.call(this);
    };
  });
- page.on('dialog',dialog=>dialog.accept());
+
  for(let i=0;i<2;i++){
    await confirmSignature.nth(i).click();
    await expect(confirmSignature.nth(i)).toHaveText('Revoca conferma');
  }
  await expect(signatureError).toBeHidden();
  expect(await page.evaluate(()=>window.signatureSteps)).toEqual(['readwrite','verify','readwrite','verify']);
+ page.once('dialog',dialog=>dialog.accept());
  await confirmSignature.first().click();
  await expect(confirmSignature.first()).toHaveText('Conferma firma DISP');
  await confirmSignature.first().click();
