@@ -69,7 +69,7 @@ async function startDemo(){
  }
  savedMasterHandle=demoFile('master.xlsx',decodeDemo(demoFixtures['master.xlsx']));
  savedDirectoryHandle=year;editedMasterFile=null;
- $('#userName').value='Demo reviewer';$('#skipPrefix').value='SKIP';
+ $('#userName').value='Demo reviewer';updateTopUser();$('#skipPrefix').value='SKIP';
  $('#deliveryBasePath').value='DEMO/2026';
  handleStatus('master',savedMasterHandle,true);handleStatus('directory',year,true);
  await activateMaster(await savedMasterHandle.getFile());

@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.30.0 — Portfolio overview
+
+Portfolio validation donut, annual FA budget progress and reviewer name in the top bar.
+
 ## 2.29.0 — EP theme
 
 Optional institutional blue palette and CS flag icon, with the current version beside DATASOL.
