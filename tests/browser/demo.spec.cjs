@@ -97,11 +97,13 @@ test('isolated demo validates both timesheets and prepares financial summary',as
      yield* entries.call(this);
    };
  });
- page.on('dialog',dialog=>dialog.accept());
+ const dialogs=[];
+ page.on('dialog',async dialog=>{dialogs.push(dialog.message());await dialog.accept()});
  for(let i=0;i<2;i++){
    await confirmSignature.nth(i).click();
    await expect(confirmSignature.nth(i)).toHaveText('Revoca conferma');
  }
+ expect(dialogs).toEqual([]);
  await expect(signatureError).toBeHidden();
  expect(await page.evaluate(()=>window.signatureSteps)).toEqual(['readwrite','verify','readwrite','verify']);
  await confirmSignature.first().click();
@@ -154,6 +156,7 @@ test('isolated demo validates both timesheets and prepares financial summary',as
    };
  });
  await confirmSent.click();
+ expect(dialogs).toHaveLength(1); // Only revoking the DISP confirmation asks for confirmation.
  await expect(history).toContainText('Invio dichiarato');
  await expect(history).toContainText('demo@example.invalid');
  await expect(history.locator('tbody time').first()).toHaveAttribute('datetime',iso);
