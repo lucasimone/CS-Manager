@@ -19,6 +19,15 @@ test('expanded demo opens portfolio and supports month and financial drill-down'
  await expect(page.locator('#overviewTrend .overview-trend-row')).toHaveCount(3);
  const faTot=page.locator('#overviewFaMetrics strong');
  await expect(page.locator('#overviewFaYear')).toHaveValue('2026');
+ for(const viewportWidth of [1549,1024,390]){
+   await page.setViewportSize({width:viewportWidth,height:900});
+   expect(await faTot.evaluateAll(values=>values.every(el=>{
+     const range=document.createRange();
+     range.selectNodeContents(el);
+     return range.getClientRects().length===1 && el.scrollWidth<=el.clientWidth+1;
+   }))).toBe(true);
+ }
+ await page.setViewportSize({width:1440,height:900});
  await expect(faTot.nth(0)).toContainText('2.000.000,00');
  await expect(faTot.nth(1)).toContainText('805.000,00');
  await expect(faTot.nth(2)).toContainText('1.195.000,00');

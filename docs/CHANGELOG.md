@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.30.2 — Portfolio layout
+
+Budget amounts stay on one line. Collection and validation share a row, the cost trend follows the selected month, and the toolbar shows today’s date before Analyze, notifications and the reviewer name. Timesheet Validation now marks open, validated and closed months in the filter.
+
 ## 2.30.1 — Direct delivery confirmations
 
 DISP signature and sent declarations save on click with an inline progress indicator.
