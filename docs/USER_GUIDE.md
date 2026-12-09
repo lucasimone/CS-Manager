@@ -1,4 +1,4 @@
-# CS-Manager 2.30.1: user guide
+# CS-Manager 2.30.2: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -17,6 +17,8 @@ Use **Contracts** to browse contracts and open a dedicated page to view, create 
 The contract Budget tab compares the planned cost with the budget when the required planned hours and rates are available. Resources without a PO sheet link are flagged separately.
 
 ## FA budget and funding
+
+The monthly cost trend compares the last three analyzed months up to the selected month. Selecting all months shows the three most recent analyzed months. Timesheet collection and validation appear together. In Timesheet Validation, the month selector marks validated or closed months with a check and open months with a circle. Closure guidance appears above the filters.
 
 The **Portfolio Overview** shows FA appropriations, matched commitments and available amounts for the selected budget year. This year is independent of the timesheet month. The overview identifies PO amounts without a FA, allocations without a matching appropriation and FAs with commitments above their appropriations. **Open FA budget** takes you to the same budget year.
 
