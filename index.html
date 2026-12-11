@@ -331,6 +331,11 @@ body:has(#demoBanner) #sidebar.collapsed{height:calc(100dvh - var(--rail-demo-he
 .pm-tools-actions a{color:var(--cs-text);text-decoration:none;border:1px solid var(--cs-divider)}
 .pm-tools-actions a:hover{text-decoration:underline}
 .pm-review-tools #pmReport:not(:empty){border-top:1px solid var(--cs-divider);margin-top:14px;padding-top:12px}
+@media(min-width:1200px){
+  .pm-tools-bar{display:grid;grid-template-columns:minmax(0,1fr)}
+  .pm-tools-actions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch}
+  .pm-tools-actions :is(a,button){min-width:0;white-space:normal;text-align:center}
+}
 @media(max-width:640px){.pm-tools-actions{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}}
 .roster-list{list-style:none;padding:0;margin:.6rem 0 0}
 #roster .roster-list li{display:grid;grid-template-columns:minmax(0,1fr) minmax(8rem,12rem) minmax(8rem,12rem);align-items:center;gap:.45rem 1rem;margin:0;padding:.65rem 0;border-bottom:1px solid var(--border,#d9deea)}
