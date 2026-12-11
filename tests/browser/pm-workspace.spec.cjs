@@ -24,9 +24,14 @@ test('concurrent PM decisions survive refresh and expose disagreement', async ({
     await page.getByLabel('Reviewed by').fill(page === a ? 'Alice' : 'Bob')
   }
   await expect(a.locator('#month')).toHaveValue('2026-10')
-  await a.getByRole('button',{name:'Excel preview'}).click()
+  await a.setViewportSize({width:1440,height:900})
   await expect(a.locator('#previewGrid')).toContainText('Demo Standard')
-  await a.getByRole('button',{name:'Checks',exact:true}).click()
+  await expect(a.locator('#form')).toBeVisible()
+  const form=await a.locator('#form').boundingBox()
+  expect((await a.locator('#previewPanel').boundingBox()).x).toBeGreaterThanOrEqual(form.x+form.width)
+  await a.setViewportSize({width:390,height:844})
+  const stacked=await a.locator('#form').boundingBox()
+  expect((await a.locator('#previewPanel').boundingBox()).y).toBeGreaterThanOrEqual(stacked.y+stacked.height)
   await b.getByRole('combobox',{name:'Hours',exact:true}).selectOption('Rifiutato')
   for (const page of [a,b]) {
     await page.getByRole('button',{name:'Save decision'}).click()
