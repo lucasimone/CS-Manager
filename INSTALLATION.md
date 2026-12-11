@@ -1,4 +1,4 @@
-# CS-Manager 2.36.0: installation
+# CS-Manager 2.37.0: installation
 
 1. Copy the entire `CS-Manager` folder to the target computer. Keep its folders together.
 2. Open `index.html` in a recent version of Chrome or Edge. No installation is required for the normal workflow.
@@ -15,7 +15,7 @@ The browser tab displays the CS-Manager icon. If an older icon remains after an 
 
 Timesheet years are read from the files; month folders are checked separately. An incorrect year cannot be detected without an external expected year.
 
-Use Chrome or Edge to select the annual folder with the folder picker; saving reviews needs a writable folder handle. The annual folder contains one active `CS-Manager-controls.json` archive. Previous per-folder control files are imported and kept as backups.
+Use Chrome or Edge to select the annual folder with the folder picker; saving reviews needs a writable folder handle. The annual folder contains one active `CS-Manager-config/CS-Manager-controls.json` archive. Previous per-folder control files are imported and kept as backups.
 Avoid simultaneous writes to the same annual archive from different computers; keep a backup of the annual folder.
 
 After updating, run the analysis again to apply the current check rules, including person, PO and CS association checks, to existing reviews. Some timesheets may need review or validation again.

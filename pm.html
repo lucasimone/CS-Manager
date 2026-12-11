@@ -8,6 +8,7 @@ h1,h2,h3{letter-spacing:-.025em}h2{margin-bottom:4px}#source{overflow-wrap:anywh
 <section hidden id="list"><label>Review month<select id="month"></select></label><label>Filter by PM<select id="filter"></select></label><div id="rows"></div></section>
 <section hidden id="detail"><h2 id="heading"></h2><p id="source"></p><div id="history"></div><nav aria-label="Timesheet detail"><button id="checkTab" aria-pressed="true">Checks</button><button id="previewTab" aria-pressed="false">Excel preview</button></nav>
 <div id="previewPanel" hidden><label>Worksheet<select id="previewSheet"></select></label><div id="previewMessage" role="status"></div><div id="previewGrid"></div><button id="previewPrev">Previous rows</button> <span id="previewRange"></span> <button id="previewNext">Next rows</button></div><form id="form"><h3>Timesheet checks</h3><p id="summary"></p><label><span><input type="checkbox" id="issuesOnly"> Show automatic issues only</span></label><div id="checks"></div><label>Reviewed by<input id="author" required></label> <button class="primary" id="save">Save decision</button></form></section></main>
+<script src="src/control-folders.js"></script>
 <script type="module">
 import {readDecisions,reconcileTimesheet,writeJson} from './src/pm-reconciliation.mjs'
 const el=id=>document.getElementById(id)
@@ -48,8 +49,8 @@ async function load(){
 el('open').onclick=()=>run(async()=>{
   if(!window.showDirectoryPicker)throw Error('Open this page in Edge or Chrome to select a shared folder.')
   const dir=await showDirectoryPicker({mode:'readwrite'})
-  if(dir.name==='PM-Review')throw Error('Select the annual timesheet folder that contains PM-Review.')
-  const folder=await requiredFile(()=>dir.getDirectoryHandle('PM-Review'),'No PM-Review folder found in '+dir.name+'. Choose the annual timesheet folder or ask your manager to publish checks.')
+  if([controlFolders.name,'PM-Review'].includes(dir.name))throw Error('Select the annual timesheet folder that contains PM-Review.')
+  const folder=await requiredFile(()=>controlFolders.group(dir,'PM-Review'),'No PM-Review folder found in '+dir.name+'. Choose the annual timesheet folder or ask your manager to publish checks.')
   selected=null;el('detail').hidden=el('list').hidden=true
   root=dir;exchange=folder;el('refresh').disabled=false;await load()
 })

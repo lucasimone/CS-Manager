@@ -175,7 +175,7 @@ test('isolated demo validates both timesheets and prepares financial summary',as
  await page.screenshot({path:'test-results/demo-delivery-validated.png',fullPage:true});
  const archiveName='CS-Manager-controls.json';
  const savedArchive=await page.evaluate(async name=>{
-   const handle=await savedDirectoryHandle.getFileHandle(name);
+   const handle=await (await savedDirectoryHandle.getDirectoryHandle('CS-Manager-config')).getFileHandle(name);
    return (await handle.getFile()).text();
  },archiveName);
  await page.reload();
@@ -186,7 +186,7 @@ test('isolated demo validates both timesheets and prepares financial summary',as
 
  // The synthetic filesystem is disposable. Restore only its saved archive after reloading.
  await page.evaluate(async({name,contents})=>{
-   const handle=await savedDirectoryHandle.getFileHandle(name);
+   const handle=await (await savedDirectoryHandle.getDirectoryHandle('CS-Manager-config')).getFileHandle(name);
    const writer=await handle.createWritable();
    await writer.write(contents);
    await writer.close();

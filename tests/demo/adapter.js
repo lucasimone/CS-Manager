@@ -5,7 +5,8 @@ function demoDirectory(name){
    async queryPermission(){return 'granted'},
    async requestPermission(){return 'granted'},
    async *entries(){yield* children.entries()},
-   async getDirectoryHandle(name){
+   async getDirectoryHandle(name,{create=false}={}){
+     if(create&&!children.has(name))children.set(name,demoDirectory(name));
      const handle=children.get(name);
      if(!handle||handle.kind!=='directory')throw new DOMException('Synthetic directory not found','NotFoundError');
      return handle;
