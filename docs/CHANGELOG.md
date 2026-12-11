@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.41.1 — Non-working days
+
+- Ignore task text on weekends, holidays and closures while checking that hours are zero.
+
 ## 2.41.0 — Attendance calendar checks
 
 - Compare monthly and daily timesheet hours with shared attendance and flag tasks on closed or fully absent days.

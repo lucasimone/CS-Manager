@@ -1,4 +1,4 @@
-# CS-Manager 2.41.0: user guide
+# CS-Manager 2.41.1: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -190,4 +190,4 @@ On Windows, the repository includes `tools/Organize-ControlFiles.ps1`. With the 
 
 ### Attendance calendar check
 
-Analyze the shared annual folder to compare each roster member’s daily and monthly hours across included timesheets with EP working hours minus recorded absences. A task on a fully absent or closed day is flagged even if it has no hours. After editing attendance for a closed month, select **Analyze all** to refresh its checks.
+Analyze the shared annual folder to compare each roster member’s daily and monthly hours across included timesheets with EP working hours minus recorded absences. Weekends, holidays and closures require zero hours and allow any task text. On a scheduled workday fully covered by personal leave, a task is flagged even at zero hours. After editing attendance for a closed month, select **Analyze all** to refresh its checks.
