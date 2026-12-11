@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.40.0 — PM review languages
+
+Choose English, Italian or French in the header and keep editing the current review. Align the reviewer and save action.
+
 ## 2.39.1 — PM calendar compatibility
 
 Read daily hours from the verified worksheet when published checks lack the daily calendar.

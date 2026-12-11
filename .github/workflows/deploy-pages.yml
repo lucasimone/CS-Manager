@@ -34,12 +34,12 @@ jobs:
         run: |
           mkdir -p pages-site/{demo,src,preview/pm/src}
           cp index.html pm.html pages-site/
-          cp src/control-folders.js src/pm-reconciliation.mjs src/team.js pages-site/src/
+          cp src/pm-language.mjs src/control-folders.js src/pm-reconciliation.mjs src/team.js pages-site/src/
           cp demo/expanded.html pages-site/demo/index.html
           mkdir -p pages-site/demo/src
           cp src/team.js pages-site/demo/src/
           cp index.html pm.html pages-site/preview/pm/
-          cp src/control-folders.js src/pm-reconciliation.mjs src/team.js pages-site/preview/pm/src/
+          cp src/pm-language.mjs src/control-folders.js src/pm-reconciliation.mjs src/team.js pages-site/preview/pm/src/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: pages-site
