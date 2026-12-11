@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.37.1 — Absence form layout
+
+Align the date, absence type, hourly input and save action. Stack the controls on small screens.
+
 ## 2.37.0 — Shared configuration directory
 
 Use CS-Manager-config for new annual, PM and team stores. Existing stores can be moved as a unit and remain readable in their original locations.
