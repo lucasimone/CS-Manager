@@ -39,7 +39,7 @@
   <section><div class="tools"><h2>Team availability</h2><button class="ghost" id="exportAttendance">Export month (CSV)</button></div>
   <p id="daySummary"></p><p>Planned availability uses EP working hours minus recorded absences. Individual part-time schedules are not included.</p><div id="attendanceTable" class="scroll"></div></section>
   <section><details><summary>Team members and working calendar</summary>
-  <p>CS-Manager-team.json and Working_hours_YYYY.xlsx are read from the selected folder on open and refresh. Anyone with write access to it can update the register.</p>
+  <p>Open the shared timesheet folder. The roster and EP working calendar load together from CS-Team-attendance. Anyone with write access to it can update the register.</p>
   <div class="tools"><label>Active roster from CS-Manager<input type="file" id="teamRosterFile" accept=".json"></label><label>Working hours calendar<input type="file" id="teamCalendarFile" accept=".xlsx"></label></div>
   <h3>Add a team member or assignment</h3><form id="memberForm" class="tools">
   <label>Name<input id="memberName" required></label><label>Contract reference<input id="memberRef"></label><label>PO<input id="memberPO"></label><label>Profile and seniority<input id="memberProfile"></label><button>Add</button></form></details></section></div>`;
@@ -97,8 +97,8 @@
       calendar[date]=h;
     }
     const annual=rootCalendars.get(month().slice(0,4));
-    if(annual)calendar=annual.dates;
-    epCalendar=annual||{dates:calendar,metadata:Object.assign({},...years.map(entry=>entry.metadata)),errors:[]};
+    if(annual)Object.assign(calendar,annual.dates);
+    epCalendar={dates:calendar,metadata:Object.assign({},...years.map(entry=>entry.metadata),annual?.metadata),errors:[]};
     absences=heads(records);
     const previous=person(),names=new Map(people.map(p=>[nameKey(p.person),p.person]));
     el('teamPerson').replaceChildren(...Array.from(names,([key,label])=>new Option(label,key)));
@@ -241,10 +241,11 @@
   async function readRoster(file){
     const data=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
     if(data?.format!=='cs-manager-team-v1'||!Array.isArray(data.people))throw Error('Select a team roster exported by CS-Manager.');
-    return data.people;
+    return {people:cleanMembers(data.people),calendar:teamWorkingCalendar(data.calendar)};
   }
   el('teamRosterFile').onchange=action(async()=>{const f=el('teamRosterFile').files[0];if(!f)return;
-    await addMembers(await readRoster(f));el('teamRosterFile').value='';
+    const bundle=await readRoster(f);await publishTeamRoster(directory,{format:'cs-manager-team-v1',...bundle});
+    await readRootFiles(true);el('teamRosterFile').value='';
   });
   async function readCalendar(file){
     const book=await workbook(file),sheet=book.sheets.find(s=>['working hours','calendar'].includes(s.name.toLowerCase()));
@@ -264,22 +265,30 @@
   });
   async function readRootFiles(opening){
     const calendars=new Map(),messages=[];
-    let members=[];
-    for await(const [name,handle] of selectedRoot.entries()){
-      if(handle.kind!=='file')continue;
-      const isRoster=name.toLowerCase()==='cs-manager-team.json';
-      const match=/^working_hours_(\d{4})\.xlsx$/i.exec(name);
-      if(!isRoster&&!match)continue;
+    let members=[],embedded={dates:{},metadata:{}};
+    const files=new Map();
+    for(const dir of [selectedRoot,directory])for await(const [name,handle] of dir.entries()){
+      if(handle.kind==='file'&&/^(cs-manager-team\.json|working_hours_\d{4}\.xlsx)$/i.test(name))files.set(name.toLowerCase(),handle);
+    }
+    for(const handle of files.values()){
+      const name=handle.name;
       try{
         const file=await handle.getFile();
-        if(isRoster)members=cleanMembers(await readRoster(file));
-        else{
+        if(name.toLowerCase()==='cs-manager-team.json'){
+          const bundle=await readRoster(file);members=bundle.people;embedded=bundle.calendar;
+        }else{
           const annual=await readCalendar(file);
-          if(annual.year!==match[1])throw Error('The calendar year differs from the filename.');
+          if(annual.year!==name.match(/\d{4}/)[0])throw Error('The calendar year differs from the filename.');
           calendars.set(annual.year,annual.calendar);
         }
         messages.push('Loaded '+name);
       }catch(error){messages.push(name+' — '+error.message)}
+    }
+    for(const [date,hours] of Object.entries(embedded.dates)){
+      const year=date.slice(0,4);
+      if(!calendars.has(year))calendars.set(year,{dates:{},metadata:{},errors:[]});
+      const annual=calendars.get(year);annual.dates[date]=hours;
+      annual.metadata[date]=embedded.metadata[date]||{};
     }
     rootMembers=members;rootCalendars=calendars;
     if(opening){

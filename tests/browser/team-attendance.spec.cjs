@@ -82,3 +82,27 @@ test('annual folder reads independent sources on open and refresh',async({page})
  await expect(page.locator('#teamPerson option')).toHaveText('Demo Two');
  await expect(page.locator('#teamGenerate')).toBeDisabled();
 });
+
+test('manager publishes working days in the attendance folder for a new team session',async({page,context})=>{
+ await context.addInitScript(()=>{window.showDirectoryPicker=()=>navigator.storage.getDirectory()});
+ await page.goto('/');
+ await page.evaluate(()=>{
+   contractDetails=[{po:'PO1',ref:'CS1',status:'ACTIVE'}];
+   roster=[{person:'Shared member',po:'PO1',ref:'CS1',profile:'DEV'}];
+   epCalendar={dates:{'2027-01-08':5},metadata:{},errors:[]};
+   document.querySelector('#publishTeamRoster').click();
+ });
+ await expect(page.locator('#pmReport')).toContainText('1 calendar days');
+ await page.evaluate(()=>{
+   epCalendar={dates:{'2028-01-03':8.5},metadata:{},errors:[]};
+   document.querySelector('#publishTeamRoster').click();
+ });
+ await expect(page.locator('#pmReport')).toContainText('2 calendar days');
+ const second=await context.newPage();await second.goto('/?team');
+ await second.locator('#connectTeam').click();
+ await second.locator('#teamMonth').fill('2027-01');
+ await expect(second.locator('#teamPerson option')).toHaveText('Shared member');
+ await expect(second.locator('[data-date="2027-01-08"]')).toContainText('Short Friday');
+ await second.locator('#teamMonth').fill('2028-01');
+ await expect(second.locator('[data-date="2028-01-03"]')).toContainText('8.5 h');
+});
