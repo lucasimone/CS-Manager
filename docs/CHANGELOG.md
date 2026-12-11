@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.35.0 — Shared roster and working days
+
+Publish the roster with EP calendar days in the attendance register folder, or import the combined export once for the team. Existing root layouts remain supported.
+
 ## 2.34.0 — Team calendar events
 
 Show short Fridays, weekday closures, plenaries and Luxembourg and Belgian public holidays in the team calendar.
