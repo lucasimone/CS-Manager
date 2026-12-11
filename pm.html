@@ -20,7 +20,16 @@ main{max-width:1450px;padding:clamp(12px,3vw,40px)}
 #previewPanel{min-width:0;padding:16px;background:#f6f8fc;border:1px solid #dfe3ed;border-radius:10px;position:sticky;top:12px}
 #previewGrid{background:white;margin:10px 0}
 #previewGrid thead th{position:sticky;top:0}
-@media(min-width:1001px){#checks .line{grid-template-columns:repeat(2,minmax(0,1fr))}#checks .check-info{grid-column:1/-1}}
+#monthPanel{min-width:0}
+.review-columns{border-top:1px solid #dfe3ed;margin-top:24px;padding-top:20px;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+#reviewDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#reviewDays b{text-align:center;font-size:.78rem}
+#reviewDays button{display:grid;padding:4px 1px;font-size:.85rem}
+#reviewDays small{font-size:.72rem}
+#reviewDays [data-state=error],#reviewDays [data-state=missing]{background:#fff1cf}
+#reviewDays [data-state=closed]{background:#edf0f4}
+#reviewDays [data-state=ok]{background:#e2f1e8}
+#reviewDays [aria-pressed=true],#previewGrid .selected-day{outline:2px solid #1456b8;outline-offset:-2px}
 @media(max-width:1000px){.review-columns{grid-template-columns:minmax(0,1fr)}#previewPanel{position:static}}
 </style><main>
 <header class="pm-header">
@@ -30,7 +39,7 @@ main{max-width:1450px;padding:clamp(12px,3vw,40px)}
 <p>Open the shared timesheet folder to see the checks published by your manager.</p>
 <p id="status" role="status"></p>
 <section hidden id="list"><label>Review month<select id="month"></select></label><label>Filter by PM<select id="filter"></select></label><div id="rows"></div></section>
-<section hidden id="detail"><h2 id="heading"></h2><p id="source"></p><div id="history"></div><div class="review-columns"><form id="form"><h3>Timesheet checks</h3><p id="summary"></p><label><span><input type="checkbox" id="issuesOnly"> Show automatic issues only</span></label><div id="checks"></div><label>Reviewed by<input id="author" required></label> <button class="primary" id="save">Save decision</button></form><div id="previewPanel"><h3>Timesheet preview</h3><label>Worksheet<select id="previewSheet"></select></label><div id="previewMessage" role="status"></div><div id="previewGrid"></div><button id="previewPrev">Previous rows</button> <span id="previewRange"></span> <button id="previewNext">Next rows</button></div></div></section></main>
+<section hidden id="detail"><h2 id="heading"></h2><p id="source"></p><div id="history"></div><form id="form"><h3>Timesheet checks</h3><p id="summary"></p><label><span><input type="checkbox" id="issuesOnly"> Show automatic issues only</span></label><div id="checks"></div><label>Reviewed by<input id="author" required></label> <button class="primary" id="save">Save decision</button></form><div class="review-columns"><div id="monthPanel"><h3>Monthly calendar</h3><div id="reviewDays"></div><p id="dayInfo" aria-live="polite"></p></div><div id="previewPanel"><h3>Timesheet preview</h3><label>Worksheet<select id="previewSheet"></select></label><div id="previewMessage" role="status"></div><div id="previewGrid"></div><button id="previewPrev">Previous rows</button> <span id="previewRange"></span> <button id="previewNext">Next rows</button></div></div></section></main>
 <script src="src/control-folders.js"></script>
 <script type="module">
 import {readDecisions,reconcileTimesheet,writeJson} from './src/pm-reconciliation.mjs'
@@ -126,6 +135,41 @@ async function openPreview(item,file){
 el('previewSheet').onchange=loadPreviewSheet
 el('previewPrev').onclick=()=>{previewPage--;drawPreview()}
 el('previewNext').onclick=()=>{previewPage++;drawPreview()}
+function renderMonth(item){
+  const grid=el('reviewDays'),info=el('dayInfo'),days=item.calendar;
+  grid.replaceChildren();
+  if(!days?.length){info.textContent='Daily calendar unavailable. Ask the manager to analyse the timesheet and publish the checks again.';return}
+  for(const name of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'])grid.append(node('b',name))
+  const labels={ok:'Within limit',partial:'Below limit',missing:'Missing date',closed:'Day off',blank:'Empty hours',unknown:'Unverified',error:'Needs review'}
+  const hours=n=>Number.isFinite(n)?n+' h':'—'
+  function select(button,day){
+    for(const other of grid.querySelectorAll('button'))other.setAttribute('aria-pressed',String(other===button))
+    info.textContent=[day.date,labels[day.state], 'OS '+hours(day.os),'NS '+hours(day.ns),'Additional '+hours(day.extra),'EP limit '+hours(day.hours)].join(' · ')
+  }
+  for(const [index,day] of days.entries()){
+    const button=node('button','');button.type='button';button.dataset.state=day.state;
+    button.append(node('strong',String(Number(day.date.slice(-2)))),node('small',hours(day.total)))
+    button.title=day.date+' · '+labels[day.state];button.setAttribute('aria-label',button.title+' · '+hours(day.total))
+    if(index===0)button.style.gridColumnStart=(new Date(day.date+'T00:00:00Z').getUTCDay()+6)%7+1
+    button.onclick=()=>run(async()=>{
+      select(button,day)
+      const match=/^([A-Z]+)([1-9]\d*)$/.exec(day.dateCell||'')
+      if(item.sheet&&el('previewSheet').value!==item.sheet){
+        el('previewSheet').value=item.sheet;await loadPreviewSheet()
+      }
+      if(!previewData)return
+      if(!match){drawPreview();return}
+      const row=Number(match[2])-1,col=[...match[1]].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0)-1
+      if(row>previewData.maxRow)return
+      previewPage=Math.floor(row/previewPageSize);drawPreview()
+      const cell=el('previewGrid').querySelector('[data-preview-row="'+row+'"][data-preview-col="'+col+'"]')
+      if(cell){cell.classList.add('selected-day');cell.scrollIntoView({block:'nearest',inline:'nearest'})}
+    })
+    grid.append(button)
+  }
+  const first=days.findIndex(day=>day.state==='error'||day.state==='missing')
+  const idx=Math.max(0,first);select(grid.querySelectorAll('button')[idx],days[idx])
+}
 async function show(item){
   el('detail').hidden=true;selected=null;const file=await verify(item);previewWorkbook=null;previewToken++;el('previewSheet').replaceChildren()
   const {current,status}=state(item);parents=current.map(x=>x.id);selected=item
@@ -149,7 +193,7 @@ async function show(item){
   }
   el('save').disabled=item.blocked||status==='conflict'
   el('status').textContent=status==='conflict'?'Conflicting reviews require a manager decision.':item.blocked?'Source correction or re-analysis required.':''
-  el('detail').hidden=false;el('detail').scrollIntoView();await openPreview(item,file)
+  renderMonth(item);el('detail').hidden=false;el('detail').scrollIntoView();void openPreview(item,file)
 }
 el('form').onsubmit=e=>{e.preventDefault();run(async()=>{
   const item=selected,author=el('author').value.trim();if(!author)throw Error('Enter your name.')

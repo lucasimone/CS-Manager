@@ -37,11 +37,14 @@ export function reconcileTimesheet(timesheetId, fingerprint, records) {
 
 const reviewCheckIds = new Set(["po","cs","person","hours","tasks","sum","weekend","month","formulas","anomalies","duplicate","calendarDaily","calendarMonthly"])
 
-export function publishableTimesheets(results, getPM) {
+export function publishableTimesheets(results, getPM, calendarReview) {
   return results.filter(r => r.controlPath && r.controlSourceHash && r.controlSignature &&
     r.controlEvaluation?.checks?.length && !r.manualExclusion?.active && !r.closedMonth).map(r => ({
     path: r.controlPath, hash: r.controlSourceHash, context: r.controlSignature,
     sheet: r.sheet, person: r.person, pm: getPM(r), period: r.period, po: r.po, ns: r.ns, os: r.os,
+    calendar: calendarReview?.(r.controlFacts).days.map(({date,hours,total,os,ns,extra,state,lines})=>({
+      date,hours,total,os,ns,extra,state,dateCell:lines[0]?.dateCell
+    })),
     blocked: Boolean(r.controlBlocked || r.controlReadError || r.controlFailure || r.controlMigrationPending),
     checks: r.controlEvaluation.checks.map(c => ({ id: c.id, label: c.label, outcome: c.automatic, state: c.state,
       detail: reviewCheckIds.has(c.id) ? c.detail : undefined }))

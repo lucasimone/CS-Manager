@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.39.0 — Monthly calendar in PM review
+
+Show the daily review calendar and Excel preview together below the checks.
+
 ## 2.38.0 — Side-by-side PM review
 
 Open the verified timesheet preview alongside editable checks. On narrow screens the preview follows the checks.
