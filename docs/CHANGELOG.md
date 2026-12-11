@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.32.0 — Timesheets from activity CSVs
+
+Import daily tickets and hours with an editable on-site and near-site schedule.
+
 ## 2.31.0 — Calendar colours in timesheet PDFs
 
 PDF preview and print show roster calendar colours and preserve separate V2 additional hours.

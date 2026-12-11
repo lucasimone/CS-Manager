@@ -88,3 +88,41 @@ test('roster actions align between rows and fit narrow screens',async({page})=>{
   }
  }
 });
+
+test('CSV import combines daily tickets and writes the reviewed split and cached totals',async({page})=>{
+ await page.goto('/demo/index.html');
+ await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true');
+ await openPage(page,'timesheets');
+ await page.evaluate(()=>{
+   roster.push({...roster[0],person:'Demo CSV',profile:'DEV - SEN'});
+   update();
+ });
+ await page.locator('#rosterMonth').fill('2026-10');
+ await page.locator('#roster summary').click();
+ await page.locator('#roster li').filter({hasText:'Demo CSV'}).locator('[data-roster-template]').click();
+ const input=page.locator('#rtCsv');
+ const upload=content=>input.setInputFiles({name:'summary.csv',mimeType:'text/csv',buffer:Buffer.from(content)});
+ await upload('Day_of_month; Tickets; Hours\n32;Task;2');
+ await expect(page.locator('#rtError')).not.toBeEmpty();
+ await upload('Day_of_month; Tickets; Hours\n05;"Task A; details";2,25\n05;Task B;1\n06;Task C;4\n12;Task D;4\n13;Task E;3,25');
+ await expect(page.locator('#rtTotals')).toContainText('On-site: 7,25 h');
+ await page.locator('#rtMode').selectOption('weeks');
+ await page.locator('#rtImport summary').click();
+ const selectors=page.locator('#rtDays select');
+ await expect(selectors.nth(0)).toHaveValue('OS');
+ await expect(selectors.nth(1)).toHaveValue('OS');
+ await expect(selectors.nth(2)).toHaveValue('NS');
+ await selectors.first().selectOption('NS');
+ await expect(page.locator('#rtTotals')).toContainText('Near-site: 10,5 h');
+ const downloading=page.waitForEvent('download');
+ await page.locator('#rosterForm button[type=submit]').click();
+ const saved=await downloading;
+ const bytes=require('node:fs').readFileSync(await saved.path()).toString('base64');
+ const data=await page.evaluate(async b64=>{
+   const file=new File([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],'timesheet.xlsx');
+   const book=await workbook(file),sheet=await book.read(book.sheets[0]);
+   const parsed=await parseTS(file,'2026-10');
+   return [sheet.get(16,2),Number(sheet.get(16,4)),Number(sheet.get(17,3)),Number(sheet.get(43,3)),Number(sheet.get(43,4)),parsed.os,parsed.ns];
+ },bytes);
+ expect(data).toEqual(['Task A; details\nTask B',3.25,4,4,10.5,4,10.5]);
+});
