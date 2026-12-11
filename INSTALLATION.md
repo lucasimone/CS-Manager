@@ -1,4 +1,4 @@
-# CS-Manager 2.32.0: installation
+# CS-Manager 2.33.0: installation
 
 1. Copy the entire `CS-Manager` folder to the target computer. Keep its folders together.
 2. Open `index.html` in a recent version of Chrome or Edge. No installation is required for the normal workflow.
@@ -72,3 +72,5 @@ Open Timesheet Detail, then Preview. The calendar displays the actual timesheet 
 Open a contract in **Contracts** and select **Clone for extension**. Review the new dates, budget and planned hours before using the extension. The clone starts as Pending under a generated `TMP-…` PO. The CS, descriptive fields and resources are copied, including profiles, rates and planned hours where available. Dates, budget and available balance start blank. The master workbook stores the new contract and roster rows in one save.
 
 When the new PO is assigned, open the extension, select **Edit contract**, replace the temporary code with the final numeric PO and save. The app updates the extension and its resource associations together. Cloned resources use the roster and can be edited there. Integrate them into the definitive PO worksheet in Excel if you use worksheet formulas for balances or planning. Timesheets, financial history and the original PO worksheet are outside the clone.
+
+Distribute src/team.js alongside index.html for the team workspace. Each team member opens index.html?team in Edge or Chrome and selects the same dedicated writable network folder. Manage membership and access through the folder permissions.
