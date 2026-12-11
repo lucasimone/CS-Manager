@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.33.0 — Shared team attendance
+
+Monthly team availability, shared absence records, active-contract roster export, annual calendar import and self-service timesheets.
+
 ## 2.32.0 — Timesheets from activity CSVs
 
 Import daily tickets and hours with an editable on-site and near-site schedule.
