@@ -1,4 +1,4 @@
-# CS-Manager 2.33.0: user guide
+# CS-Manager 2.33.1: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -168,7 +168,7 @@ Choose **EP** under Preferences → Theme for the blue interface and CS flag ico
 
 Open **Team attendance and timesheets** from PM review or **Team timesheets** from the manager. Choose the same dedicated team folder on every computer. The workspace writes under `CS-Team-attendance`. Folder permissions apply to everyone who uses the register. A different local folder creates a separate register. Use **Refresh** to read other contributors’ latest entries.
 
-In **Team members and working calendar**, load an annual workbook with a **Working Hours** or **Calendar** sheet and Date and Hours columns. Add names manually or use **Export team roster** in the manager and import the JSON. The export includes only the name, profile, PO and CS of non-inactive resources on active contracts. Enter PO and CS to enable timesheet generation. People with the same name are grouped; use distinct display names for namesakes.
+Place `CS-Manager-team.json` and `Working_hours_YYYY.xlsx` directly in the selected folder for automatic loading. **Refresh** rereads the source files. Each is optional. The root calendar takes precedence for its year and the roster is combined with existing assignments. For manual import, in **Team members and working calendar**, load an annual workbook with a **Working Hours** or **Calendar** sheet and Date and Hours columns. Add names manually or use **Export team roster** in the manager and import the JSON. The export includes only the name, profile, PO and CS of non-inactive resources on active contracts. Enter PO and CS to enable timesheet generation. People with the same name are grouped; use distinct display names for namesakes.
 
 Select a month and person. Click a date to see team availability and record or clear full-day, half-day or hourly absences. Scheduled hours use the shared EP calendar minus declared absences. They represent planned availability, not actual attendance. A question mark flags missing calendar data or concurrent edits needing review. The report can be exported to CSV. No medical reasons or prices are stored.
 
