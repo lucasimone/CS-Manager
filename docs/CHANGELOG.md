@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.38.0 — Side-by-side PM review
+
+Open the verified timesheet preview alongside editable checks. On narrow screens the preview follows the checks.
+
 ## 2.37.2 — PM review header
 
 Show the CS-Manager logo and team workspace background, with navigation and folder actions on the right.
