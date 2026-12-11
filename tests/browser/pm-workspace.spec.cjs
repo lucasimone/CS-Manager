@@ -37,3 +37,17 @@ test('concurrent PM decisions survive refresh and expose disagreement', async ({
   await a.getByRole('button',{name:'Review',exact:true}).click()
   for (const author of ['Alice','Bob']) await expect(a.locator('#history')).toContainText(author)
 })
+
+test('PM review header keeps its logo and actions visible on desktop and mobile',async({page})=>{
+  await page.goto('/pm.html')
+  const header=page.locator('.pm-header'),logo=header.getByAltText('CS-Manager')
+  await expect(logo).toBeVisible()
+  expect(await logo.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0)
+  for(const width of [1440,390]){
+    await page.setViewportSize({width,height:900})
+    const link=await header.getByRole('link').boundingBox()
+    const refresh=await header.getByRole('button',{name:'Refresh'}).boundingBox()
+    expect(refresh.x+refresh.width).toBeLessThanOrEqual(width)
+    expect(link.x).toBeGreaterThan((await logo.boundingBox()).x)
+  }
+})
