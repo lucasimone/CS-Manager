@@ -120,6 +120,37 @@ function clearPreview(message){previewData=null;$('#previewGrid').innerHTML='';$
 function drawPreview(){if(!previewData)return;let {cells,maxRow,maxCol,hasFormula}=previewData,start=previewPage*previewPageSize,end=Math.min(maxRow+1,start+previewPageSize),columns=Math.min(maxCol+1,previewMaxColumns);$('#previewGrid').innerHTML='<table class="ts-preview-table"><thead><tr><th scope="col">#</th>'+Array.from({length:columns},(_,c)=>`<th scope="col">${previewColumn(c)}</th>`).join('')+'</tr></thead><tbody>'+Array.from({length:Math.max(0,end-start)},(_,i)=>{let row=start+i;return `<tr><th scope="row">${row+1}</th>`+Array.from({length:columns},(_,c)=>`<td data-source-value data-preview-row="${row}" data-preview-col="${c}"${hasFormula(row,c)&&!String(cells.get(row+','+c)??'')?' class="formula-missing" title="Nessun valore salvato per questa formula."':''}>${hasFormula(row,c)&&!String(cells.get(row+','+c)??'')?'◇':esc(cells.get(row+','+c)??'')}</td>`).join('')+'</tr>'}).join('')+'</tbody></table>';$('#previewRange').textContent=`Righe ${start+1}–${end} di ${maxRow+1}`;$('#previewPrev').disabled=previewPage===0;$('#previewNext').disabled=end>=maxRow+1;$('#previewMessage').textContent=maxCol+1>previewMaxColumns?'Anteprima limitata alle prime 60 colonne.':'Scorri orizzontalmente per vedere tutte le colonne; ◇ indica una formula senza valore salvato.'}
 async function loadPreviewSheet(){let token=++previewToken,sheet=previewWorkbook?.sheets.find(s=>s.name===$('#previewSheet').value);clearPreview('Lettura del foglio…');if(!sheet)return;try{let data=await previewWorkbook.read(sheet);if(token!==previewToken)return;let maxRow=-1,maxCol=-1;for(let [key,value] of data.cells){let [row,col]=key.split(',').map(Number);if(String(value??'')===''&&!data.hasFormula(row,col))continue;maxRow=Math.max(maxRow,row);maxCol=Math.max(maxCol,col)}if(maxRow<0){clearPreview('Il foglio non contiene valori salvati.');return}previewPage=0;previewData={cells:data.cells,hasFormula:data.hasFormula,maxRow,maxCol};drawPreview()}catch(e){if(token===previewToken)clearPreview('Anteprima non disponibile: '+(e.message||'errore di lettura'))}}
 
+// Older review packages contain the period and hash, but no daily snapshot.
+function worksheetDays(data,period){
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(period))return []
+  const [year,month]=period.split('-').map(Number)
+  const days=Array.from({length:new Date(Date.UTC(year,month,0)).getUTCDate()},(_,i)=>({
+    date:period+'-'+String(i+1).padStart(2,'0'),state:'missing'
+  }))
+  for(let row=0;row<=60;row++){
+    const headers=Array.from({length:61},(_,c)=>String(data.get(row,c)).trim().toLowerCase())
+    const dayCol=headers.indexOf('day'),osCol=headers.findIndex(h=>/^on[\s-]*site/.test(h)),nsCol=headers.findIndex(h=>/^near[\s-]*site/.test(h))
+    if(dayCol<0||osCol<0||nsCol<0)continue
+    const extras=headers.flatMap((h,c)=>h.includes('number of')&&h.includes('hour')?[c]:[])
+    for(let r=row+1;r<=row+31;r++){
+      const n=Number(data.get(r,dayCol))
+      if(!Number.isInteger(n)||n<1||n>days.length)continue
+      const day=days[n-1]
+      if(day.dateCell){day.state='error';day.total=day.os=day.ns=day.extra=null;continue}
+      day.dateCell=previewColumn(dayCol)+(r+1)
+      const cols=[osCol,nsCol,...extras]
+      const raw=cols.map(c=>String(data.get(r,c)).trim())
+      const values=raw.map(v=>Number(v.replace(',','.')))
+      if(values.some(v=>!Number.isFinite(v)||v<0)||cols.some((c,i)=>!raw[i]&&data.hasFormula(r,c))){
+        day.state='error';continue
+      }
+      day.os=values[0];day.ns=values[1];day.extra=values.slice(2).reduce((a,b)=>a+b,0)
+      day.total=day.os+day.ns+day.extra;day.state=raw.every(v=>!v)?'blank':'recorded'
+    }
+    return days
+  }
+  return []
+}
 async function openPreview(item,file){
   clearPreview('Reading worksheet…')
   try{
@@ -129,8 +160,19 @@ async function openPreview(item,file){
     const sheets=previewWorkbook.sheets.filter(s=>!s.hidden)
     el('previewSheet').replaceChildren(...sheets.map(s=>new Option(s.name,s.name)))
     if(sheets.some(s=>s.name===selected.sheet))el('previewSheet').value=selected.sheet
+    if(!item.calendar?.length){
+      const candidates=item.sheet?sheets.filter(s=>s.name===item.sheet):sheets
+      for(const sheet of candidates){
+        const days=worksheetDays(await book.read(sheet),item.period)
+        if(selected!==item)return
+        if(!days.length)continue
+        item.sheet=sheet.name;item.calendar=days;el('previewSheet').value=sheet.name;break
+      }
+      renderMonth(item)
+      if(!item.calendar?.length)el('dayInfo').textContent='The timesheet period or daily hour columns could not be identified. Review the worksheet below.'
+    }
     await loadPreviewSheet()
-  }catch(e){if(selected===item)clearPreview(e.message)}
+  }catch(e){if(selected===item){clearPreview(e.message);if(!item.calendar?.length)el('dayInfo').textContent='Could not read the calendar from this worksheet.'}}
 }
 el('previewSheet').onchange=loadPreviewSheet
 el('previewPrev').onclick=()=>{previewPage--;drawPreview()}
@@ -138,9 +180,9 @@ el('previewNext').onclick=()=>{previewPage++;drawPreview()}
 function renderMonth(item){
   const grid=el('reviewDays'),info=el('dayInfo'),days=item.calendar;
   grid.replaceChildren();
-  if(!days?.length){info.textContent='Daily calendar unavailable. Ask the manager to analyse the timesheet and publish the checks again.';return}
+  if(!days?.length){info.textContent='Reading daily hours from the verified timesheet…';return}
   for(const name of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'])grid.append(node('b',name))
-  const labels={ok:'Within limit',partial:'Below limit',missing:'Missing date',closed:'Day off',blank:'Empty hours',unknown:'Unverified',error:'Needs review'}
+  const labels={recorded:'Worksheet hours',ok:'Within limit',partial:'Below limit',missing:'Missing date',closed:'Day off',blank:'Empty hours',unknown:'Unverified',error:'Needs review'}
   const hours=n=>Number.isFinite(n)?n+' h':'—'
   function select(button,day){
     for(const other of grid.querySelectorAll('button'))other.setAttribute('aria-pressed',String(other===button))
