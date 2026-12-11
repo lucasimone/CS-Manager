@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.34.0 — Team calendar events
+
+Show short Fridays, weekday closures, plenaries and Luxembourg and Belgian public holidays in the team calendar.
+
 ## 2.33.1 — Automatic team sources
 
 Read the roster and annual working-hours workbooks when opening or refreshing the shared folder.

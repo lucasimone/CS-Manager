@@ -21,13 +21,18 @@
     #teamWorkspace #weekGrid button{min-width:0;padding:5px;text-align:left;border:1px solid var(--cs-divider)}
     #teamWorkspace #weekGrid button[aria-pressed=true]{outline:2px solid currentColor}
     #teamWorkspace #weekGrid small{display:block;color:inherit}
+    #weekGrid [data-event]{display:block;width:fit-content;max-width:100%;margin-top:3px;padding:1px 3px;border-radius:4px;white-space:normal;overflow-wrap:anywhere;font-size:.78em;line-height:1.2}
+    #weekGrid [data-event=short]{background:#dceffc;color:#164b72}
+    #weekGrid [data-event=session]{background:#eee3ff;color:#522781}
+    #weekGrid [data-event=closure]{background:#454d5a;color:white}
+    #weekGrid [data-event=holiday]{background:#fff1ce;color:#674500}
     #teamWorkspace [hidden]{display:none}
   </style><h1>Team attendance &amp; timesheets</h1>
   <div class="tools"><button id="connectTeam">Open shared team folder</button><button id="reloadTeam" class="ghost" disabled>Refresh</button><span id="teamFolder"></span></div>
   <p id="teamMessage" role="status"></p><div id="teamContent" hidden>
   <section><div class="tools"><label>Month<input id="teamMonth" type="month"></label><label>Team member<select id="teamPerson"></select></label>
   <label>Assignment<select id="teamAssignment"></select></label><button id="teamGenerate">Generate timesheet</button></div>
-  <h2>Monthly calendar</h2><div id="weekGrid"></div></section>
+  <h2>Monthly calendar</h2><div id="weekGrid"></div><p id="teamDayEvents" aria-live="polite"></p></section>
   <section><h2>Record an absence</h2><form id="absenceForm" class="tools"><label>Date<input id="absenceDate" type="date" required></label>
   <label>Absence<select id="absenceType"><option value="full">Full day</option><option value="half">Half day</option><option value="hours">Hours</option><option value="clear">Remove absence</option></select></label>
   <label id="hoursBox" hidden>Hours absent<input id="absenceHours" type="number" step=".01" min=".01" max="24"></label><button>Save</button></form></section>
@@ -93,7 +98,7 @@
     }
     const annual=rootCalendars.get(month().slice(0,4));
     if(annual)calendar=annual.dates;
-    epCalendar=annual||{dates:calendar,metadata:{},errors:[]};
+    epCalendar=annual||{dates:calendar,metadata:Object.assign({},...years.map(entry=>entry.metadata)),errors:[]};
     absences=heads(records);
     const previous=person(),names=new Map(people.map(p=>[nameKey(p.person),p.person]));
     el('teamPerson').replaceChildren(...Array.from(names,([key,label])=>new Option(label,key)));
@@ -112,6 +117,48 @@
     const absent=a?.type==='full'?h:a?.type==='half'?h/2:a?.type==='hours'?a.hours:0;
     return {kind:absent>=h?'absent':absent?'partial':'scheduled',text:absent>=h?'Absent':absent?'Partial':'Scheduled',hours:Math.max(0,h-absent)};
   }
+  // Adopted EP plenary calendars. Each range stays within one calendar month.
+  const plenaries={
+    2026:['01-19/22','01-27/27','02-09/12','03-09/12','03-25/26','04-27/30','05-18/21','06-15/18','07-06/09','09-14/17','10-05/08','10-19/22','11-11/12','11-23/26','12-14/17'],
+    2027:['01-18/21','01-27/27','02-15/18','03-08/11','04-12/15','04-28/29','05-24/27','06-14/17','07-05/08','09-13/16','10-04/07','10-18/21','11-10/11','11-22/25','12-13/16']
+  };
+  const sharedHoliday=['LU + BE','Luxembourg and Belgium'];
+  const holidays={
+    '01-01':[sharedHoliday,"New Year’s Day"],'05-01':[sharedHoliday,'Labour Day'],
+    '05-09':[['LU','Luxembourg'],'Europe Day'],'06-23':[['LU','Luxembourg'],'National Day'],
+    '07-21':[['BE','Belgium'],'National Day'],'08-15':[sharedHoliday,'Assumption'],
+    '11-01':[sharedHoliday,'All Saints’ Day'],'11-11':[['BE','Belgium'],'Armistice Day'],
+    '12-25':[sharedHoliday,'Christmas Day'],'12-26':[['LU','Luxembourg'],'Saint Stephen’s Day']
+  };
+  const movableHolidays={
+    '2026-04-06':'Easter Monday','2026-05-14':'Ascension Day','2026-05-25':'Whit Monday',
+    '2027-03-29':'Easter Monday','2027-05-06':'Ascension Day','2027-05-17':'Whit Monday'
+  };
+  function calendarEvents(day){
+    const events=[],date=day.date,year=date.slice(0,4),md=date.slice(5);
+    const weekday=new Date(date+'T00:00:00Z').getUTCDay(),meta=epCalendar.metadata?.[date];
+    if(weekday===5&&day.hours===5)events.push(['short','Short Friday','Short Friday · 5 h']);
+    if(day.hours===0&&weekday>0&&weekday<6){
+      const label=meta?.location?'Closed · '+meta.location:'EP closed';
+      events.push(['closure',label,[label,meta?.reason].filter(Boolean).join(' · ')]);
+    }
+    const ranges=plenaries[year];
+    if(ranges){
+      for(const range of ranges){
+        const [start,last]=range.split('/'),end=start.slice(0,3)+last;
+        if(start<=md&&md<=end){
+          const venue=Number(last)-Number(start.slice(3))===3?'Strasbourg':'Brussels';
+          events.push(['session','Plenary','Plenary · '+venue]);
+        }
+      }
+      const holiday=holidays[md]||(movableHolidays[date]&&[sharedHoliday,movableHolidays[date]]);
+      if(holiday){
+        const [[code,place],name]=holiday;
+        events.push(['holiday',code+' holiday',name+' · '+place]);
+      }
+    }
+    return events;
+  }
   const monthDays=()=>calendarMonth(epCalendar,month()).days;
   function render(){
     const dates=monthDays(),date=el('absenceDate').value,previous=person();
@@ -120,13 +167,23 @@
     for(const day of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']){
       const label=document.createElement('b');label.textContent=day;week.append(label);
     }
+    el('teamDayEvents').textContent='';
     for(const [i,d] of dates.entries()){
       const a=availability(previous,d.date),button=document.createElement('button');
       if(!i)button.style.gridColumnStart=String((new Date(d.date+'T00:00:00Z').getUTCDay()+6)%7+1);
       button.dataset.state=a.kind;button.setAttribute('aria-pressed',String(d.date===date));
       button.textContent=String(i+1);
       const note=document.createElement('small');note.textContent=a.hours===null?'?':a.hours+' h';button.append(note);
-      button.title=d.date+' · '+a.text;button.onclick=()=>{el('absenceDate').value=d.date;render()};week.append(button);
+      const events=calendarEvents(d);
+      for(const [kind,label,description] of events){
+        const badge=document.createElement('span');badge.dataset.event=kind;
+        badge.textContent=label;badge.title=description;button.append(badge);
+      }
+      const details=events.map(event=>event[2]);
+      button.dataset.date=d.date;button.title=[d.date,a.text,...details].join(' · ');
+      button.setAttribute('aria-label',[d.date,note.textContent,a.text,...details].join(', '));
+      if(d.date===date&&details.length)el('teamDayEvents').textContent=[date,...details].join(' · ');
+      button.onclick=()=>{el('absenceDate').value=d.date;render()};week.append(button);
     }
     const names=[...el('teamPerson').options];
     const present=[],absent=[],partial=[];
@@ -201,7 +258,7 @@
     const {year,calendar:c}=await readCalendar(file),dates=Object.keys(c.dates);
     const existing=await readEvents('calendar-'+year);
     if(existing.some(e=>dates.some(d=>e.dates[d]!==c.dates[d])))throw Error('A different calendar already exists for '+year+'.');
-    if(!existing.length)await append('calendar-'+year,{dates:c.dates});
+    if(!existing.some(entry=>entry.metadata))await append('calendar-'+year,{dates:c.dates,metadata:c.metadata});
     el('teamMonth').value=year+month().slice(4);el('absenceDate').value=month()+'-01';
     await reload();el('teamCalendarFile').value='';el('teamMessage').textContent='Calendar ready · '+year;
   });
