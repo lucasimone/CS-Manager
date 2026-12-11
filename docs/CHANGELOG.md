@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.39.1 — PM calendar compatibility
+
+Read daily hours from the verified worksheet when published checks lack the daily calendar.
+
 ## 2.39.0 — Monthly calendar in PM review
 
 Show the daily review calendar and Excel preview together below the checks.
