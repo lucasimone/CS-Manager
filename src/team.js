@@ -34,7 +34,7 @@
   <section><div class="tools"><h2>Team availability</h2><button class="ghost" id="exportAttendance">Export month (CSV)</button></div>
   <p id="daySummary"></p><p>Planned availability uses EP working hours minus recorded absences. Individual part-time schedules are not included.</p><div id="attendanceTable" class="scroll"></div></section>
   <section><details><summary>Team members and working calendar</summary>
-  <p>Use a dedicated team folder. Anyone with write access to it can update the register.</p>
+  <p>CS-Manager-team.json and Working_hours_YYYY.xlsx are read from the selected folder on open and refresh. Anyone with write access to it can update the register.</p>
   <div class="tools"><label>Active roster from CS-Manager<input type="file" id="teamRosterFile" accept=".json"></label><label>Working hours calendar<input type="file" id="teamCalendarFile" accept=".xlsx"></label></div>
   <h3>Add a team member or assignment</h3><form id="memberForm" class="tools">
   <label>Name<input id="memberName" required></label><label>Contract reference<input id="memberRef"></label><label>PO<input id="memberPO"></label><label>Profile and seniority<input id="memberProfile"></label><button>Add</button></form></details></section></div>`;
@@ -42,6 +42,7 @@
   const localDate=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   el('absenceDate').value=localDate(new Date());el('teamMonth').value=el('absenceDate').value.slice(0,7);
   let directory=null,people=[],calendar={},absences=new Map(),busy=false;
+  let selectedRoot=null,rootMembers=[],rootCalendars=new Map();
   const nameKey=name=>name.trim().normalize('NFC').toLowerCase();
   const dayKey=(person,date)=>JSON.stringify([nameKey(person),date]);
   async function folder(name,create=false){
@@ -83,14 +84,16 @@
     if(!/^\d{4}-\d{2}$/.test(month()))throw Error('Select a month.');
     const [lists,years,records]=await Promise.all([readEvents('members'),readEvents('calendar-'+month().slice(0,4)),readEvents('absences-'+month())]);
     const distinct=new Map();
-    for(const {rows} of lists)for(const r of rows)distinct.set(JSON.stringify([nameKey(r.person),r.ref,r.po,r.profile]),r);
+    for(const {rows} of [...lists,{rows:rootMembers}])for(const r of rows)distinct.set(JSON.stringify([nameKey(r.person),r.ref,r.po,r.profile]),r);
     people=[...distinct.values()].sort((a,b)=>a.person.localeCompare(b.person));
     calendar={};
     for(const {dates} of years)for(const [date,h] of Object.entries(dates)){
       if(date in calendar&&calendar[date]!==h)throw Error('Conflicting calendar hours for '+date);
       calendar[date]=h;
     }
-    epCalendar={dates:calendar,metadata:{},errors:[]};
+    const annual=rootCalendars.get(month().slice(0,4));
+    if(annual)calendar=annual.dates;
+    epCalendar=annual||{dates:calendar,metadata:{},errors:[]};
     absences=heads(records);
     const previous=person(),names=new Map(people.map(p=>[nameKey(p.person),p.person]));
     el('teamPerson').replaceChildren(...Array.from(names,([key,label])=>new Option(label,key)));
@@ -144,11 +147,12 @@
   el('connectTeam').onclick=action(async()=>{
     if(!window.showDirectoryPicker)throw Error('Open this workspace in Edge or Chrome to select the shared team folder.');
     const selected=await showDirectoryPicker({mode:'readwrite'});
-    directory=await selected.getDirectoryHandle('CS-Team-attendance',{create:true});
-    el('teamContent').hidden=true;await reload();el('teamContent').hidden=false;
+    const register=await selected.getDirectoryHandle('CS-Team-attendance',{create:true});
+    selectedRoot=selected;directory=register;
+    el('teamContent').hidden=true;await readRootFiles(true);el('teamContent').hidden=false;
     el('reloadTeam').disabled=false;el('teamFolder').textContent=selected.name;
   });
-  el('reloadTeam').onclick=action(reload);
+  el('reloadTeam').onclick=action(()=>readRootFiles(false));
   el('teamMonth').onchange=action(async()=>{el('absenceDate').value=month()+'-01';await reload()});
   el('teamPerson').onchange=()=>{updateAssignments();render()};
   el('teamAssignment').onchange=render;
@@ -165,31 +169,71 @@
     await append(group,{key,parents,person:person(),date,absence:type==='clear'?null:{type,...(type==='hours'?{hours}:{})}});
     await reload();el('teamMessage').textContent=(absences.get(key)?.length>1?'Concurrent edits: review and save again':'Saved')+' · '+date;
   });
-  async function addMembers(rows){
+  function cleanMembers(rows){
     const clean=rows.map(p=>{
       if(!p||typeof p.person!=='string'||!p.person.trim())throw Error('A name is required for every row.');
       return Object.fromEntries(['person','ref','po','profile'].map(k=>[k,String(p[k]??'').trim()]));
     });
     if(!clean.length)throw Error('The roster is empty.');
-    await append('members',{rows:clean});await reload();
+    return clean;
+  }
+  async function addMembers(rows){
+    await append('members',{rows:cleanMembers(rows)});await reload();
   }
   el('memberForm').onsubmit=action(async()=>{await addMembers([{person:el('memberName').value,ref:el('memberRef').value,po:el('memberPO').value,profile:el('memberProfile').value}]);el('memberForm').reset()});
+  async function readRoster(file){
+    const data=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
+    if(data?.format!=='cs-manager-team-v1'||!Array.isArray(data.people))throw Error('Select a team roster exported by CS-Manager.');
+    return data.people;
+  }
   el('teamRosterFile').onchange=action(async()=>{const f=el('teamRosterFile').files[0];if(!f)return;
-    const data=JSON.parse(await f.text());if(data.format!=='cs-manager-team-v1'||!Array.isArray(data.people))throw Error('Select a team roster exported by CS-Manager.');
-    await addMembers(data.people);el('teamRosterFile').value='';
+    await addMembers(await readRoster(f));el('teamRosterFile').value='';
   });
-  el('teamCalendarFile').onchange=action(async()=>{
-    const file=el('teamCalendarFile').files[0];if(!file)return;
+  async function readCalendar(file){
     const book=await workbook(file),sheet=book.sheets.find(s=>['working hours','calendar'].includes(s.name.toLowerCase()));
     if(!sheet)throw Error('Expected Working Hours or Calendar worksheet.');
     const c=await loadEPCalendar(book,sheet.name),dates=Object.keys(c.dates).sort(),year=dates[0]?.slice(0,4);
     if(!year||c.errors.length||dates.some(d=>!d.startsWith(year))||!Array.from({length:12},(_,i)=>calendarMonth(c,year+'-'+String(i+1).padStart(2,'0')).complete).every(Boolean))throw Error('A complete calendar for one year is required.');
+    return {year,calendar:c};
+  }
+  el('teamCalendarFile').onchange=action(async()=>{
+    const file=el('teamCalendarFile').files[0];if(!file)return;
+    const {year,calendar:c}=await readCalendar(file),dates=Object.keys(c.dates);
     const existing=await readEvents('calendar-'+year);
     if(existing.some(e=>dates.some(d=>e.dates[d]!==c.dates[d])))throw Error('A different calendar already exists for '+year+'.');
     if(!existing.length)await append('calendar-'+year,{dates:c.dates});
     el('teamMonth').value=year+month().slice(4);el('absenceDate').value=month()+'-01';
     await reload();el('teamCalendarFile').value='';el('teamMessage').textContent='Calendar ready · '+year;
   });
+  async function readRootFiles(opening){
+    const calendars=new Map(),messages=[];
+    let members=[];
+    for await(const [name,handle] of selectedRoot.entries()){
+      if(handle.kind!=='file')continue;
+      const isRoster=name.toLowerCase()==='cs-manager-team.json';
+      const match=/^working_hours_(\d{4})\.xlsx$/i.exec(name);
+      if(!isRoster&&!match)continue;
+      try{
+        const file=await handle.getFile();
+        if(isRoster)members=cleanMembers(await readRoster(file));
+        else{
+          const annual=await readCalendar(file);
+          if(annual.year!==match[1])throw Error('The calendar year differs from the filename.');
+          calendars.set(annual.year,annual.calendar);
+        }
+        messages.push('Loaded '+name);
+      }catch(error){messages.push(name+' — '+error.message)}
+    }
+    rootMembers=members;rootCalendars=calendars;
+    if(opening){
+      const year=calendars.has(selectedRoot.name)?selectedRoot.name:
+        calendars.size===1?[...calendars.keys()][0]:null;
+      if(year&&year!==month().slice(0,4)){
+        el('teamMonth').value=year+month().slice(4);el('absenceDate').value=month()+'-01';
+      }
+    }
+    await reload();el('teamMessage').textContent=messages.join(' · ');
+  }
   el('teamGenerate').onclick=()=>openTeamTimesheet(assignment(),month());
   el('exportAttendance').onclick=()=>{
     const rows=[['Date','Name','Status','EP hours','Available hours']];

@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.33.1 — Automatic team sources
+
+Read the roster and annual working-hours workbooks when opening or refreshing the shared folder.
+
 ## 2.33.0 — Shared team attendance
 
 Monthly team availability, shared absence records, active-contract roster export, annual calendar import and self-service timesheets.
