@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.37.2 — PM review header
+
+Show the CS-Manager logo and team workspace background, with navigation and folder actions on the right.
+
 ## 2.37.1 — Absence form layout
 
 Align the date, absence type, hourly input and save action. Stack the controls on small screens.
