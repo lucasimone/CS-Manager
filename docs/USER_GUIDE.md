@@ -1,4 +1,4 @@
-# CS-Manager 2.30.2: user guide
+# CS-Manager 2.31.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -73,7 +73,7 @@ Use the button in the top bar, to the right of the sidebar, to collapse or reope
 
 ## PDF from the browser
 
-For a saved, validated timesheet, select **Print PDF from browser** and choose A4 portrait and Save as PDF in the print dialog. Standard forms are reconstructed in a portrait layout with the heading, daily hours, totals and signature spaces; the standard form uses the embedded PDF_TEMPLATE workbook for its labels and layout and fills it with the validated timesheet values; technical column K is excluded; V2 timesheets are also mapped to the template, combining on-site and near-site additional hours in the corresponding categories; refer to the source for that breakdown. Other layouts use a generic table. The A4 form uses 12 mm top and bottom margins and 8 mm side margins; a physical printer may require wider margins. Check the values and one-page A4 preview against the workbook: formatting can differ, formula values may be unavailable, and signatures are not added. The timesheet is not modified.
+For a saved, validated timesheet, select **Print PDF from browser** and choose A4 portrait and Save as PDF in the print dialog. Preview and print use the calendar colours of the blank timesheet. Weekends and EP closures are grey, short Fridays amber and long Fridays blue. Local holiday labels appear when the master calendar identifies a location. The PDF preserves the recorded tasks, hours and saved totals. V2 keeps each on-site and near-site column, and older Standard forms retain their original hour categories. Other layouts use a generic table. The A4 form uses 12 mm top and bottom margins and 8 mm side margins; a physical printer may require wider margins. Check the values and one-page A4 preview against the workbook: formatting can differ, formula values may be unavailable, and signatures are not added. The timesheet is not modified.
 
 ## Release history
 

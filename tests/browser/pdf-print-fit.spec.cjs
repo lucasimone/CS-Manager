@@ -46,3 +46,27 @@ for(const format of ['Standard','V2','Generic']){
   expect(printed.fit.right).toBeLessThan(-1);
  });
 }
+
+test('completed V2 template preserves split hours and tasks on colour-coded days',async({page})=>{
+ await page.goto('/');
+ const result=await page.evaluate(async()=>{
+   const dates={};
+   for(let day=1;day<=31;day++)dates['2026-12-'+String(day).padStart(2,'0')]=8.5;
+   dates['2026-12-04']=5;
+   dates['2026-12-25']=0;
+   epCalendar={dates,errors:[]};
+   const {blob}=await generateRosterTimesheet({ref:'TEST/CS1',po:'1000000001'},'2026-12','Demo','TEST','DEV','SEN');
+   const book=await workbook(blob),sheet=await book.read(book.sheets[0]);
+   // Populate the validated values as read from the source sheet.
+   const saved=new Map([['36,2','Support on closure'],['36,9',2],['36,10',3]]);
+   const data={...sheet,get:(r,c)=>saved.get(r+','+c)??sheet.get(r,c)};
+   const preview=document.querySelector('#timesheetPrintPreview');
+   preview.innerHTML=browserStandardForm(data,false,await loadPdfTemplate());
+   const row=day=>preview.querySelectorAll('tbody tr[data-day-kind]')[day-1];
+   const colour=day=>getComputedStyle(row(day).cells[0]).backgroundColor;
+   return {colours:[4,5,11,25].map(colour),task:row(25).cells[1].textContent,
+     hours:[8,9].map(i=>row(25).cells[i].textContent),columns:row(25).cells.length};
+ });
+ expect(result).toEqual({colours:['rgb(255, 192, 0)','rgb(191, 191, 191)','rgb(0, 176, 240)','rgb(191, 191, 191)'],
+   task:'Support on closureEP Closure',hours:['2,00','3,00'],columns:12});
+});

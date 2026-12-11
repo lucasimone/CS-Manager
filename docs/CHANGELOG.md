@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.31.0 — Calendar colours in timesheet PDFs
+
+PDF preview and print show roster calendar colours and preserve separate V2 additional hours.
+
 ## 2.30.2 — Portfolio layout
 
 Budget amounts stay on one line. Collection and validation share a row, the cost trend follows the selected month, and the toolbar shows today’s date before Analyze, notifications and the reviewer name. Timesheet Validation now marks open, validated and closed months in the filter.
