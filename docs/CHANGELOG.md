@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.41.0 — Attendance calendar checks
+
+- Compare monthly and daily timesheet hours with shared attendance and flag tasks on closed or fully absent days.
+
 ## 2.40.0 — PM review languages
 
 Choose English, Italian or French in the header and keep editing the current review. Align the reviewer and save action.

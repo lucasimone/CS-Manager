@@ -1,4 +1,4 @@
-# CS-Manager 2.40.0: user guide
+# CS-Manager 2.41.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -187,3 +187,7 @@ Plenary sources: [EP 2026](https://www.europarl.europa.eu/news/en/press-room/202
 Select the annual timesheet folder in each workspace. CS-Manager creates **CS-Manager-config** when it first writes a new store. To consolidate existing data, close the workspaces and move the annual `CS-Manager-controls.json`, the complete `PM-Review` and `CS-Team-attendance` folders, and any loose team roster or working-hours workbook into `CS-Manager-config`. Move the folders with all their contents. Existing stores are used in place until moved. If copies already exist in both locations, the configured copy takes precedence. Keep monthly timesheets and delivery documents in their original folders.
 
 On Windows, the repository includes `tools/Organize-ControlFiles.ps1`. With the workspaces closed, run `.\tools\Organize-ControlFiles.ps1 -AnnualFolder "X:\Timesheets\2026" -WhatIf` to preview the operation, then repeat without `-WhatIf` to move the files. It checks every destination before moving anything and stops if a name is already in use.
+
+### Attendance calendar check
+
+Analyze the shared annual folder to compare each roster member’s daily and monthly hours across included timesheets with EP working hours minus recorded absences. A task on a fully absent or closed day is flagged even if it has no hours. After editing attendance for a closed month, select **Analyze all** to refresh its checks.
