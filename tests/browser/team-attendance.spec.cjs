@@ -4,7 +4,7 @@ test('team workspace shares leave between sessions and generates a CSV timesheet
  await context.addInitScript(()=>{window.showDirectoryPicker=()=>navigator.storage.getDirectory()});
  await page.goto('/?team');
  await page.locator('#connectTeam').click();
- await page.locator('#teamContent summary').click();
+ await page.getByText('Team members and working calendar',{exact:true}).click();
  const data=await calendarBytes(page,2027);
  await page.locator('#teamCalendarFile').setInputFiles({name:'hours.xlsx',mimeType:'application/octet-stream',buffer:Buffer.from(data)});
  await expect(page.locator('#teamMessage')).toContainText('Calendar ready');
@@ -13,6 +13,11 @@ test('team workspace shares leave between sessions and generates a CSV timesheet
  await page.locator('#memberProfile').fill('DEV - SEN');await page.locator('#memberForm button').click();
  await expect(page.locator('#teamPerson option')).toHaveText('Demo Member');
  await expect(page.locator('#teamWorkspace')).toHaveJSProperty('inert',false);
+ await expect(page.locator('#teamAssignment option')).toHaveText('DEMO/01 · 100000001');
+ await expect(page.locator('#teamGenerate')).toBeVisible();
+ await expect(page.locator('#attendanceTable')).toBeHidden();
+ await page.locator('#teamAvailability summary').click();
+ await expect(page.locator('#attendanceTable')).toBeVisible();
  await page.locator('#absenceDate').fill('2027-01-04');
  await page.locator('#absenceType').selectOption('half');await page.locator('#absenceForm button').click();
  await expect(page.locator('#daySummary')).toContainText('Partial: Demo Member');
