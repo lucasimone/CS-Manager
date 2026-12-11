@@ -25,6 +25,14 @@
     #teamWorkspace table{width:100%;border-collapse:collapse}
     #teamWorkspace #teamMessage:empty,#teamWorkspace #teamFolder:empty{display:none}
     @media(max-width:600px){#teamWorkspace .header-actions{margin:0;justify-content:flex-start}#teamWorkspace .timesheet-panel label{width:100%}}
+    #teamWorkspace #absenceForm{display:grid;grid-template-columns:minmax(10rem,14rem) minmax(12rem,19rem) max-content;gap:12px;align-items:end}
+    #teamWorkspace #absenceForm:has(#hoursBox:not([hidden])){grid-template-columns:minmax(10rem,14rem) minmax(12rem,19rem) minmax(7rem,9rem) max-content}
+    #absenceForm label{font-size:.875rem;font-weight:600;color:var(--cs-muted)}
+    #teamWorkspace #absenceForm :is(input,select,button){box-sizing:border-box;height:44px;margin:0;font:inherit}
+    #teamWorkspace #absenceForm :is(input,select){width:100%;padding:0 12px;border:1px solid var(--cs-divider);border-radius:8px;background-color:var(--cs-field-surface);color:var(--cs-text);font-size:1rem;font-weight:400}
+    #absenceForm button{padding-inline:18px}
+    @media(max-width:850px){#teamWorkspace #absenceForm,#teamWorkspace #absenceForm:has(#hoursBox:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:540px){#teamWorkspace #absenceForm,#teamWorkspace #absenceForm:has(#hoursBox:not([hidden])){grid-template-columns:minmax(0,1fr)}}
     #teamWorkspace td,#teamWorkspace th{padding:7px;white-space:nowrap}#teamWorkspace .scroll{overflow:auto}
     #teamWorkspace [data-state=absent]{background:#fce1df;color:#721b18}
     #teamWorkspace [data-state=partial]{background:#fff1cc;color:#684300}
@@ -46,9 +54,9 @@
   <section class="timesheet-panel" aria-labelledby="teamGenerateTitle"><h2 id="teamGenerateTitle">Monthly timesheet</h2><div class="tools"><label>Month<input id="teamMonth" type="month"></label><label>Team member<select id="teamPerson"></select></label>
   <label>Assignment<select id="teamAssignment"></select></label><button id="teamGenerate">Generate timesheet</button></div></section>
   <section><h2>Monthly calendar</h2><div id="weekGrid"></div><p id="teamDayEvents" aria-live="polite"></p></section>
-  <section><h2>Record an absence</h2><form id="absenceForm" class="tools"><label>Date<input id="absenceDate" type="date" required></label>
-  <label>Absence<select id="absenceType"><option value="full">Full day</option><option value="half">Half day</option><option value="hours">Hours</option><option value="clear">Remove absence</option></select></label>
-  <label id="hoursBox" hidden>Hours absent<input id="absenceHours" type="number" step=".01" min=".01" max="24"></label><button>Save</button></form></section>
+  <section><h2>Record an absence</h2><form id="absenceForm"><label>Date<input id="absenceDate" type="date" required></label>
+  <label>Absence type<select id="absenceType"><option value="full">Full day</option><option value="half">Half day</option><option value="hours">Hours</option><option value="clear">Remove absence</option></select></label>
+  <label id="hoursBox" hidden>Hours absent<input id="absenceHours" type="number" step=".01" min=".01" max="24"></label><button type="submit">Save absence</button></form></section>
   <section><details id="teamAvailability"><summary>Team availability report</summary><div class="tools"><button class="ghost" id="exportAttendance">Export month (CSV)</button></div>
   <p id="daySummary"></p><p>Planned availability uses EP working hours minus recorded absences. Individual part-time schedules are not included.</p><div id="attendanceTable" class="scroll"></div></details></section>
   <section><details><summary>Team members and working calendar</summary>
@@ -229,7 +237,7 @@
   el('teamPerson').onchange=()=>{updateAssignments();render()};
   el('teamAssignment').onchange=render;
   el('absenceDate').onchange=action(async()=>{const m=el('absenceDate').value.slice(0,7);if(m&&m!==month()){el('teamMonth').value=m;await reload()}else render()});
-  el('absenceType').onchange=()=>{el('hoursBox').hidden=el('absenceType').value!=='hours';el('absenceHours').required=!el('hoursBox').hidden};
+  el('absenceType').onchange=()=>{el('hoursBox').hidden=el('absenceType').value!=='hours';el('absenceHours').disabled=el('hoursBox').hidden;el('absenceHours').required=!el('hoursBox').hidden};
   el('absenceForm').onsubmit=action(async()=>{
     const date=el('absenceDate').value,type=el('absenceType').value,hours=el('absenceHours').valueAsNumber;
     if(!person()||date.slice(0,7)!==month())throw Error('Choose a team member and a date in the selected month.');

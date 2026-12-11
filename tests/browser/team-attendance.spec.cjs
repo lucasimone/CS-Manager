@@ -111,3 +111,21 @@ test('manager publishes working days in the attendance folder for a new team ses
  await second.locator('#teamMonth').fill('2028-01');
  await expect(second.locator('[data-date="2028-01-03"]')).toContainText('8.5 h');
 });
+
+test('absence controls align on desktop and stack on mobile',async({page})=>{
+ await page.addInitScript(()=>{window.showDirectoryPicker=()=>navigator.storage.getDirectory()});
+ await page.goto('/?team');
+ await page.locator('#connectTeam').click();
+ const controls=page.locator('#absenceForm :is(input,select,button):visible');
+ await page.setViewportSize({width:1280,height:800});
+ await expect(controls).toHaveCount(3);
+ await page.locator('#absenceType').selectOption('hours');
+ await expect(controls).toHaveCount(4);
+ const bounds=()=>controls.evaluateAll(items=>items.map(item=>item.getBoundingClientRect().toJSON()));
+ const desktop=await bounds();
+ expect(new Set(desktop.map(box=>box.bottom)).size).toBe(1);
+ expect(desktop.every(box=>box.height===44)).toBe(true);
+ await page.setViewportSize({width:390,height:844});
+ const mobile=await bounds();
+ expect(mobile.every((box,i)=>box.right<=390&&(!i||box.top>=mobile[i-1].bottom))).toBe(true);
+});
