@@ -1,4 +1,4 @@
-# CS-Manager 2.31.0: user guide
+# CS-Manager 2.32.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -158,7 +158,7 @@ Timesheet review shows the saved DISP request number under Result when it matche
 
 After analysis, open Timesheet review and select Publish checks in PM timesheet review. Share the pm.html link and the annual timesheet folder. Keep the master workbook and its backups in a private location. PMs select the month, inspect checks and the original Excel preview, then save their review. Use Refresh PM decisions in the manager workspace to inspect and apply their decisions.
 
-In Timesheet Review, choose the roster month and expand the missing resources. Select Generate timesheet, review the name and profile, then download the blank workbook. The EP calendar must cover the selected month. Save the template outside the incoming folder until the resource has filled it in.
+In Timesheet Review, choose the roster month and expand the missing resources. Select Generate timesheet, review the name and profile, then download the blank workbook. The EP calendar must cover the selected month. Optionally select an activity CSV with Day_of_month, Tickets and Hours. Select the matching month. Entries for the same day share one task cell and one daily total. Choose alternating day counts for an approximate 50/50 hour split, or alternate whole calendar weeks. Review the two totals and adjust individual work locations to match attendance before downloading. Save the template outside the incoming folder until the resource has filled it in.
 
 Once the blank workbook is in the shared monthly folder, choose Prepare reminder beside the person. The email opens in your mail client for review. Configure the annual shared base path to include the full folder location. An optional Email or E-mail column in the roster supplies the address.
 
