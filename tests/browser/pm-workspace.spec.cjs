@@ -16,7 +16,7 @@ test('concurrent PM decisions survive refresh and expose disagreement', async ({
     const digest = await crypto.subtle.digest('SHA-256',await source.arrayBuffer())
     const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,'0')).join('')
     await writeJson(exchange,'checks.json',{version:1,items:[{path:'source.xlsx',hash,context:'test',
-      person:'Demo',pm:'Example PM',period:'2026-10',os:8,ns:0,checks:[{id:'hours',label:'Hours',outcome:'OK'}]}]})
+      person:'Demo',pm:'Example PM',period:'2026-10',calendar:[{date:'2026-10-01',os:8,ns:0,total:8,hours:8.5,state:'partial',dateCell:'A1'}],os:8,ns:0,checks:[{id:'hours',label:'Hours',outcome:'OK'}]}]})
   })
   for (const page of [a,b]) {
     await page.getByText('Open shared folder',{exact:true}).click()
@@ -28,9 +28,13 @@ test('concurrent PM decisions survive refresh and expose disagreement', async ({
   await expect(a.locator('#previewGrid')).toContainText('Demo Standard')
   await expect(a.locator('#form')).toBeVisible()
   const form=await a.locator('#form').boundingBox()
-  expect((await a.locator('#previewPanel').boundingBox()).x).toBeGreaterThanOrEqual(form.x+form.width)
+  const calendar=await a.locator('#monthPanel').boundingBox()
+  expect(calendar.y).toBeGreaterThanOrEqual(form.y+form.height)
+  expect((await a.locator('#previewPanel').boundingBox()).x).toBeGreaterThanOrEqual(calendar.x+calendar.width)
+  await a.locator('#reviewDays button').click()
+  await expect(a.locator('#previewGrid .selected-day')).toHaveCount(1)
   await a.setViewportSize({width:390,height:844})
-  const stacked=await a.locator('#form').boundingBox()
+  const stacked=await a.locator('#monthPanel').boundingBox()
   expect((await a.locator('#previewPanel').boundingBox()).y).toBeGreaterThanOrEqual(stacked.y+stacked.height)
   await b.getByRole('combobox',{name:'Hours',exact:true}).selectOption('Rifiutato')
   for (const page of [a,b]) {
