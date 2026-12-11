@@ -17,6 +17,7 @@ def once(old,new):
     if source.count(old)!=1:raise RuntimeError('Unexpected integration boundary: '+old[:80])
     source=source.replace(old,new,1)
 once('<script src="src/control-folders.js"></script>', '<script>'+(root/'src/control-folders.js').read_text(encoding='utf-8')+'</script>')
+once('<script src="src/attendance-checks.js"></script>', '<script>'+(root/'src/attendance-checks.js').read_text(encoding='utf-8')+'</script>')
 # Do not read the production IndexedDB handles or production localStorage.
 once("restoreSettings();","/* QA edition: production handle restoration disabled */")
 once("'use strict';\nconst $=", "'use strict';\nconst demoStorage=(()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}})();\nconst $=")

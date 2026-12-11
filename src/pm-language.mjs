@@ -1,4 +1,11 @@
-const phrases=[["Language", "Lingua", "Langue"],
+const phrases=[
+  ["Attendance calendar","Calendario presenze","Calendrier des présences"],
+  ["Attendance calendar discrepancy","Anomalia calendario presenze","Écart avec le calendrier des présences"],
+  ["Monthly total","Totale mensile","Total mensuel"],
+  ["Timesheet total","Totale nel timesheet","Total de la feuille de temps"],
+  ["Check calendar or absence","calendario o assenza da verificare","vérifier le calendrier ou l’absence"],
+  ["Cannot read attendance records. Check the shared folder.","Registro presenze non leggibile. Verificare la cartella condivisa.","Registre des présences illisible. Vérifiez le dossier partagé."],
+["Language", "Lingua", "Langue"],
   ["PM timesheet review", "Revisione timesheet PM", "Révision des feuilles de temps PM"],
   ["Team attendance and timesheets →", "Presenze e timesheet del team →", "Présences et feuilles de temps de l’équipe →"],
   ["Open shared folder", "Apri cartella condivisa", "Ouvrir le dossier partagé"],
@@ -159,6 +166,9 @@ phrases.push(
 const lookup=new Map()
 for(const phrase of phrases)for(const source of [phrase[0],phrase[1]])lookup.set(source,phrase)
 const patterns=[
+  [/^attese ([\d.?]+) h, dichiarate ([\d.?]+) h$/, 'expected $1 h, declared $2 h','attese $1 h, dichiarate $2 h','attendues $1 h, déclarées $2 h'],
+  [/^task in giorno di assenza o chiusura (\(.+\))$/, 'task on a day off $1','task in giorno di assenza o chiusura $1','tâche pendant une absence ou fermeture $1'],
+
   [/^Giorno (\d+) duplicato nel timesheet\.$/, 'Day $1 is duplicated in the timesheet.','$&','Jour $1 en double dans la feuille de temps.'],
   [/^Giorno (\d+): ore aggiuntive nelle celle (.+) fuori dalla classificazione OS\/NS ordinaria: verificare manualmente\.$/, 'Day $1: additional hours outside the standard OS/NS categories in cells $2. Review manually.','$&','Jour $1 : heures supplémentaires hors classification OS/NS dans les cellules $2. Vérifiez manuellement.'],
   [/^Giorni del mese mancanti o non riconosciuti: (\d+) di (\d+)\.$/, 'Days missing or unrecognized: $1 of $2.','$&','Jours du mois manquants ou non reconnus : $1 sur $2.'],

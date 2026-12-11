@@ -35,7 +35,7 @@ export function reconcileTimesheet(timesheetId, fingerprint, records) {
   return { status: outcomes.size > 1 ? 'conflict' : current[0]?.status ?? (stale ? 'stale' : 'pending'), current }
 }
 
-const reviewCheckIds = new Set(["po","cs","person","hours","tasks","sum","weekend","month","formulas","anomalies","duplicate","calendarDaily","calendarMonthly"])
+const reviewCheckIds = new Set(["po","cs","person","hours","tasks","sum","weekend","month","formulas","anomalies","duplicate","calendarDaily","calendarMonthly","attendance"])
 
 export function publishableTimesheets(results, getPM, calendarReview) {
   return results.filter(r => r.controlPath && r.controlSourceHash && r.controlSignature &&
