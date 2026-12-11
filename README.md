@@ -4,7 +4,7 @@
 
 **Contract management, timesheet validation and financial monitoring in a standalone browser application.**
 
-Current documented release: **2.36.0** — see the [changelog](docs/CHANGELOG.md).
+Current documented release: **2.37.0** — see the [changelog](docs/CHANGELOG.md).
 
 CS-Manager brings contract information, resource allocation, monthly timesheet review and financial delivery preparation into a single workspace. It reads selected Excel workbooks locally in the browser and stores review decisions in an annual JSON archive.
 
@@ -44,7 +44,7 @@ The Excel master workbook must contain:
 - `Persone e tariffe PO`
 - `Calendar` — required for timesheet validation: `Date` and `Hours` columns, one row per calendar day, including zero-hour closures.
 
-The annual timesheet directory uses monthly folders named `01` through `12`. Review decisions are stored in `CS-Manager-controls.json` at the annual directory level. Legacy control files can be imported and retained as backups.
+The annual timesheet directory uses monthly folders named `01` through `12`. Review decisions are stored in `CS-Manager-config/CS-Manager-controls.json`. Legacy control files can be imported and retained as backups.
 
 Production workbooks, personnel data, timesheets and validation archives are not intended to be distributed through this repository.
 

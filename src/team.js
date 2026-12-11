@@ -52,7 +52,7 @@
   <section><details id="teamAvailability"><summary>Team availability report</summary><div class="tools"><button class="ghost" id="exportAttendance">Export month (CSV)</button></div>
   <p id="daySummary"></p><p>Planned availability uses EP working hours minus recorded absences. Individual part-time schedules are not included.</p><div id="attendanceTable" class="scroll"></div></details></section>
   <section><details><summary>Team members and working calendar</summary>
-  <p>Open the shared timesheet folder. The roster and EP working calendar load together from CS-Team-attendance. Anyone with write access to it can update the register.</p>
+  <p>Open the shared timesheet folder. The roster and EP working calendar load together from the shared configuration. Anyone with write access to it can update the register.</p>
   <div class="tools"><label>Active roster from CS-Manager<input type="file" id="teamRosterFile" accept=".json"></label><label>Working hours calendar<input type="file" id="teamCalendarFile" accept=".xlsx"></label></div>
   <h3>Add a team member or assignment</h3><form id="memberForm" class="tools">
   <label>Name<input id="memberName" required></label><label>Contract reference<input id="memberRef"></label><label>PO<input id="memberPO"></label><label>Profile and seniority<input id="memberProfile"></label><button>Add</button></form></details></section></div>`;
@@ -218,7 +218,8 @@
   el('connectTeam').onclick=action(async()=>{
     if(!window.showDirectoryPicker)throw Error('Open this workspace in Edge or Chrome to select the shared team folder.');
     const selected=await showDirectoryPicker({mode:'readwrite'});
-    const register=await selected.getDirectoryHandle('CS-Team-attendance',{create:true});
+    if([controlFolders.name,'CS-Team-attendance'].includes(selected.name))throw Error('Select the annual timesheet folder.');
+    const register=await controlFolders.group(selected,'CS-Team-attendance',true);
     selectedRoot=selected;directory=register;
     el('teamContent').hidden=true;await readRootFiles(true);el('teamContent').hidden=false;
     el('reloadTeam').disabled=false;el('teamFolder').textContent=selected.name;
@@ -281,7 +282,8 @@
     const calendars=new Map(),messages=[];
     let members=[],embedded={dates:{},metadata:{}};
     const files=new Map();
-    for(const dir of [selectedRoot,directory])for await(const [name,handle] of dir.entries()){
+    const config=await controlFolders.config(selectedRoot);
+    for(const dir of [selectedRoot,config,directory].filter(Boolean))for await(const [name,handle] of dir.entries()){
       if(handle.kind==='file'&&/^(cs-manager-team\.json|working_hours_\d{4}\.xlsx)$/i.test(name))files.set(name.toLowerCase(),handle);
     }
     for(const handle of files.values()){

@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.37.0 — Shared configuration directory
+
+Use CS-Manager-config for new annual, PM and team stores. Existing stores can be moved as a unit and remain readable in their original locations.
+
 ## 2.36.0 — Team workspace layout
 
 Group timesheet generation in its own panel. Put folder actions in the header, show contract and PO in assignment labels, and collapse the monthly availability report by default.
