@@ -1,4 +1,4 @@
-# CS-Manager 2.33.1: user guide
+# CS-Manager 2.34.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -173,3 +173,9 @@ Place `CS-Manager-team.json` and `Working_hours_YYYY.xlsx` directly in the selec
 Select a month and person. Click a date to see team availability and record or clear full-day, half-day or hourly absences. Scheduled hours use the shared EP calendar minus declared absences. They represent planned availability, not actual attendance. A question mark flags missing calendar data or concurrent edits needing review. The report can be exported to CSV. No medical reasons or prices are stored.
 
 Select **Generate timesheet** to download a blank template or fill it from an activity CSV. Timesheet generation uses the selected person, assignment and EP calendar. Comparison with absence records during validation is a subsequent step.
+
+### Team calendar events
+
+Five-hour Fridays and weekday closures follow the imported working hours. Select a day for event details, including the closure reason and location when provided. The 2026 and 2027 calendars also show scheduled plenaries and statutory holidays in Luxembourg (LU) and Belgium (BE, including Brussels). Local holidays and plenaries are informational. The working-hours workbook determines availability and timesheet hours.
+
+Plenary sources: [EP 2026](https://www.europarl.europa.eu/news/en/press-room/20250310IPR27231/) and [EP 2027](https://www.europarl.europa.eu/news/en/press-room/20251016IPR30948/).

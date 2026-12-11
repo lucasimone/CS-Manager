@@ -35,7 +35,7 @@ async function calendarBytes(page,year){
  return page.evaluate(async year=>{
    const dates=[];
    for(let d=new Date(Date.UTC(year,0,1));d.getUTCFullYear()===year;d.setUTCDate(d.getUTCDate()+1)){
-     const wd=d.getUTCDay();dates.push([d.toISOString().slice(0,10),wd===0||wd===6?0:wd===5?5:8.5]);
+     const wd=d.getUTCDay();dates.push([d.toISOString().slice(0,10),d.getUTCMonth()===0&&d.getUTCDate()===1||wd===0||wd===6?0:wd===5?5:8.5]);
    }
    const blob=new Blob([Uint8Array.from(atob(rosterTemplateBase64),c=>c.charCodeAt(0))]);
    const get=await unzip(blob),workbookDoc=xml(await get('xl/workbook.xml'));
@@ -58,6 +58,19 @@ test('annual folder reads independent sources on open and refresh',async({page})
  await page.locator('#connectTeam').click();
  await expect(page.locator('#teamMessage')).toContainText('Loaded Working_hours_2027.xlsx');
  await expect(page.locator('#teamMonth')).toHaveValue(/^2027-/);
+ await page.locator('#teamMonth').fill('2027-01');
+ const day=date=>page.locator('#weekGrid button[data-date="'+date+'"]');
+ await expect(day('2027-01-08')).toContainText('Short Friday');
+ await expect(day('2027-01-01')).toContainText('EP closed');
+ await expect(day('2027-01-01')).toContainText('LU + BE holiday');
+ await expect(day('2027-01-02')).not.toContainText('EP closed');
+ await day('2027-01-18').click();
+ await expect(page.locator('#teamDayEvents')).toContainText('Plenary · Strasbourg');
+ await page.locator('#teamMonth').fill('2027-11');
+ await day('2027-11-11').click();
+ await expect(page.locator('#teamDayEvents')).toContainText('Plenary · Brussels');
+ await expect(page.locator('#teamDayEvents')).toContainText('Armistice Day · Belgium');
+ await expect(day('2027-11-11')).toContainText('8.5 h');
  await write('CS-Manager-team.json',roster('Demo One'));
  await page.locator('#reloadTeam').click();
  await expect(page.locator('#teamGenerate')).toBeEnabled();
