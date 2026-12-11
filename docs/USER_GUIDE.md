@@ -1,4 +1,4 @@
-# CS-Manager 2.35.0: user guide
+# CS-Manager 2.36.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -172,7 +172,7 @@ In the manager, load the master with its EP Calendar and choose **Pubblica roste
 
 Existing root-level rosters and annual workbooks remain readable. You can move them into `CS-Team-attendance`; files there take priority over root files with the same name. The embedded calendar takes priority on dates it supplies. When the master has no calendar, import a working-hours workbook once using **Team members and working calendar**. Enter PO and CS to enable timesheet generation. People with the same name are grouped; use distinct display names for namesakes.
 
-Select a month and person. Click a date to see team availability and record or clear full-day, half-day or hourly absences. Scheduled hours use the shared EP calendar minus declared absences. They represent planned availability, not actual attendance. A question mark flags missing calendar data or concurrent edits needing review. The report can be exported to CSV. No medical reasons or prices are stored.
+In **Monthly timesheet**, choose a month, team member and assignment (CS and PO). Expand **Team availability report** to see names and export the month. Click a date to see team availability and record or clear full-day, half-day or hourly absences. Scheduled hours use the shared EP calendar minus declared absences. They represent planned availability, not actual attendance. A question mark flags missing calendar data or concurrent edits needing review. The report can be exported to CSV. No medical reasons or prices are stored.
 
 Select **Generate timesheet** to download a blank template or fill it from an activity CSV. Timesheet generation uses the selected person, assignment and EP calendar. Comparison with absence records during validation is a subsequent step.
 

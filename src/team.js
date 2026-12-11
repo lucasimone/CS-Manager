@@ -8,10 +8,23 @@
   document.title='Team timesheets · CS-Manager';
   root.lang='en';
   root.innerHTML=`<style>
-    #teamWorkspace{max-width:1450px;padding:clamp(12px,3vw,40px);margin:auto}
-    #teamWorkspace section{background:var(--cs-surface);border:1px solid var(--cs-divider);border-radius:12px;padding:18px;margin:14px 0}
+    body:has(#teamWorkspace){min-height:100vh;background-color:var(--cs-canvas);background-image:linear-gradient(125deg,rgba(71,126,185,.12),transparent 55%),radial-gradient(circle,rgba(84,113,151,.17) .8px,transparent 1px);background-size:auto,18px 18px}
+    #teamWorkspace{box-sizing:border-box;width:100%;max-width:1450px;padding:clamp(12px,3vw,40px);margin:auto}
+    #teamWorkspace .team-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px clamp(14px,2vw,28px);background:var(--cs-surface);border:1px solid var(--cs-divider);border-radius:16px;box-shadow:0 4px 20px rgba(34,68,112,.07)}
+    #teamWorkspace .team-title,#teamWorkspace .header-actions{display:flex;align-items:center;gap:12px}
+    #teamWorkspace .header-actions{margin-left:auto;justify-content:flex-end;flex-wrap:wrap}
+    #teamWorkspace .team-title img{width:44px;height:44px;border-radius:10px}
+    #teamWorkspace h1{font-size:clamp(20px,2.1vw,30px);margin:0;line-height:1.15}
+    #teamWorkspace section{background:var(--cs-surface);border:1px solid var(--cs-divider);border-radius:12px;padding:clamp(14px,2vw,24px);margin:14px 0}
+    #teamWorkspace .timesheet-panel{border-inline-start:4px solid var(--cs-primary)}
+    #teamWorkspace h2{margin:0 0 12px}
+    #teamWorkspace summary{cursor:pointer;font-weight:650}
     #teamWorkspace .tools{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
-    #teamWorkspace label{display:grid;gap:4px}#teamWorkspace table{width:100%;border-collapse:collapse}
+    #teamWorkspace label{display:grid;min-width:0;max-width:100%;gap:4px}
+    #teamWorkspace select,#teamWorkspace input{min-width:0;max-width:100%;box-sizing:border-box}
+    #teamWorkspace table{width:100%;border-collapse:collapse}
+    #teamWorkspace #teamMessage:empty,#teamWorkspace #teamFolder:empty{display:none}
+    @media(max-width:600px){#teamWorkspace .header-actions{margin:0;justify-content:flex-start}#teamWorkspace .timesheet-panel label{width:100%}}
     #teamWorkspace td,#teamWorkspace th{padding:7px;white-space:nowrap}#teamWorkspace .scroll{overflow:auto}
     #teamWorkspace [data-state=absent]{background:#fce1df;color:#721b18}
     #teamWorkspace [data-state=partial]{background:#fff1cc;color:#684300}
@@ -27,23 +40,24 @@
     #weekGrid [data-event=closure]{background:#454d5a;color:white}
     #weekGrid [data-event=holiday]{background:#fff1ce;color:#674500}
     #teamWorkspace [hidden]{display:none}
-  </style><h1>Team attendance &amp; timesheets</h1>
-  <div class="tools"><button id="connectTeam">Open shared team folder</button><button id="reloadTeam" class="ghost" disabled>Refresh</button><span id="teamFolder"></span></div>
+  </style><div class="team-header" role="banner"><div class="team-title"><img id="teamLogo" alt="CS-Manager"><h1>Team attendance &amp; timesheets</h1></div>
+  <div class="header-actions"><a href="pm.html" target="_blank" rel="noopener">PM workspace ↗</a><span id="teamFolder"></span><button id="connectTeam">Open shared team folder</button><button id="reloadTeam" class="ghost" disabled>Refresh</button></div></div>
   <p id="teamMessage" role="status"></p><div id="teamContent" hidden>
-  <section><div class="tools"><label>Month<input id="teamMonth" type="month"></label><label>Team member<select id="teamPerson"></select></label>
-  <label>Assignment<select id="teamAssignment"></select></label><button id="teamGenerate">Generate timesheet</button></div>
-  <h2>Monthly calendar</h2><div id="weekGrid"></div><p id="teamDayEvents" aria-live="polite"></p></section>
+  <section class="timesheet-panel" aria-labelledby="teamGenerateTitle"><h2 id="teamGenerateTitle">Monthly timesheet</h2><div class="tools"><label>Month<input id="teamMonth" type="month"></label><label>Team member<select id="teamPerson"></select></label>
+  <label>Assignment<select id="teamAssignment"></select></label><button id="teamGenerate">Generate timesheet</button></div></section>
+  <section><h2>Monthly calendar</h2><div id="weekGrid"></div><p id="teamDayEvents" aria-live="polite"></p></section>
   <section><h2>Record an absence</h2><form id="absenceForm" class="tools"><label>Date<input id="absenceDate" type="date" required></label>
   <label>Absence<select id="absenceType"><option value="full">Full day</option><option value="half">Half day</option><option value="hours">Hours</option><option value="clear">Remove absence</option></select></label>
   <label id="hoursBox" hidden>Hours absent<input id="absenceHours" type="number" step=".01" min=".01" max="24"></label><button>Save</button></form></section>
-  <section><div class="tools"><h2>Team availability</h2><button class="ghost" id="exportAttendance">Export month (CSV)</button></div>
-  <p id="daySummary"></p><p>Planned availability uses EP working hours minus recorded absences. Individual part-time schedules are not included.</p><div id="attendanceTable" class="scroll"></div></section>
+  <section><details id="teamAvailability"><summary>Team availability report</summary><div class="tools"><button class="ghost" id="exportAttendance">Export month (CSV)</button></div>
+  <p id="daySummary"></p><p>Planned availability uses EP working hours minus recorded absences. Individual part-time schedules are not included.</p><div id="attendanceTable" class="scroll"></div></details></section>
   <section><details><summary>Team members and working calendar</summary>
   <p>Open the shared timesheet folder. The roster and EP working calendar load together from CS-Team-attendance. Anyone with write access to it can update the register.</p>
   <div class="tools"><label>Active roster from CS-Manager<input type="file" id="teamRosterFile" accept=".json"></label><label>Working hours calendar<input type="file" id="teamCalendarFile" accept=".xlsx"></label></div>
   <h3>Add a team member or assignment</h3><form id="memberForm" class="tools">
   <label>Name<input id="memberName" required></label><label>Contract reference<input id="memberRef"></label><label>PO<input id="memberPO"></label><label>Profile and seniority<input id="memberProfile"></label><button>Add</button></form></details></section></div>`;
   const el=id=>root.querySelector('#'+id);
+  el('teamLogo').src=document.querySelector('.ep-mark').src;
   const localDate=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   el('absenceDate').value=localDate(new Date());el('teamMonth').value=el('absenceDate').value.slice(0,7);
   let directory=null,people=[],calendar={},absences=new Map(),busy=false;
@@ -106,7 +120,7 @@
     updateAssignments();render();
   }
   function updateAssignments(){
-    el('teamAssignment').replaceChildren(...people.flatMap((p,i)=>nameKey(p.person)===person()?[new Option([p.ref,p.po,p.profile].filter(Boolean).join(' · ')||'No contract assigned',String(i))]:[]));
+    el('teamAssignment').replaceChildren(...people.flatMap((p,i)=>nameKey(p.person)===person()?[new Option([p.ref,p.po].filter(Boolean).join(' · ')||'No contract assigned',String(i))]:[]));
   }
   function availability(p,d){
     const h=calendar[d],entries=absences.get(dayKey(p,d))||[];
