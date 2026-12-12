@@ -167,6 +167,7 @@ const lookup=new Map()
 for(const phrase of phrases)for(const source of [phrase[0],phrase[1]])lookup.set(source,phrase)
 const patterns=[
   [/^attese ([\d.?]+) h, dichiarate ([\d.?]+) h$/, 'expected $1 h, declared $2 h','attese $1 h, dichiarate $2 h','attendues $1 h, déclarées $2 h'],
+  [/^task in giorno di assenza personale (\(.+\))$/, 'task during personal leave $1','task in giorno di assenza personale $1','tâche pendant une absence personnelle $1'],
   [/^task in giorno di assenza o chiusura (\(.+\))$/, 'task on a day off $1','task in giorno di assenza o chiusura $1','tâche pendant une absence ou fermeture $1'],
 
   [/^Giorno (\d+) duplicato nel timesheet\.$/, 'Day $1 is duplicated in the timesheet.','$&','Jour $1 en double dans la feuille de temps.'],

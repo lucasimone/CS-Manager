@@ -70,7 +70,9 @@ const attendanceChecks=(()=>{
       if(r.taskCell)day.tasks.push(r.taskCell);
     }
     for(const {date,hours} of calendarMonth(items[0].calendar,month).days){
-      const scheduled=items.some(f=>f.holidaysConfigured&&f.holidays?.includes(date))?0:register?.dates[date]??hours;
+      const weekday=new Date(date+'T00:00:00Z').getUTCDay();
+      const closed=weekday===0||weekday===6||hours===0||items.some(f=>f.holidaysConfigured&&f.holidays?.includes(date));
+      const scheduled=closed?0:register?.dates[date]??hours;
       const entries=register?.revisions.get(JSON.stringify([person,date]))||[];
       const a=entries[0],day=actual.get(date)||{hours:0,tasks:[]},details=[];
       const valid=[0,4.25,5,8.5].includes(scheduled)&&entries.length<=1&&(!a||['full','half'].includes(a.type)||(a.type==='hours'&&Number.isFinite(a.hours)&&a.hours>0));
@@ -79,7 +81,7 @@ const attendanceChecks=(()=>{
         const expected=a?.type==='full'?0:a?.type==='half'?scheduled/2:Math.max(0,scheduled-(a?.hours||0));
         expectedTotal+=expected;actualTotal+=day.hours;
         if((tracked||expected===0)&&!(Math.abs(day.hours-expected)<0.001))details.push('attese '+expected+' h, dichiarate '+(Number.isFinite(day.hours)?day.hours:'?')+' h');
-        if(expected===0&&day.tasks.length)details.push('task in giorno di assenza o chiusura ('+day.tasks.join(', ')+')');
+        if(scheduled>0&&expected===0&&day.tasks.length)details.push('task in giorno di assenza personale ('+day.tasks.join(', ')+')');
       }
       if(details.length){issues.push(date+' · '+details.join(', '));problemDates.push(date)}
     }
