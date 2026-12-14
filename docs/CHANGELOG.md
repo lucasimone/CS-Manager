@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.44.0 — Activity CSV import
+
+- Drop a CSV in the generator, preserve quotes in ticket descriptions and identify invalid rows by file and line.
+
 ## 2.43.1 — Timesheet-based balances
 
 - Calculate remaining budget, depletion and remaining hours in Contract consumption from included timesheets.

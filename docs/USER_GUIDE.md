@@ -1,4 +1,4 @@
-# CS-Manager 2.43.1: user guide
+# CS-Manager 2.44.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 

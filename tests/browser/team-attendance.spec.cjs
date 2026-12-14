@@ -27,7 +27,18 @@ test('team workspace shares leave between sessions and generates a CSV timesheet
  await second.locator('#teamGenerate').click();
  await expect(second.locator('#rtProfile')).toBeHidden();
  await expect(second.locator('#rtLevel')).toBeHidden();
- await second.locator('#rtCsv').setInputFiles({name:'work.csv',mimeType:'text/csv',buffer:Buffer.from('Day_of_month;Tickets;Hours\n4;Task;4.25')});
+ async function dropCsv(row){
+   await second.locator('#rtDrop').evaluate((target,row)=>{
+     const dataTransfer=new DataTransfer();
+     dataTransfer.items.add(new File(['Day_of_month;Tickets;Hours\n'+row],'work.csv',{type:'text/csv'}));
+     target.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer}));
+   },row);
+ }
+ await dropCsv('4;Task;invalid');
+ await expect(second.locator('#rtError')).toContainText('work.csv');
+ await expect(second.locator('#rtError')).toContainText('2');
+ await expect(second.locator('#rtError')).toContainText('invalid');
+ await dropCsv('4;Design for "Visits";4.25');
  await expect(second.locator('#rtTotals')).toContainText('4,25 h');
  const download=second.waitForEvent('download');await second.locator('#rosterForm button[type=submit]').click();
  expect((await download).suggestedFilename()).toContain('2027-01');
