@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.49.1 — Consumption filter layout
+
+- Align the starred toggle with the contract selectors and compact stars in the portfolio list.
+
 ## 2.49.0 — Contract consumption filters
 
 - Filter by CS reference and keep a personal list of starred contracts.

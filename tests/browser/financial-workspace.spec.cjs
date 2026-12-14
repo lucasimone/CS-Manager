@@ -63,3 +63,25 @@ test('CS selection scopes costs and starred contracts persist by CS and PO',asyn
  await page.locator('#costStarred').uncheck();
  await expect(page.locator('#costCS option')).toHaveCount(3);
 });
+test('star filter stays aligned on desktop and fits narrow layouts',async({page})=>{
+ await ready(page);
+ await openPage(page,'consumption');
+ const filter=page.locator('.cost-star-filter');
+ for(const width of [1440,768,390]){
+   await page.setViewportSize({width,height:900});
+   const geometry=await filter.evaluate(label=>{
+     const box=label.getBoundingClientRect();
+     const text=label.lastElementChild.getBoundingClientRect();
+     const toolbar=label.closest('.cost-toolbar').getBoundingClientRect();
+     return {right:box.right,edge:toolbar.right,height:box.height,textHeight:text.height,
+       bottom:box.bottom,poBottom:document.querySelector('#costPO').getBoundingClientRect().bottom};
+   });
+   expect(geometry.right).toBeLessThanOrEqual(geometry.edge+1);
+   expect(geometry.textHeight).toBeLessThan(geometry.height);
+   if(width===1440)expect(Math.abs(geometry.bottom-geometry.poBottom)).toBeLessThan(2);
+ }
+ const toggle=page.locator('#costStarred');
+ await toggle.focus();
+ await page.keyboard.press('Space');
+ await expect(toggle).toBeChecked();
+});
