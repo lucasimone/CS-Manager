@@ -32,3 +32,34 @@ test('folder scan reads only workbooks at the month root',async()=>{
   const rows=await globals.collectDirectory(root,'SKIP;_;');
   assert.deepEqual(Array.from(rows,r=>r.path),['2026/01/one.xlsx']);
 });
+
+test('configured Drive starts normal analysis once the chosen directory is available',async()=>{
+  let runs=0,permission='granted';
+  const directory={name:'2026',queryPermission:async()=>permission,isSameEntry:async other=>directory===other};
+  const progress={};
+  const state={
+    savedDirectoryHandle:directory,masterLoaded:true,loadedWorkbookHash:'hash',pendingMasterReads:0,
+    analysisRunning:false,activateMaster:async()=>{},translateText:text=>text,storedHandle:async()=>{},
+    handleStatus(){},$:id=>id==='#run'?{click(){runs++}}:progress
+  };
+  vm.createContext(state);
+  vm.runInContext(code('let workbookDrive=','async function activateMaster(source)'),state);
+  const evaluate=source=>vm.runInContext(source,state);
+  await evaluate("openAnalysisWorkbook({})");
+  assert.equal(runs,0);
+  await evaluate("workbookDrive='//first/team/2026';openAnalysisWorkbook({})");
+  assert.match(progress.textContent,/first\/team\/2026/);
+  assert.equal(runs,0);
+  await evaluate('selectedAnnualFolder=savedDirectoryHandle;resumeDriveAnalysis()');
+  assert.equal(runs,1);
+  await evaluate('resumeDriveAnalysis()');
+  assert.equal(runs,1);
+  permission='prompt';
+  await evaluate('openAnalysisWorkbook({})');
+  assert.equal(runs,1);
+  permission='granted';
+  await evaluate('resumeDriveAnalysis()');
+  assert.equal(runs,2);
+  await evaluate("workbookDrive='//other/team/2026';openAnalysisWorkbook({})");
+  assert.equal(runs,2);
+});

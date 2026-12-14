@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.46.0 — Automatic analysis
+
+- Start normal analysis after opening a workbook with a configured Drive and connecting its annual timesheet folder.
+
 ## 2.45.0 — Monthly delivery status
 
 - Show confirmed sends in the monthly contract list and CS/PO selectors.
