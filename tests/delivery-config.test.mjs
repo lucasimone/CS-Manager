@@ -21,3 +21,14 @@ test('Config defaults, two-digit Excel path and multiple skip prefixes',async()=
   assert.equal(fields.deliveryBasePath.value,'previous');
   assert.equal(fields.mailRecipient.value,'');
 });
+test('folder scan reads only workbooks at the month root',async()=>{
+  const globals={logActivity(){}};
+  vm.createContext(globals);
+  vm.runInContext(code('function isExcludedFolder','return found}')+'return found}',globals);
+  const x={kind:'file',getFile:async()=>({name:'one.xlsx'})};
+  const nested={kind:'directory',entries(){throw Error('nested folders must not be opened')}};
+  const month={kind:'directory',entries:()=>[['one.xlsx',x],['~$one.xlsx',x],['PDF',nested],['_backup',nested]]};
+  const root={name:'2026',entries:()=>[['01',month],['SKIP_old',nested]]};
+  const rows=await globals.collectDirectory(root,'SKIP;_;');
+  assert.deepEqual(Array.from(rows,r=>r.path),['2026/01/one.xlsx']);
+});

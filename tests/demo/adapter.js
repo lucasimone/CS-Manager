@@ -72,8 +72,8 @@ async function startDemo(){
  const year=demoDirectory('2026');
  for(const [key,value] of Object.entries(demoFixtures)){
    if(key==='master.xlsx')continue;
-   const parts=key.split('/').slice(1),name=parts.pop();let dir=year;
-   for(const part of parts){if(!dir.children.has(part))dir.children.set(part,demoDirectory(part));dir=dir.children.get(part)}
+   const parts=key.split('/'),month=parts[1],name=parts.at(-1);
+   const dir=await year.getDirectoryHandle(month,{create:true});
    dir.children.set(name,demoFile(name,decodeDemo(value)));
  }
  savedMasterHandle=demoFile('master.xlsx',decodeDemo(demoFixtures['master.xlsx']));
