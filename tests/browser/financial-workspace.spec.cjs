@@ -4,14 +4,14 @@ async function ready(page){
  await page.goto('/demo/index.html');
  await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true',{timeout:30000});
 }
-test('portfolio summary distinguishes Excel balance from calculated cost and supports drill-down',async({page})=>{
+test('portfolio summary subtracts calculated costs from the budget and supports drill-down',async({page})=>{
  await ready(page);
  await openPage(page,'consumption');
  await expect(page.locator('#costPortfolio')).toBeVisible();
  await expect(page.locator('#costPortfolioRows tr')).toHaveCount(1);
  await expect(page.locator('#costPortfolioRows tr td').nth(0)).toContainText('1000000001');
  await expect(page.locator('#costPortfolioRows tr td').nth(1)).toContainText(/100[.,]000/);
- await expect(page.locator('#costPortfolioRows tr td').nth(2)).toContainText(/90[.,]000/);
+ await expect(page.locator('#costPortfolioRows tr td').nth(2)).toContainText(/98[.,]580/);
  await expect(page.locator('#costPortfolioRows tr td').nth(3)).toContainText(/1[.,]420/);
  await page.locator('#costPortfolioRows button').click();
  await expect(page.locator('#costPO')).toHaveValue('1000000001');
