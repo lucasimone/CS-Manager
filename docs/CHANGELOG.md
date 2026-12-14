@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.48.0 — Monthly Activity Report readiness
+
+- Show the signed report, ITS20 deadline and late-signature estimate in Delivery.
+
 ## 2.47.0 — Central roster
 
 - Read and update planned NS/OS hours in Persone e tariffe PO. Ignore numbered PO worksheets.

@@ -133,6 +133,7 @@ test('isolated demo validates both timesheets and prepares financial summary',as
    await writer.write(await pdf.save());await writer.close();
  });
  await page.locator('#pickActivityReport').click();
+ await expect(page.locator('#deliveryReadiness .finance-check-row').filter({hasText:'Monthly Activity Report'})).toContainText('Firma rilevata');
  await expect(page.locator('#prepareFinanceMail')).toBeEnabled();
  await page.locator('#prepareFinanceMail').click();
  await expect(page.locator('#financeMailPreview')).toHaveValue(/Monthly total: €1,420\.00/);
