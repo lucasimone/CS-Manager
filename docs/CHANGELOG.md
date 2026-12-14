@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.43.1 — Timesheet-based balances
+
+- Calculate remaining budget, depletion and remaining hours in Contract consumption from included timesheets.
+
 ## 2.43.0 — Contract consumption
 
 - Show total budget and depletion date, track monthly cumulative budget percentages, and compare remaining NS and OS hours with personal allocations.
