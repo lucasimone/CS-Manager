@@ -1,4 +1,4 @@
-# CS-Manager 2.47.0: user guide
+# CS-Manager 2.48.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -201,3 +201,5 @@ Contract consumption shows the total budget above its estimated depletion date. 
 In Delivery, a check mark in the monthly contract list and CS/PO selectors indicates a recorded send. A fraction shows how many associated deliveries are recorded when only some have been sent. Revoking a send updates the list.
 
 With Drive configured in the Config sheet, opening the contracts workbook starts the standard analysis once its annual folder is available. Select the indicated annual folder the first time, or reconnect it when the browser asks. Supported browsers reuse the authorized folder on later openings. Closed months follow the usual Analyze rules.
+
+Delivery readiness includes the signed Monthly Activity Report. For ITS20, the fifth EP working day after the selected month is the deadline. The latest reported PDF signature date is used for the warning and the €100-per-working-day estimate. Missing dates or calendar coverage are shown as unverifiable. Late signing is advisory and does not prevent sending.
