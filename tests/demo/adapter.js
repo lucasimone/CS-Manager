@@ -5,6 +5,14 @@ function demoDirectory(name){
    async queryPermission(){return 'granted'},
    async requestPermission(){return 'granted'},
    async *entries(){yield* children.entries()},
+   async resolve(handle){
+     if(handle===this)return [];
+     for(const [name,child] of children){
+       if(handle===child)return [name];
+       if(child.kind==='directory'){const path=await child.resolve(handle);if(path)return [name,...path]}
+     }
+     return null;
+   },
    async getDirectoryHandle(name,{create=false}={}){
      if(create&&!children.has(name))children.set(name,demoDirectory(name));
      const handle=children.get(name);
@@ -64,8 +72,8 @@ async function startDemo(){
  const year=demoDirectory('2026');
  for(const [key,value] of Object.entries(demoFixtures)){
    if(key==='master.xlsx')continue;
-   const parts=key.split('/').slice(1),name=parts.pop();let dir=year;
-   for(const part of parts){if(!dir.children.has(part))dir.children.set(part,demoDirectory(part));dir=dir.children.get(part)}
+   const parts=key.split('/'),month=parts[1],name=parts.at(-1);
+   const dir=await year.getDirectoryHandle(month,{create:true});
    dir.children.set(name,demoFile(name,decodeDemo(value)));
  }
  savedMasterHandle=demoFile('master.xlsx',decodeDemo(demoFixtures['master.xlsx']));
@@ -99,7 +107,9 @@ async function startDemo(){
    if(!folder){folder=demoDirectory('DEMO PDFs');syntheticPdfs.set(scope.key,folder);
      let i=0;for(const p of scope.g.rows){if(!p.validated)continue;let name=suggestedPdfFilename(p.active[0]);if(!demoExpanded||i++%3!==2)folder.children.set(name,demoFile(name,new TextEncoder().encode('%PDF-1.4\n% Synthetic QA placeholder; not a signed document\n%%EOF')))}
    }
-   pdfTrackingFolder=folder;await scanPdfTracking();
+   const monthFolder=await year.getDirectoryHandle(scope.month.slice(5));
+   monthFolder.children.set(folder.name,folder);
+   await useDeliveryFolder(folder);
  };
  showPage(demoExpanded?'overview':'contracts');banner.dataset.ready='true';
 }

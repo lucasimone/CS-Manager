@@ -61,7 +61,7 @@ test('one unrecognized period filter includes malformed files and permits persis
  await ready(page);
 
  await page.evaluate(async()=>{
-  const folder=savedDirectoryHandle.children.get('10').children.get('demo');
+  const folder=savedDirectoryHandle.children.get('10');
   const handle=await folder.getFileHandle('standard.xlsx');
   const file=await handle.getFile();
   const book=await workbook(file);

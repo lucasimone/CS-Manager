@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.42.0 — Delivery configuration
+
+- Load annual drive, folder prefixes and finance recipient from Config. Scan monthly Excel files at the month root and include the signed activity report in the delivery email.
+
 ## 2.41.3 — Attendance timesheet generator
 
 - Simplify the attendance download dialog and use available profile and seniority from the assignment.
