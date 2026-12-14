@@ -21,12 +21,10 @@ test('isolated demo validates both timesheets and prepares financial summary',as
  await page.locator('#mailMonth').selectOption('2026-10');
  await page.locator('#mailCS').selectOption('DEMO/CS001');
  await page.locator('#mailLocation').fill('DEMO/excel');
- await page.locator('#mailPdfLocation').fill('DEMO/pdf');
  await expect(page.locator('#financialNextStep')).toContainText('Financial Officer');
  await page.locator('#mailRecipient').fill('demo@example.invalid');
  await expect(page.locator('#financialNextStep')).toContainText('Prepara riepilogo');
- await page.locator('#prepareFinanceMail').click();
- await expect(page.locator('#financeMailStatus')).toContainText('PDF');
+ await expect(page.locator('#prepareFinanceMail')).toBeDisabled();
  await page.locator('#pickPdfFolder').click();
  await expect(page.locator('#pdfTrackingRows [data-signature-index]')).toHaveCount(2);
  const writePdf=async(signed)=>{
@@ -116,8 +114,29 @@ test('isolated demo validates both timesheets and prepares financial summary',as
  await page.locator('#refreshPdfTracking').click();
  await expect(confirmSignature.first()).toHaveText('Revoca conferma');
  await expect(confirmSignature.last()).toHaveText('Revoca conferma');
+ await expect(page.locator('#prepareFinanceMail')).toBeDisabled();
+ await page.evaluate(async()=>{
+   const folder=pdfTrackingFolder;
+   const report=await folder.getFileHandle('Monthly Activity Report.pdf',{create:true});
+   const writer=await report.createWritable();await writer.write('%PDF-1.4 unsigned');await writer.close();
+   window.showOpenFilePicker=async()=>[report];
+ });
+ await page.locator('#pickActivityReport').click();
+ await expect(page.locator('#activityReportStatus')).toContainText('nessuna firma digitale');
+ await expect(page.locator('#prepareFinanceMail')).toBeDisabled();
+ await page.evaluate(async()=>{
+   const pdf=await PDFLib.PDFDocument.create();pdf.addPage();
+   const sig=pdf.context.obj({Type:'Sig',ByteRange:[0,16,100,25],Contents:PDFLib.PDFHexString.of('0102')});
+   const field=pdf.context.obj({FT:'Sig',T:PDFLib.PDFString.of('Report signature'),V:pdf.context.register(sig)});
+   pdf.getForm().acroForm.addField(pdf.context.register(field));
+   const [report]=await window.showOpenFilePicker();const writer=await report.createWritable();
+   await writer.write(await pdf.save());await writer.close();
+ });
+ await page.locator('#pickActivityReport').click();
+ await expect(page.locator('#prepareFinanceMail')).toBeEnabled();
  await page.locator('#prepareFinanceMail').click();
  await expect(page.locator('#financeMailPreview')).toHaveValue(/Monthly total: €1,420\.00/);
+ await expect(page.locator('#financeMailPreview')).toHaveValue(/Monthly Activity Report: DEMO\/2026\/10\/DEMO PDFs\/Monthly Activity Report.pdf/);
  const confirmSent=page.locator('#confirmFinancialSent');
  const sentDate=page.locator('#financialSentAt');
  const trackingStatus=page.locator('#financialTrackingStatus');

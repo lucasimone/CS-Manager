@@ -1,4 +1,4 @@
-# CS-Manager 2.41.3: user guide
+# CS-Manager 2.42.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -191,3 +191,7 @@ On Windows, the repository includes `tools/Organize-ControlFiles.ps1`. With the 
 ### Attendance calendar check
 
 Analyze the shared annual folder to compare each roster member’s daily and monthly hours across included timesheets with EP working hours minus recorded absences. Weekends, holidays and closures require zero hours and allow any task text. On a scheduled workday fully covered by personal leave, a task is flagged even at zero hours. After editing attendance for a closed month, select **Analyze all** to refresh its checks.
+
+### Delivery configuration
+
+In the optional Config sheet, put Drive, Skip and Delivery_FO in column A and their values in column B. Drive is the shared annual folder. Skip accepts semicolon-separated folder prefixes. Analysis reads Excel files directly inside month folders 01–12. For delivery, select a PDF folder under the annual folder and choose the signed Monthly Activity Report from it. The draft includes the shared Excel, PDF and report paths. Signature detection checks for an embedded PDF signature and does not authenticate the certificate.

@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const code=(first,last)=>html.slice(html.indexOf(first),html.indexOf(last,html.indexOf(first)));
+test('Config defaults, two-digit Excel path and multiple skip prefixes',async()=>{
+  const fields={deliveryBasePath:{value:'previous',dataset:{}},skipPrefix:{value:'SKIP',dataset:{}},mailRecipient:{value:'',dataset:{}}};
+  const globals={$:id=>fields[id.slice(1)],txt:v=>String(v||'').trim(),updateDeliveryPath(){}};
+  vm.createContext(globals);
+  vm.runInContext(code('async function loadDeliveryConfig','async function loadMaster(')+code('function deliveryMonthPath','function updateDeliveryPath')+code('function isExcludedFolder','async function collectDirectory'),globals);
+  const rows=[['Drive','\\\\server\\team\\2026'],['Skip','SKIP;_;'],['Delivery_FO','fo@example.invalid']];
+  const cells=new Map(rows.flatMap((r,i)=>r.map((v,j)=>[i+','+j,v])));
+  await globals.loadDeliveryConfig({sheets:[{name:'Config'}],read:async()=>({cells,get:(i,j)=>cells.get(i+','+j)})});
+  assert.equal(fields.mailRecipient.value,'fo@example.invalid');
+  assert.equal(globals.deliveryMonthPath(fields.deliveryBasePath.value,'2026-01'),'\\\\server\\team\\2026\\01');
+  assert.equal(globals.isExcludedFolder('_draft',fields.skipPrefix.value),true);
+  assert.equal(globals.isExcludedFolder('skip_old',fields.skipPrefix.value),true);
+  assert.equal(globals.isExcludedFolder('11',fields.skipPrefix.value),false);
+  await globals.loadDeliveryConfig({sheets:[]});
+  assert.equal(fields.deliveryBasePath.value,'previous');
+  assert.equal(fields.mailRecipient.value,'');
+});
