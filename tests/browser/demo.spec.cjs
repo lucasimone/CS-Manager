@@ -180,6 +180,7 @@ test('isolated demo validates both timesheets and prepares financial summary',as
  await confirmSent.click();
  expect(dialogs).toHaveLength(1); // Only revoking the DISP confirmation asks for confirmation.
  await expect(history).toContainText('Invio dichiarato');
+ await expect(page.locator('#mailCS option:checked')).toHaveAttribute('label',/✓ Consegnato/);
  await expect(history).toContainText('demo@example.invalid');
  await expect(history.locator('tbody time').first()).toHaveAttribute('datetime',iso);
  await expect(history.locator('tbody time').first()).toHaveText(display);
@@ -213,6 +214,7 @@ test('isolated demo validates both timesheets and prepares financial summary',as
  },{name:archiveName,contents:savedArchive});
  await openPage(page,'delivery');
  await page.locator('#mailMonth').selectOption('2026-10');
+ await expect(page.locator('#tmCollection [data-delivery-key]').filter({hasText:'✓ Consegnato'})).toBeVisible();
  await page.locator('#mailCS').selectOption('DEMO/CS001');
  const savedConfirmation=page.locator('#pdfTrackingRows td').filter({hasText:'Conferma salvata · PDF da verificare'});
  await expect(savedConfirmation).toHaveCount(2);
