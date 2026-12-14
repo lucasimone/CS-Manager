@@ -139,17 +139,21 @@ test('reads the FA and CS-Distribution sheets directly and shows only matched al
    renderFaBudget();
  },loaded.valid);
  await expect(page.locator('#faBudgetYear')).toHaveValue('2027');
+ const amounts=await page.evaluate(()=>{
+   const euros=new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'});
+   return Object.fromEntries([1000,2000,3000,4000,7000,16000].map(value=>[value,euros.format(value)]));
+ });
  const metrics=page.locator('#faBudgetMetrics strong');
- await expect(metrics.nth(1)).toContainText('4.000,00');
- await expect(metrics.nth(2)).toContainText('16.000,00');
+ await expect(metrics.nth(1)).toContainText(amounts[4000]);
+ await expect(metrics.nth(2)).toContainText(amounts[16000]);
  await page.locator('#faUnassigned summary').click();
- await expect(page.locator('#faUnassignedRows')).toContainText('2.000,00');
+ await expect(page.locator('#faUnassignedRows')).toContainText(amounts[2000]);
  await page.locator('#faBudgetYear').selectOption('2026');
  await expect(page.locator('#faUnassigned')).toBeHidden();
- await expect(metrics.nth(1)).toContainText('3.000,00');
- await expect(metrics.nth(2)).toContainText('7.000,00');
+ await expect(metrics.nth(1)).toContainText(amounts[3000]);
+ await expect(metrics.nth(2)).toContainText(amounts[7000]);
  await expect(metrics).toHaveCount(3);
- await expect(page.locator('#faUnmatched')).toContainText('1.000,00');
+ await expect(page.locator('#faUnmatched')).toContainText(amounts[1000]);
  await expect(page.locator('#faBudgetRows')).toContainText('Stanziamento FA non trovato');
  await page.locator('#faBudgetCC').selectOption('DEMO-CC');
  await expect(page.locator('#faBudgetRows tr')).toHaveCount(1);
@@ -185,7 +189,7 @@ test('saves an app distribution over a native Excel distribution without countin
  });
  await page.locator('#contractBudgetTab').click();
  await expect(page.locator('#contractBudgetCheck')).toContainText('Il costo previsto coincide con il budget.');
- await expect(page.locator('#contractBudgetCheck')).toContainText('non sono collegate alle righe del foglio PO');
+ await expect(page.locator('#contractBudgetCheck')).not.toContainText('foglio PO');
  await page.locator('#contractFundingTab').click();
  await page.locator('#editFaFunding').click();
  const amounts=page.locator('[data-fa-amount]');
