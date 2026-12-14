@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.41.2 — Workspace layout
+
+- Match the calendar background and place the local data notice above the Preferences divider.
+
 ## 2.41.1 — Non-working days
 
 - Ignore task text on weekends, holidays and closures while checking that hours are zero.
