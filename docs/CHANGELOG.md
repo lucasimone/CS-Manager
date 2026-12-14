@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.49.0 — Contract consumption filters
+
+- Filter by CS reference and keep a personal list of starred contracts.
+
 ## 2.48.0 — Monthly Activity Report readiness
 
 - Show the signed report, ITS20 deadline and late-signature estimate in Delivery.
