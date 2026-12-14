@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.41.3 — Attendance timesheet generator
+
+- Simplify the attendance download dialog and use available profile and seniority from the assignment.
+
 ## 2.41.2 — Workspace layout
 
 - Match the calendar background and place the local data notice above the Preferences divider.
