@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.47.0 — Central roster
+
+- Read and update planned NS/OS hours in Persone e tariffe PO. Ignore numbered PO worksheets.
+
 ## 2.46.0 — Automatic analysis
 
 - Start normal analysis after opening a workbook with a configured Drive and connecting its annual timesheet folder.

@@ -185,7 +185,7 @@ test('saves an app distribution over a native Excel distribution without countin
  });
  await page.locator('#contractBudgetTab').click();
  await expect(page.locator('#contractBudgetCheck')).toContainText('Il costo previsto coincide con il budget.');
- await expect(page.locator('#contractBudgetCheck')).toContainText('non sono collegate alle righe del foglio PO');
+ await expect(page.locator('#contractBudgetCheck')).not.toContainText('foglio PO');
  await page.locator('#contractFundingTab').click();
  await page.locator('#editFaFunding').click();
  const amounts=page.locator('[data-fa-amount]');

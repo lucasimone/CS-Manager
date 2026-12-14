@@ -1,4 +1,4 @@
-# CS-Manager 2.46.0: user guide
+# CS-Manager 2.47.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -10,11 +10,11 @@ A blank template contains the expected sheets and headers, but no contracts, res
 
 ## Contracts and profiles
 
-Use **Contracts** to browse contracts and open a dedicated page to view, create or edit one. Saving writes to the selected workbook after the browser grants access. The contract page shows associated resources, planned NS and OS hours, rates, calculated costs and comparisons with budget and FTU. New resources can use suggestions from existing people and profiles. A newly added resource may also need manual integration in the workbook's PO sheet. Recalculate and review the workbook in Excel after changes, especially where formulas or queries are involved.
+Use **Contracts** to browse contracts and open a dedicated page to view, create or edit one. Saving writes to the selected workbook after the browser grants access. The contract page shows associated resources, planned NS and OS hours, rates, calculated costs and comparisons with budget and FTU. New resources can use suggestions from existing people and profiles. Resource changes are saved in Persone e tariffe PO. Recalculate and review the workbook in Excel after changes, especially where formulas or queries are involved.
 
 **Profiles and rates** summarizes available people and rates and provides filters for contractor, project manager and status. Contract consumption includes cost, remaining budget, monthly and per-person views, and projections based on available data. Forecasts are estimates and can be incomplete when source information is missing.
 
-The contract Budget tab compares the planned cost with the budget when the required planned hours and rates are available. Resources without a PO sheet link are flagged separately.
+The contract Budget tab compares the planned cost with the budget when the required planned hours and rates are available. Missing planned hours remain unavailable until entered in the roster.
 
 ## FA budget and funding
 
@@ -134,7 +134,7 @@ Open Timesheet Detail, then Preview. The calendar displays the actual timesheet 
 
 Open a contract in **Contracts** and select **Clone for extension**. Review the new dates, budget and planned hours before using the extension. The clone starts as Pending under a generated `TMP-…` PO. The CS, descriptive fields and resources are copied, including profiles, rates and planned hours where available. Dates, budget and available balance start blank. The master workbook stores the new contract and roster rows in one save.
 
-When the new PO is assigned, open the extension, select **Edit contract**, replace the temporary code with the final numeric PO and save. The app updates the extension and its resource associations together. Cloned resources use the roster and can be edited there. Integrate them into the definitive PO worksheet in Excel if you use worksheet formulas for balances or planning. Timesheets, financial history and the original PO worksheet are outside the clone.
+When the new PO is assigned, open the extension, select **Edit contract**, replace the temporary code with the final numeric PO and save. The app updates the extension and its resource associations together. Cloned resources use the roster and can be edited there. Timesheets, financial history and the original PO worksheet are outside the clone.
 
 ## Analysis timings
 

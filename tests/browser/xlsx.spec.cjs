@@ -141,3 +141,31 @@ test('labelled hyphenated reference selects the detailed PO and builds daily che
  expect(actual.slice(0,4)).toEqual(['1000000001','DEMO-CS001','Demo Vtwo',13.5]);
  expect(actual[4]).toBeGreaterThan(0);
 });
+
+test('reading and editing an existing roster resource ignores its numbered PO worksheet',async({page})=>{
+ const result=await page.evaluate(async()=>{
+   const base=await (await fetch('/tests/fixtures/generated/master.xlsx')).blob();
+   const po='1000000001';
+   const source=await writeMasterSheet(base,po,['Balance','Profile','Person','','Site','Rate','Hours'],[[999,'DEV','Demo Standard','','NS',999,999]]);
+   const poPath=(await workbook(source)).sheets.find(sheet=>sheet.name===po).path;
+   const before=await (await unzip(source))(poPath);
+   const open=workbook;
+   workbook=async(...args)=>{
+     const book=await open(...args),read=book.read;
+     book.read=sheet=>{
+       if(sheet.name===po)throw Error('Read numbered PO worksheet');
+       return read(sheet);
+     };
+     return book;
+   };
+   try{
+     await loadMaster(source);
+     const original=roster[0],initial=original.maxNS;
+     const saved=await saveResourceWorkbook(source,original,{...original,maxNS:60,maxOS:0,rateNS:70});
+     await loadMaster(saved);
+     const after=await (await unzip(saved))(poPath);
+     return {initial,hours:[roster[0].maxNS,roster[0].maxOS],rate:roster[0].rateNS,preserved:before===after};
+   }finally{workbook=open}
+ });
+ expect(result).toEqual({initial:null,hours:[60,0],rate:70,preserved:true});
+});
