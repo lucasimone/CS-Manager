@@ -15,7 +15,7 @@ test('portfolio summary subtracts calculated costs from the budget and supports 
  await expect(page.locator('#costPortfolioRows tr td').nth(1)).toHaveText(amounts[0]);
  await expect(page.locator('#costPortfolioRows tr td').nth(2)).toHaveText(amounts[1]);
  await expect(page.locator('#costPortfolioRows tr td').nth(3)).toHaveText(amounts[2]);
- await page.locator('#costPortfolioRows button').click();
+ await page.locator('#costPortfolioRows [data-portfolio-po]').click();
  await expect(page.locator('#costPO')).toHaveValue('1000000001');
  await expect(page.locator('#costDetails')).toBeVisible();
  await expect(page.locator('#costPortfolio')).not.toBeVisible();
@@ -35,4 +35,31 @@ test('delivery readiness follows persisted validations without claiming PDF exis
  await expect(page.locator('#deliveryReadiness .finance-check-row').first()).toContainText('1 / 2');
  await expect(page.locator('#deliveryReadiness')).toContainText('PDF');
  await page.screenshot({path:'test-results/delivery-readiness.png',fullPage:true});
+});
+test('CS selection scopes costs and starred contracts persist by CS and PO',async({page})=>{
+ await page.goto('/');
+ await openPage(page,'consumption');
+ const addSecondCS=()=>page.evaluate(async()=>{
+   const file=await (await fetch('/tests/fixtures/generated/master.xlsx')).blob();
+   await loadMaster(file);
+   contractDetails.push({...contractDetails[0],ref:'DEMO/CS002',title:'Second contract',budget:500});
+   updateCosts();
+ });
+ await addSecondCS();
+ await page.locator('#costCS').selectOption('DEMO/CS002');
+ await expect(page.locator('#costPO')).toHaveValue('1000000001');
+ await expect(page.locator('#costMetrics')).toContainText('500,00');
+ await page.locator('#costDetailStars button').click();
+ await page.reload();
+ await openPage(page,'consumption');
+ await addSecondCS();
+ await page.locator('#costStarred').check();
+ await expect(page.locator('#costCS option')).toHaveCount(2);
+ await expect(page.locator('#costPortfolioRows')).toContainText('Second contract');
+ const star=page.locator('#costPortfolioRows [data-cost-star]');
+ await expect(star).toHaveAttribute('aria-pressed','true');
+ await star.click();
+ await expect(page.locator('#costPortfolioRows tr')).toHaveCount(0);
+ await page.locator('#costStarred').uncheck();
+ await expect(page.locator('#costCS option')).toHaveCount(3);
 });
