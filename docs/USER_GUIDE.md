@@ -1,4 +1,4 @@
-# CS-Manager 2.44.0: user guide
+# CS-Manager 2.45.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -197,3 +197,5 @@ Analyze the shared annual folder to compare each roster member’s daily and mon
 In the optional Config sheet, put Drive, Skip and Delivery_FO in column A and their values in column B. Drive is the shared annual folder. Skip accepts semicolon-separated folder prefixes. Analysis reads Excel files directly inside month folders 01–12. For delivery, select a PDF folder under the annual folder and choose the signed Monthly Activity Report from it. The draft includes the shared Excel, PDF and report paths. Signature detection checks for an embedded PDF signature and does not authenticate the certificate.
 
 Contract consumption shows the total budget above its estimated depletion date. Monthly budget percentages accumulate included timesheet costs. Remaining budget and depletion use contract budget less included timesheet costs. Remaining NS and OS hours subtract all included hours from the respective contractual allocations.
+
+In Delivery, a check mark in the monthly contract list and CS/PO selectors indicates a recorded send. A fraction shows how many associated deliveries are recorded when only some have been sent. Revoking a send updates the list.
