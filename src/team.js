@@ -4,10 +4,30 @@
   const root=document.createElement('main');
   root.id='teamWorkspace';
   const dialog=document.querySelector('#rosterDialog');
+  dialog.classList.add('attendance-generator');
+  for(const field of dialog.querySelectorAll('#rtProfile, #rtLevel')){
+    field.closest('label').hidden=true;
+    field.disabled=true;
+  }
   document.body.append(root,dialog);
   document.title='Team timesheets · CS-Manager';
   root.lang='en';
   root.innerHTML=`<style>
+    .attendance-generator{box-sizing:border-box;width:min(38rem,calc(100vw - 2rem));max-height:90dvh;padding:0;overflow:auto;border:1px solid var(--cs-divider);border-radius:16px;background:var(--cs-surface);color:var(--cs-text);box-shadow:0 18px 64px rgba(27,52,84,.2)}
+    .attendance-generator::backdrop{background:rgba(22,39,62,.42)}
+    .attendance-generator #rosterForm{padding:clamp(16px,4vw,28px)}
+    .attendance-generator h2{margin:0;font-size:1.35rem}
+    .attendance-generator #rosterContext{overflow-wrap:anywhere;margin:6px 0 20px;color:var(--cs-muted)}
+    .attendance-generator #rosterForm>.finance-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .attendance-generator label{display:grid;gap:6px;color:var(--cs-muted);font-weight:600}
+    .attendance-generator label[hidden]{display:none}
+    .attendance-generator input,.attendance-generator select{min-width:0;width:100%;font:inherit;color:var(--cs-text)}
+    .attendance-generator #rosterForm>label{margin-top:20px;padding:14px;border:1px dashed var(--cs-divider);border-radius:10px;background:var(--cs-surface-subtle)}
+    .attendance-generator input::file-selector-button{margin-inline-end:10px;border:1px solid var(--cs-divider);padding:6px 10px;border-radius:6px;background:var(--cs-field-surface);color:var(--cs-text);cursor:pointer}
+    .attendance-generator #rtImport{margin-top:14px}
+    .attendance-generator #rtError:empty{display:none}
+    .attendance-generator .controls{justify-content:flex-end;margin-top:20px;padding-top:14px;border-top:1px solid var(--cs-divider)}
+    @media(max-width:540px){.attendance-generator #rosterForm>.finance-fields{grid-template-columns:1fr}}
     body:has(#teamWorkspace){min-height:100vh;background-color:var(--cs-canvas);background-image:linear-gradient(125deg,rgba(71,126,185,.12),transparent 55%),radial-gradient(circle,rgba(84,113,151,.17) .8px,transparent 1px);background-size:auto,18px 18px}
     #teamWorkspace{box-sizing:border-box;width:100%;max-width:1450px;padding:clamp(12px,3vw,40px);margin:auto}
     #teamWorkspace .team-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px clamp(14px,2vw,28px);background:var(--cs-surface);border:1px solid var(--cs-divider);border-radius:16px;box-shadow:0 4px 20px rgba(34,68,112,.07)}

@@ -10,7 +10,7 @@ test('team workspace shares leave between sessions and generates a CSV timesheet
  await expect(page.locator('#teamMessage')).toContainText('Calendar ready');
  await page.locator('#memberName').fill('Demo Member');
  await page.locator('#memberRef').fill('DEMO/01');await page.locator('#memberPO').fill('100000001');
- await page.locator('#memberProfile').fill('DEV - SEN');await page.locator('#memberForm button').click();
+ await page.locator('#memberProfile').fill('DEV');await page.locator('#memberForm button').click();
  await expect(page.locator('#teamPerson option')).toHaveText('Demo Member');
  await expect(page.locator('#teamWorkspace')).toHaveJSProperty('inert',false);
  await expect(page.locator('#teamAssignment option')).toHaveText('DEMO/01 · 100000001');
@@ -25,6 +25,8 @@ test('team workspace shares leave between sessions and generates a CSV timesheet
  await second.locator('#absenceDate').fill('2027-01-04');
  await expect(second.locator('#daySummary')).toContainText('Partial: Demo Member');
  await second.locator('#teamGenerate').click();
+ await expect(second.locator('#rtProfile')).toBeHidden();
+ await expect(second.locator('#rtLevel')).toBeHidden();
  await second.locator('#rtCsv').setInputFiles({name:'work.csv',mimeType:'text/csv',buffer:Buffer.from('Day_of_month;Tickets;Hours\n4;Task;4.25')});
  await expect(second.locator('#rtTotals')).toContainText('4,25 h');
  const download=second.waitForEvent('download');await second.locator('#rosterForm button[type=submit]').click();
