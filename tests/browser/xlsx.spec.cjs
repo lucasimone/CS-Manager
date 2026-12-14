@@ -51,11 +51,15 @@ test('wrong month, missing cached value and malformed XLSX are detected',async({
  expect(cases['missing-cache.xlsx'].checks.find(x=>x.id==='formulas').automatic).toBe('Anomalo');
  expect(cases['bad.xlsx'].status).toBe('error');
 });
-test('native file input fallback analyses synthetic annual directory',async({page})=>{
+test('native file input fallback analyses only monthly root workbooks',async({page},testInfo)=>{
+ const fs=require('node:fs/promises'),year=testInfo.outputPath('2026'),month=path.join(year,'10');
+ await fs.mkdir(path.join(month,'archive'),{recursive:true});
+ for(const name of ['standard.xlsx','v2.xlsx'])await fs.copyFile(path.join(root,'2026','10','demo',name),path.join(month,name));
+ await fs.copyFile(path.join(month,'standard.xlsx'),path.join(month,'archive','old.xlsx'));
  await openPage(page,'settings');
  await page.locator('#master').setInputFiles(path.join(root,'master.xlsx'));
  await expect(page.locator('#masterState')).toHaveAttribute('data-state','valid');
- await page.locator('#yearFolder').setInputFiles(path.join(root,'2026'));
+ await page.locator('#yearFolder').setInputFiles(year);
  await page.locator('#run').click();
  await expect(page.locator('#closeAnalysisDialog')).toBeEnabled({timeout:30000});
  await page.locator('#closeAnalysisDialog').click();
