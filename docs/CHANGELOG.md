@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.43.0 — Contract consumption
+
+- Show total budget and depletion date, track monthly cumulative budget percentages, and compare remaining NS and OS hours with personal allocations.
+
 ## 2.42.0 — Delivery configuration
 
 - Load annual drive, folder prefixes and finance recipient from Config. Scan monthly Excel files at the month root and include the signed activity report in the delivery email.
