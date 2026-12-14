@@ -1,4 +1,4 @@
-# CS-Manager 2.45.0: user guide
+# CS-Manager 2.46.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -199,3 +199,5 @@ In the optional Config sheet, put Drive, Skip and Delivery_FO in column A and th
 Contract consumption shows the total budget above its estimated depletion date. Monthly budget percentages accumulate included timesheet costs. Remaining budget and depletion use contract budget less included timesheet costs. Remaining NS and OS hours subtract all included hours from the respective contractual allocations.
 
 In Delivery, a check mark in the monthly contract list and CS/PO selectors indicates a recorded send. A fraction shows how many associated deliveries are recorded when only some have been sent. Revoking a send updates the list.
+
+With Drive configured in the Config sheet, opening the contracts workbook starts the standard analysis once its annual folder is available. Select the indicated annual folder the first time, or reconnect it when the browser asks. Supported browsers reuse the authorized folder on later openings. Closed months follow the usual Analyze rules.
