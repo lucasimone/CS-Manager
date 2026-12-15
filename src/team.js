@@ -69,7 +69,7 @@
     #weekGrid [data-event=holiday]{background:#fff1ce;color:#674500}
     #teamWorkspace [hidden]{display:none}
   </style><div class="team-header" role="banner"><div class="team-title"><img id="teamLogo" alt="CS-Manager"><h1>Team attendance &amp; timesheets</h1></div>
-  <div class="header-actions"><a href="pm.html" target="_blank" rel="noopener">PM workspace ↗</a><span id="teamFolder"></span><button id="restoreTeam" hidden>Restore folder access</button><button id="connectTeam">Open shared team folder</button><button id="reloadTeam" class="ghost" disabled>Refresh</button></div></div>
+  <div class="header-actions"><nav aria-label="Attendance guides"><a href="attendance-guides/Team-attendance-FR.pdf" hreflang="fr" lang="fr" target="_blank" rel="noopener">Guide FR</a> · <a href="attendance-guides/Team-attendance-EN.pdf" hreflang="en" lang="en" target="_blank" rel="noopener">Guide EN</a></nav><a href="pm.html" target="_blank" rel="noopener">PM workspace ↗</a><span id="teamFolder"></span><button id="restoreTeam" hidden>Restore folder access</button><button id="connectTeam">Open shared team folder</button><button id="reloadTeam" class="ghost" disabled>Refresh</button></div></div>
   <p id="teamMessage" role="status"></p><div id="teamContent" hidden>
   <section class="timesheet-panel" aria-labelledby="teamGenerateTitle"><h2 id="teamGenerateTitle">Monthly timesheet</h2><div class="tools"><label>Month<input id="teamMonth" type="month"></label><label>Team member<select id="teamPerson"></select></label>
   <label>Assignment<select id="teamAssignment"></select></label><button id="teamGenerate">Generate timesheet</button></div></section>
