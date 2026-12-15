@@ -21,6 +21,12 @@ test('team workspace shares leave between sessions and generates a CSV timesheet
  await page.locator('#absenceDate').fill('2027-01-04');
  await page.locator('#absenceType').selectOption('half');await page.locator('#absenceForm button').click();
  await expect(page.locator('#daySummary')).toContainText('Partial: Demo Member');
+ const hoursBar=page.locator('#hoursBar');
+ await expect(hoursBar).toBeVisible();
+ const monthlyTotal=await hoursBar.evaluate(bar=>bar.max);
+ expect(monthlyTotal).toBe(156);
+ await expect(hoursBar).toHaveJSProperty('value',monthlyTotal-4.25);
+ await expect(page.locator('#hoursDetail')).toHaveText('4.25 h of absence this month');
  const second=await context.newPage();await second.goto('/?team');await second.locator('#connectTeam').click();
  await second.locator('#absenceDate').fill('2027-01-04');
  await expect(second.locator('#daySummary')).toContainText('Partial: Demo Member');

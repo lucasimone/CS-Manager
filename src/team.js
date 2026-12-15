@@ -72,7 +72,7 @@
     #weekGrid [data-event=holiday]{background:#fff1ce;color:#674500}
     #teamWorkspace [hidden]{display:none}
   </style><div class="team-header" role="banner"><div class="team-title"><img id="teamLogo" alt="CS-Manager"><h1>Team attendance &amp; timesheets</h1></div>
-  <div class="header-actions"><a href="pm.html" target="_blank" rel="noopener">PM workspace ↗</a><span id="teamFolder"></span><button id="restoreTeam" hidden>Restore folder access</button><button id="connectTeam">Open shared team folder</button><button id="reloadTeam" class="ghost" disabled>Refresh</button></div></div>
+  <div class="header-actions"><nav aria-label="Attendance guides"><a href="attendance-guides/Team-attendance-FR.pdf" hreflang="fr" lang="fr" target="_blank" rel="noopener">Guide FR</a> · <a href="attendance-guides/Team-attendance-EN.pdf" hreflang="en" lang="en" target="_blank" rel="noopener">Guide EN</a></nav><a href="pm.html" target="_blank" rel="noopener">PM workspace ↗</a><span id="teamFolder"></span><button id="restoreTeam" hidden>Restore folder access</button><button id="connectTeam">Open shared team folder</button><button id="reloadTeam" class="ghost" disabled>Refresh</button></div></div>
   <p id="teamMessage" role="status"></p><div id="teamContent" hidden>
   <section class="timesheet-panel" aria-labelledby="teamGenerateTitle"><h2 id="teamGenerateTitle">Monthly timesheet</h2><div class="tools"><label>Month<input id="teamMonth" type="month"></label><label>Team member<select id="teamPerson"></select></label>
   <label>Assignment<select id="teamAssignment"></select></label><button id="teamGenerate">Generate timesheet</button></div></section>
@@ -81,7 +81,7 @@
   <label>Absence type<select id="absenceType"><option value="full">Full day</option><option value="half">Half day</option><option value="hours">Hours</option><option value="clear">Remove absence</option></select></label>
   <label id="hoursBox" hidden>Hours absent<input id="absenceHours" type="number" step=".01" min=".01" max="24"></label><button type="submit">Save absence</button></form></div>
   <div class="hours-summary"><h2>Monthly hours</h2><strong id="hoursValue"></strong>
-  <progress id="hoursBar" aria-label="Recorded hours as a share of planned monthly hours" hidden></progress><small id="hoursDetail" role="status"></small></div></section>
+  <progress id="hoursBar" aria-label="Planned hours after absences as a share of monthly working hours" hidden></progress><small id="hoursDetail" role="status"></small></div></section>
   <section><details id="teamAvailability"><summary>Team availability report</summary><div class="tools"><button class="ghost" id="exportAttendance">Export month (CSV)</button></div>
   <p id="daySummary"></p><p>Planned availability uses EP working hours minus recorded absences. Individual part-time schedules are not included.</p><div id="attendanceTable" class="scroll"></div></details></section>
   <section><details><summary>Team members and working calendar</summary>
@@ -207,64 +207,25 @@
     return events;
   }
   const monthDays=()=>calendarMonth(epCalendar,month()).days;
-  let hoursScan=null;
-  async function scanTimesheets(root,period){
-    const files=[];
-    let dir;
-    try{dir=await root.getDirectoryHandle(period.slice(5))}
-    catch(error){if(error.name==='NotFoundError')return files;throw error}
-    for await(const handle of dir.values()){
-      if(handle.kind!=='file'||handle.name.startsWith('~$')||!/[.]xls[xm]$/i.test(handle.name))continue;
-      files.push(await parseTS(await handle.getFile(),period));
-    }
-    return files;
-  }
-  async function renderHours(dates){
-    const owner=selectedRoot,period=month(),member=person();
-    const planned=dates.map(day=>availability(member,day.date).hours);
-    const total=dates.length&&planned.every(Number.isFinite)?planned.reduce((a,b)=>a+b,0):null;
+  function renderHours(dates){
     const value=el('hoursValue'),detail=el('hoursDetail'),bar=el('hoursBar');
-    const format=n=>n.toLocaleString(undefined,{maximumFractionDigits:2});
-    const target=total===null?'Monthly target unavailable':format(total)+' h planned for the month';
-    bar.hidden=true;value.textContent=member?target:'Select a team member';detail.textContent='';
-    if(!owner||!period||!member)return;
-    if(!hoursScan||hoursScan.owner!==owner||hoursScan.period!==period){
-      hoursScan={owner,period,files:scanTimesheets(owner,period)};
+    const member=person();
+    bar.hidden=true;
+    detail.textContent='';
+    if(!member){value.textContent='Select a team member';return}
+    if(!dates.length||dates.some(day=>!Number.isFinite(day.hours))){
+      value.textContent='Monthly calendar incomplete';return;
     }
-    const scan=hoursScan;
-    detail.textContent='Reading monthly timesheets…';
-    try{
-      const files=await scan.files;
-      if(scan!==hoursScan||member!==person()||period!==month())return;
-      const matches=files.filter(f=>f.period===period&&norm(f.person)===norm(member));
-      const keys=new Set(matches.map(f=>String(f.po)));
-      if(!matches.length){
-        if(total!==null){
-          const today=localDate(new Date());
-          const elapsed=dates.reduce((sum,day,i)=>sum+(day.date<=today?planned[i]:0),0);
-          value.textContent=format(elapsed)+' h scheduled through today';
-          if(total>0){bar.max=total;bar.value=elapsed;bar.hidden=false}
-          bar.setAttribute('aria-label','Scheduled hours through today as a share of the monthly target');
-        }
-        detail.textContent=target+' · '+(files.some(f=>f.status==='error')?'No matching timesheet found. Some files could not be read.':'No timesheet found for this person and month.');
-        return;
-      }
-      if(keys.size!==matches.length){detail.textContent='Multiple timesheets for the same PO. Check the files and refresh.';return}
-      if(matches.some(f=>!Number.isFinite(f.total)||f.issues.some(i=>/ore non numeriche|ore negative|formule senza valore salvato|inizio righe stimato/.test(i)))){
-        detail.textContent='Hours could not be verified. Check the timesheet and refresh.';return;
-      }
-      const worked=matches.reduce((sum,f)=>sum+f.total,0);
-      bar.setAttribute('aria-label','Recorded hours as a share of planned monthly hours');
-      value.textContent=format(worked)+' h recorded (OS + NS)';
-      let label=target;
-      if(total!==null){
-        const difference=total-worked;
-        label+=' · '+format(Math.abs(difference))+(difference<0?' h over target':' h remaining');
-        if(total>0){bar.max=total;bar.value=Math.min(total,worked);bar.hidden=false}
-      }
-      if(files.some(f=>f.status==='error'))label+=' · Some files could not be read';
-      detail.textContent=label;
-    }catch{if(scan===hoursScan&&member===person())detail.textContent='Monthly folder unavailable. Check access and refresh.'}
+    const total=dates.reduce((sum,day)=>sum+day.hours,0);
+    const available=dates.map(day=>availability(member,day.date).hours);
+    if(available.some(hours=>!Number.isFinite(hours))){
+      value.textContent='Resolve conflicting absences to see planned hours';return;
+    }
+    const net=available.reduce((sum,hours)=>sum+hours,0);
+    const format=hours=>hours.toLocaleString(undefined,{maximumFractionDigits:2});
+    value.textContent=format(net)+' h planned out of '+format(total)+' h';
+    detail.textContent=format(total-net)+' h of absence this month';
+    if(total>0){bar.max=total;bar.value=net;bar.hidden=false}
   }
   function render(){
     const dates=monthDays(),date=el('absenceDate').value,previous=person();
@@ -394,7 +355,6 @@
     await reload();el('teamCalendarFile').value='';el('teamMessage').textContent='Calendar ready · '+year;
   });
   async function readRootFiles(opening){
-    hoursScan=null;
     const calendars=new Map(),messages=[];
     let members=[],embedded={dates:{},metadata:{}};
     const files=new Map();
