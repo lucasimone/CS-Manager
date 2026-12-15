@@ -117,7 +117,18 @@ test('manager publishes working days in the attendance folder for a new team ses
  });
  await expect(page.locator('#pmReport')).toContainText('2 calendar days');
  const second=await context.newPage();await second.goto('/?team');
+ // Hold the settings write open, as can happen on a slower browser profile.
+ await second.evaluate(()=>{
+   const save=window.storedHandle;
+   window.storedHandle=async(key,value,...rest)=>{
+     if(value)await new Promise(resolve=>{window.finishTeamSettingsWrite=resolve});
+     return save(key,value,...rest);
+   };
+ });
  await second.locator('#connectTeam').click();
+ await second.waitForFunction(()=>typeof window.finishTeamSettingsWrite==='function');
+ await expect(second.locator('#teamMonth')).toBeHidden();
+ await second.evaluate(()=>window.finishTeamSettingsWrite());
  await second.locator('#teamMonth').fill('2027-01');
  await expect(second.locator('#teamPerson option')).toHaveText('Shared member');
  await expect(second.locator('[data-date="2027-01-08"]')).toContainText('Short Friday');
