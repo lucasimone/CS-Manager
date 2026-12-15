@@ -21,6 +21,12 @@ test('team workspace shares leave between sessions and generates a CSV timesheet
  await page.locator('#absenceDate').fill('2027-01-04');
  await page.locator('#absenceType').selectOption('half');await page.locator('#absenceForm button').click();
  await expect(page.locator('#daySummary')).toContainText('Partial: Demo Member');
+ const hoursBar=page.locator('#hoursBar');
+ await expect(hoursBar).toBeVisible();
+ const monthlyTotal=await hoursBar.evaluate(bar=>bar.max);
+ expect(monthlyTotal).toBe(156);
+ await expect(hoursBar).toHaveJSProperty('value',monthlyTotal-4.25);
+ await expect(page.locator('#hoursDetail')).toHaveText('4.25 h of absence this month');
  const second=await context.newPage();await second.goto('/?team');await second.locator('#connectTeam').click();
  await second.locator('#absenceDate').fill('2027-01-04');
  await expect(second.locator('#daySummary')).toContainText('Partial: Demo Member');
@@ -117,7 +123,18 @@ test('manager publishes working days in the attendance folder for a new team ses
  });
  await expect(page.locator('#pmReport')).toContainText('2 calendar days');
  const second=await context.newPage();await second.goto('/?team');
+ // Hold the settings write open, as can happen on a slower browser profile.
+ await second.evaluate(()=>{
+   const save=window.storedHandle;
+   window.storedHandle=async(key,value,...rest)=>{
+     if(value)await new Promise(resolve=>{window.finishTeamSettingsWrite=resolve});
+     return save(key,value,...rest);
+   };
+ });
  await second.locator('#connectTeam').click();
+ await second.waitForFunction(()=>typeof window.finishTeamSettingsWrite==='function');
+ await expect(second.locator('#teamMonth')).toBeHidden();
+ await second.evaluate(()=>window.finishTeamSettingsWrite());
  await second.locator('#teamMonth').fill('2027-01');
  await expect(second.locator('#teamPerson option')).toHaveText('Shared member');
  await expect(second.locator('[data-date="2027-01-08"]')).toContainText('Short Friday');

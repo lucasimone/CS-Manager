@@ -50,6 +50,9 @@
     #absenceForm label{font-size:.875rem;font-weight:600;color:var(--cs-muted)}
     #teamWorkspace #absenceForm :is(input,select,button){box-sizing:border-box;height:44px;margin:0;font:inherit}
     #teamWorkspace #absenceForm :is(input,select){width:100%;padding:0 12px;border:1px solid var(--cs-divider);border-radius:8px;background-color:var(--cs-field-surface);color:var(--cs-text);font-size:1rem;font-weight:400}
+    .hours-absence{display:flex;align-items:center;flex-wrap:wrap;gap:24px}
+    .hours-summary{flex:1 1 270px;min-width:0}.hours-summary strong,.hours-summary small{display:block}
+    .hours-summary progress{width:100%;height:.75rem;accent-color:var(--cs-primary,#1857ac)}
     #absenceForm button{padding-inline:18px}
     @media(max-width:850px){#teamWorkspace #absenceForm,#teamWorkspace #absenceForm:has(#hoursBox:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:540px){#teamWorkspace #absenceForm,#teamWorkspace #absenceForm:has(#hoursBox:not([hidden])){grid-template-columns:minmax(0,1fr)}}
@@ -74,9 +77,11 @@
   <section class="timesheet-panel" aria-labelledby="teamGenerateTitle"><h2 id="teamGenerateTitle">Monthly timesheet</h2><div class="tools"><label>Month<input id="teamMonth" type="month"></label><label>Team member<select id="teamPerson"></select></label>
   <label>Assignment<select id="teamAssignment"></select></label><button id="teamGenerate">Generate timesheet</button></div></section>
   <section><h2>Monthly calendar</h2><div id="weekGrid"></div><p id="teamDayEvents" aria-live="polite"></p></section>
-  <section><h2>Record an absence</h2><form id="absenceForm"><label>Date<input id="absenceDate" type="date" required></label>
+  <section class="hours-absence"><div><h2>Record an absence</h2><form id="absenceForm"><label>Date<input id="absenceDate" type="date" required></label>
   <label>Absence type<select id="absenceType"><option value="full">Full day</option><option value="half">Half day</option><option value="hours">Hours</option><option value="clear">Remove absence</option></select></label>
-  <label id="hoursBox" hidden>Hours absent<input id="absenceHours" type="number" step=".01" min=".01" max="24"></label><button type="submit">Save absence</button></form></section>
+  <label id="hoursBox" hidden>Hours absent<input id="absenceHours" type="number" step=".01" min=".01" max="24"></label><button type="submit">Save absence</button></form></div>
+  <div class="hours-summary"><h2>Monthly hours</h2><strong id="hoursValue"></strong>
+  <progress id="hoursBar" aria-label="Planned hours after absences as a share of monthly working hours" hidden></progress><small id="hoursDetail" role="status"></small></div></section>
   <section><details id="teamAvailability"><summary>Team availability report</summary><div class="tools"><button class="ghost" id="exportAttendance">Export month (CSV)</button></div>
   <p id="daySummary"></p><p>Planned availability uses EP working hours minus recorded absences. Individual part-time schedules are not included.</p><div id="attendanceTable" class="scroll"></div></details></section>
   <section><details><summary>Team members and working calendar</summary>
@@ -202,8 +207,29 @@
     return events;
   }
   const monthDays=()=>calendarMonth(epCalendar,month()).days;
+  function renderHours(dates){
+    const value=el('hoursValue'),detail=el('hoursDetail'),bar=el('hoursBar');
+    const member=person();
+    bar.hidden=true;
+    detail.textContent='';
+    if(!member){value.textContent='Select a team member';return}
+    if(!dates.length||dates.some(day=>!Number.isFinite(day.hours))){
+      value.textContent='Monthly calendar incomplete';return;
+    }
+    const total=dates.reduce((sum,day)=>sum+day.hours,0);
+    const available=dates.map(day=>availability(member,day.date).hours);
+    if(available.some(hours=>!Number.isFinite(hours))){
+      value.textContent='Resolve conflicting absences to see planned hours';return;
+    }
+    const net=available.reduce((sum,hours)=>sum+hours,0);
+    const format=hours=>hours.toLocaleString(undefined,{maximumFractionDigits:2});
+    value.textContent=format(net)+' h planned out of '+format(total)+' h';
+    detail.textContent=format(total-net)+' h of absence this month';
+    if(total>0){bar.max=total;bar.value=net;bar.hidden=false}
+  }
   function render(){
     const dates=monthDays(),date=el('absenceDate').value,previous=person();
+    renderHours(dates);
     el('teamGenerate').disabled=!assignment()?.ref||!assignment()?.po||!calendarMonth(epCalendar,month()).complete;
     const week=el('weekGrid');week.replaceChildren();
     for(const day of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']){
@@ -245,11 +271,19 @@
   }}
   const teamFolderKey='teamDirectory:'+location.pathname.replace(/index\.html$/, '');
   let rememberedFolder=null;
-  async function openTeamFolder(selected){
+  async function openTeamFolder(selected,remember=false){
     if([controlFolders.name,'CS-Team-attendance'].includes(selected.name))throw Error('Select the annual timesheet folder.');
     const register=await controlFolders.group(selected,'CS-Team-attendance',true);
     selectedRoot=selected;directory=register;
-    el('teamContent').hidden=true;await readRootFiles(true);el('teamContent').hidden=false;
+    el('teamContent').hidden=true;
+    await readRootFiles(true);
+    if(remember){
+      rememberedFolder=selected;
+      try{await storedHandle(teamFolderKey,selected)}catch{
+        el('teamMessage').textContent+=' · This browser could not remember the folder.';
+      }
+    }
+    el('teamContent').hidden=false;
     el('reloadTeam').disabled=false;el('teamFolder').textContent=selected.name;
     el('restoreTeam').hidden=true;
     el('connectTeam').textContent='Change folder';
@@ -257,11 +291,7 @@
   el('connectTeam').onclick=action(async()=>{
     if(!window.showDirectoryPicker)throw Error('Open this workspace in Edge or Chrome to select the shared team folder.');
     const selected=await showDirectoryPicker({mode:'readwrite'});
-    await openTeamFolder(selected);
-    rememberedFolder=selected;
-    try{await storedHandle(teamFolderKey,selected)}catch{
-      el('teamMessage').textContent+=' · This browser could not remember the folder.';
-    }
+    await openTeamFolder(selected,true);
   });
   el('restoreTeam').onclick=action(async()=>{
     if(await rememberedFolder.requestPermission({mode:'readwrite'})==='granted'){
