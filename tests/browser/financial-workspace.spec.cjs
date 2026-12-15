@@ -12,10 +12,11 @@ test('portfolio summary subtracts calculated costs from the budget and supports 
  await expect(page.locator('#costPortfolioRows tr td').nth(0)).toContainText('1000000001');
  const amounts=await page.evaluate(()=>[100000,98580,1420].map(value=>
    new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(value)));
- await expect(page.locator('#costPortfolioRows tr td').nth(1)).toHaveText(amounts[0]);
- await expect(page.locator('#costPortfolioRows tr td').nth(2)).toHaveText(amounts[1]);
- await expect(page.locator('#costPortfolioRows tr td').nth(3)).toHaveText(amounts[2]);
- await page.locator('#costPortfolioRows [data-portfolio-po]').click();
+ await expect(page.locator('#costPortfolioRows tr td').nth(2)).toHaveText(amounts[0]);
+ await expect(page.locator('#costPortfolioRows tr td').nth(3)).toHaveText(amounts[1]);
+ await expect(page.locator('#costPortfolioRows tr td').nth(4)).toHaveText(amounts[2]);
+ await expect(page.locator('#costPortfolioRows tr td').nth(1)).toHaveText('2');
+ await page.getByRole('button',{name:'1000000001',exact:true}).click();
  await expect(page.locator('#costPO')).toHaveValue('1000000001');
  await expect(page.locator('#costDetails')).toBeVisible();
  await expect(page.locator('#costPortfolio')).not.toBeVisible();

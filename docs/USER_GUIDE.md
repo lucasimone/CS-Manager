@@ -1,4 +1,4 @@
-# CS-Manager 2.49.1: user guide
+# CS-Manager 2.50.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -205,3 +205,5 @@ With Drive configured in the Config sheet, opening the contracts workbook starts
 Delivery readiness includes the signed Monthly Activity Report. For ITS20, the fifth EP working day after the selected month is the deadline. The latest reported PDF signature date is used for the warning and the €100-per-working-day estimate. Missing dates or calendar coverage are shown as unverifiable. Late signing is advisory and does not prevent sending.
 
 In Contract consumption, select a CS reference to narrow the portfolio and its costs. Use the star beside a contract or in its detail view, then select Starred only. Stars are saved per CS and PO in this browser.
+
+Select a PO number in the consumption table to open its details. The FTU column sums the visible contracts for that PO. A dash indicates missing or ambiguous allocations.
