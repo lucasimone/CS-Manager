@@ -34,6 +34,7 @@ jobs:
         run: |
           mkdir -p pages-site/{demo,src,preview/pm/src}
           cp index.html pm.html pages-site/
+          for target in pages-site pages-site/demo pages-site/preview/pm; do cp -R attendance-guides "$target/"; done
           cp src/attendance-checks.js src/pm-language.mjs src/control-folders.js src/pm-reconciliation.mjs src/team.js pages-site/src/
           cp demo/expanded.html pages-site/demo/index.html
           mkdir -p pages-site/demo/src
