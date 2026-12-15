@@ -131,7 +131,8 @@
   }
   const month=()=>el('teamMonth').value;
   const person=()=>el('teamPerson').value;
-  function assignment(){return people[Number(el('teamAssignment').value)]}
+  function assignment(){return person()?people[el('teamAssignment').value]:undefined}
+  const memberOptions=()=>Array.from(el('teamPerson').options).filter(option=>option.value);
   async function reload(){
     if(!/^\d{4}-\d{2}$/.test(month()))throw Error('Select a month.');
     const [lists,years,records]=await Promise.all([readEvents('members'),readEvents('calendar-'+month().slice(0,4)),readEvents('absences-'+month())]);
@@ -148,7 +149,7 @@
     epCalendar={dates:calendar,metadata:Object.assign({},...years.map(entry=>entry.metadata),annual?.metadata),errors:[]};
     absences=heads(records);
     const previous=person(),names=new Map(people.map(p=>[nameKey(p.person),p.person]));
-    el('teamPerson').replaceChildren(...Array.from(names,([key,label])=>new Option(label,key)));
+    el('teamPerson').replaceChildren(new Option('Select a team member',''),...Array.from(names,([key,label])=>new Option(label,key)));
     if(names.has(previous))el('teamPerson').value=previous;
     updateAssignments();render();
   }
@@ -156,7 +157,7 @@
     el('teamAssignment').replaceChildren(...people.flatMap((p,i)=>nameKey(p.person)===person()?[new Option([p.ref,p.po].filter(Boolean).join(' · ')||'No contract assigned',String(i))]:[]));
   }
   function availability(p,d){
-    const h=calendar[d],entries=absences.get(dayKey(p,d))||[];
+    const h=calendar[d],entries=p?(absences.get(dayKey(p,d))||[]):[];
     if(entries.length>1)return {kind:'conflict',text:'Review conflict',hours:null};
     const a=entries[0]?.absence;
     if(h===undefined)return {kind:'unknown',text:'Calendar missing',hours:null};
@@ -230,6 +231,8 @@
   function render(){
     const dates=monthDays(),date=el('absenceDate').value,previous=person();
     renderHours(dates);
+    el('teamAssignment').disabled=!previous;
+    el('absenceForm').querySelector('button[type=submit]').disabled=!previous;
     el('teamGenerate').disabled=!assignment()?.ref||!assignment()?.po||!calendarMonth(epCalendar,month()).complete;
     const week=el('weekGrid');week.replaceChildren();
     for(const day of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']){
@@ -253,7 +256,7 @@
       if(d.date===date&&details.length)el('teamDayEvents').textContent=[date,...details].join(' · ');
       button.onclick=()=>{el('absenceDate').value=d.date;render()};week.append(button);
     }
-    const names=[...el('teamPerson').options];
+    const names=memberOptions();
     const present=[],absent=[],partial=[];
     for(const p of names){const a=availability(p.value,date);if(a.kind==='scheduled')present.push(p.text);if(a.kind==='absent')absent.push(p.text);if(a.kind==='partial')partial.push(p.text)}
     el('daySummary').textContent=date+' · Scheduled: '+(present.join(', ')||'—')+' · Partial: '+(partial.join(', ')||'—')+' · Absent: '+(absent.join(', ')||'—');
@@ -274,6 +277,7 @@
   async function openTeamFolder(selected,remember=false){
     if([controlFolders.name,'CS-Team-attendance'].includes(selected.name))throw Error('Select the annual timesheet folder.');
     const register=await controlFolders.group(selected,'CS-Team-attendance',true);
+    el('teamPerson').value='';
     selectedRoot=selected;directory=register;
     el('teamContent').hidden=true;
     await readRootFiles(true);
@@ -395,7 +399,7 @@
   el('teamGenerate').onclick=()=>openTeamTimesheet(assignment(),month());
   el('exportAttendance').onclick=()=>{
     const rows=[['Date','Name','Status','EP hours','Available hours']];
-    for(const d of monthDays())for(const p of el('teamPerson').options){
+    for(const d of monthDays())for(const p of memberOptions()){
       const a=availability(p.value,d.date);rows.push([d.date,p.text,a.text,calendar[d.date]??'',a.hours??'']);
     }
     downloadWorkbook(new Blob(['\uFEFF'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'Team-'+month()+'.csv');
