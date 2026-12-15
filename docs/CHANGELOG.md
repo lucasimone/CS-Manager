@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.50.0 — Contract consumption table
+
+- Open details from the PO number, show FTU allocations, and align numeric columns on alternating rows.
+
 ## 2.49.1 — Consumption filter layout
 
 - Align the starred toggle with the contract selectors and compact stars in the portfolio list.
