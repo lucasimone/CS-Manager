@@ -43,7 +43,7 @@
     #teamWorkspace label{display:grid;min-width:0;max-width:100%;gap:4px}
     #teamWorkspace select,#teamWorkspace input{min-width:0;max-width:100%;box-sizing:border-box}
     #teamWorkspace table{width:100%;border-collapse:collapse}
-    #teamWorkspace #teamMessage:empty,#teamWorkspace #teamFolder:empty{display:none}
+    #teamWorkspace #restoreTeam[hidden],#teamWorkspace #teamMessage:empty,#teamWorkspace #teamFolder:empty{display:none}
     @media(max-width:600px){#teamWorkspace .header-actions{margin:0;justify-content:flex-start}#teamWorkspace .timesheet-panel label{width:100%}}
     #teamWorkspace #absenceForm{display:grid;grid-template-columns:minmax(10rem,14rem) minmax(12rem,19rem) max-content;gap:12px;align-items:end}
     #teamWorkspace #absenceForm:has(#hoursBox:not([hidden])){grid-template-columns:minmax(10rem,14rem) minmax(12rem,19rem) minmax(7rem,9rem) max-content}
@@ -69,7 +69,7 @@
     #weekGrid [data-event=holiday]{background:#fff1ce;color:#674500}
     #teamWorkspace [hidden]{display:none}
   </style><div class="team-header" role="banner"><div class="team-title"><img id="teamLogo" alt="CS-Manager"><h1>Team attendance &amp; timesheets</h1></div>
-  <div class="header-actions"><a href="pm.html" target="_blank" rel="noopener">PM workspace ↗</a><span id="teamFolder"></span><button id="connectTeam">Open shared team folder</button><button id="reloadTeam" class="ghost" disabled>Refresh</button></div></div>
+  <div class="header-actions"><a href="pm.html" target="_blank" rel="noopener">PM workspace ↗</a><span id="teamFolder"></span><button id="restoreTeam" hidden>Restore folder access</button><button id="connectTeam">Open shared team folder</button><button id="reloadTeam" class="ghost" disabled>Refresh</button></div></div>
   <p id="teamMessage" role="status"></p><div id="teamContent" hidden>
   <section class="timesheet-panel" aria-labelledby="teamGenerateTitle"><h2 id="teamGenerateTitle">Monthly timesheet</h2><div class="tools"><label>Month<input id="teamMonth" type="month"></label><label>Team member<select id="teamPerson"></select></label>
   <label>Assignment<select id="teamAssignment"></select></label><button id="teamGenerate">Generate timesheet</button></div></section>
@@ -243,14 +243,32 @@
     try{await fn()}catch(e){if(e.name!=='AbortError')el('teamMessage').textContent=e.message}
     finally{root.inert=false;busy=false}
   }}
-  el('connectTeam').onclick=action(async()=>{
-    if(!window.showDirectoryPicker)throw Error('Open this workspace in Edge or Chrome to select the shared team folder.');
-    const selected=await showDirectoryPicker({mode:'readwrite'});
+  const teamFolderKey='teamDirectory:'+location.pathname.replace(/index\.html$/, '');
+  let rememberedFolder=null;
+  async function openTeamFolder(selected){
     if([controlFolders.name,'CS-Team-attendance'].includes(selected.name))throw Error('Select the annual timesheet folder.');
     const register=await controlFolders.group(selected,'CS-Team-attendance',true);
     selectedRoot=selected;directory=register;
     el('teamContent').hidden=true;await readRootFiles(true);el('teamContent').hidden=false;
     el('reloadTeam').disabled=false;el('teamFolder').textContent=selected.name;
+    el('restoreTeam').hidden=true;
+    el('connectTeam').textContent='Change folder';
+  }
+  el('connectTeam').onclick=action(async()=>{
+    if(!window.showDirectoryPicker)throw Error('Open this workspace in Edge or Chrome to select the shared team folder.');
+    const selected=await showDirectoryPicker({mode:'readwrite'});
+    await openTeamFolder(selected);
+    rememberedFolder=selected;
+    try{await storedHandle(teamFolderKey,selected)}catch{
+      el('teamMessage').textContent+=' · This browser could not remember the folder.';
+    }
+  });
+  el('restoreTeam').onclick=action(async()=>{
+    if(await rememberedFolder.requestPermission({mode:'readwrite'})==='granted'){
+      await openTeamFolder(rememberedFolder);
+    }else{
+      el('teamMessage').textContent='Folder access is required. Restore access or choose another folder.';
+    }
   });
   el('reloadTeam').onclick=action(()=>readRootFiles(false));
   el('teamMonth').onchange=action(async()=>{el('absenceDate').value=month()+'-01';await reload()});
@@ -352,4 +370,14 @@
     }
     downloadWorkbook(new Blob(['\uFEFF'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'Team-'+month()+'.csv');
   };
+  await action(async()=>{
+    try{rememberedFolder=await storedHandle(teamFolderKey)}catch{return}
+    if(!rememberedFolder)return;
+    el('teamFolder').textContent=rememberedFolder.name;
+    el('connectTeam').textContent='Change folder';
+    el('restoreTeam').hidden=false;
+    if(await rememberedFolder.queryPermission({mode:'readwrite'})==='granted'){
+      await openTeamFolder(rememberedFolder);
+    }
+  })();
 })();
