@@ -310,11 +310,19 @@
   }}
   const teamFolderKey='teamDirectory:'+location.pathname.replace(/index\.html$/, '');
   let rememberedFolder=null;
-  async function openTeamFolder(selected){
+  async function openTeamFolder(selected,remember=false){
     if([controlFolders.name,'CS-Team-attendance'].includes(selected.name))throw Error('Select the annual timesheet folder.');
     const register=await controlFolders.group(selected,'CS-Team-attendance',true);
     selectedRoot=selected;directory=register;
-    el('teamContent').hidden=true;await readRootFiles(true);el('teamContent').hidden=false;
+    el('teamContent').hidden=true;
+    await readRootFiles(true);
+    if(remember){
+      rememberedFolder=selected;
+      try{await storedHandle(teamFolderKey,selected)}catch{
+        el('teamMessage').textContent+=' · This browser could not remember the folder.';
+      }
+    }
+    el('teamContent').hidden=false;
     el('reloadTeam').disabled=false;el('teamFolder').textContent=selected.name;
     el('restoreTeam').hidden=true;
     el('connectTeam').textContent='Change folder';
@@ -322,11 +330,7 @@
   el('connectTeam').onclick=action(async()=>{
     if(!window.showDirectoryPicker)throw Error('Open this workspace in Edge or Chrome to select the shared team folder.');
     const selected=await showDirectoryPicker({mode:'readwrite'});
-    await openTeamFolder(selected);
-    rememberedFolder=selected;
-    try{await storedHandle(teamFolderKey,selected)}catch{
-      el('teamMessage').textContent+=' · This browser could not remember the folder.';
-    }
+    await openTeamFolder(selected,true);
   });
   el('restoreTeam').onclick=action(async()=>{
     if(await rememberedFolder.requestPermission({mode:'readwrite'})==='granted'){
