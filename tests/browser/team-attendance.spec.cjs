@@ -11,8 +11,12 @@ test('team workspace shares leave between sessions and generates a CSV timesheet
  await page.locator('#memberName').fill('Demo Member');
  await page.locator('#memberRef').fill('DEMO/01');await page.locator('#memberPO').fill('100000001');
  await page.locator('#memberProfile').fill('DEV');await page.locator('#memberForm button').click();
- await expect(page.locator('#teamPerson option')).toHaveText('Demo Member');
+ await expect(page.locator('#teamPerson option[value]:not([value=""])')).toHaveText('Demo Member');
  await expect(page.locator('#teamWorkspace')).toHaveJSProperty('inert',false);
+ await expect(page.locator('#teamPerson')).toHaveValue('');
+ await expect(page.locator('#teamGenerate')).toBeDisabled();
+ await expect(page.locator('#absenceForm button')).toBeDisabled();
+ await page.locator('#teamPerson').selectOption({label:'Demo Member'});
  await expect(page.locator('#teamAssignment option')).toHaveText('DEMO/01 · 100000001');
  await expect(page.locator('#teamGenerate')).toBeVisible();
  await expect(page.locator('#attendanceTable')).toBeHidden();
@@ -30,6 +34,11 @@ test('team workspace shares leave between sessions and generates a CSV timesheet
  const second=await context.newPage();await second.goto('/?team');await second.locator('#connectTeam').click();
  await second.locator('#absenceDate').fill('2027-01-04');
  await expect(second.locator('#daySummary')).toContainText('Partial: Demo Member');
+ await expect(second.locator('#teamPerson')).toHaveValue('');
+ const day=second.locator('[data-date="2027-01-04"]');
+ await expect(day).toHaveAttribute('data-state','scheduled');
+ await second.locator('#teamPerson').selectOption({label:'Demo Member'});
+ await expect(day).toHaveAttribute('data-state','partial');
  await second.locator('#teamGenerate').click();
  await expect(second.locator('#rtProfile')).toBeHidden();
  await expect(second.locator('#rtLevel')).toBeHidden();
@@ -97,13 +106,15 @@ test('annual folder reads independent sources on open and refresh',async({page})
  await expect(day('2027-11-11')).toContainText('8.5 h');
  await write('CS-Manager-team.json',roster('Demo One'));
  await page.locator('#reloadTeam').click();
+ await expect(page.locator('#teamGenerate')).toBeDisabled();
+ await page.locator('#teamPerson').selectOption({label:'Demo One'});
  await expect(page.locator('#teamGenerate')).toBeEnabled();
- await expect(page.locator('#teamPerson option')).toHaveText('Demo One');
+ await expect(page.locator('#teamPerson option[value]:not([value=""])')).toHaveText('Demo One');
  await write('Working_hours_2027.xlsx','invalid');
  await write('CS-Manager-team.json',roster('Demo Two'));
  await page.locator('#reloadTeam').click();
  await expect(page.locator('#teamMessage')).toContainText('Working_hours_2027.xlsx —');
- await expect(page.locator('#teamPerson option')).toHaveText('Demo Two');
+ await expect(page.locator('#teamPerson option[value]:not([value=""])')).toHaveText('Demo Two');
  await expect(page.locator('#teamGenerate')).toBeDisabled();
 });
 
@@ -136,7 +147,7 @@ test('manager publishes working days in the attendance folder for a new team ses
  await expect(second.locator('#teamMonth')).toBeHidden();
  await second.evaluate(()=>window.finishTeamSettingsWrite());
  await second.locator('#teamMonth').fill('2027-01');
- await expect(second.locator('#teamPerson option')).toHaveText('Shared member');
+ await expect(second.locator('#teamPerson option[value]:not([value=""])')).toHaveText('Shared member');
  await expect(second.locator('[data-date="2027-01-08"]')).toContainText('Short Friday');
  await second.locator('#teamMonth').fill('2028-01');
  await expect(second.locator('[data-date="2028-01-03"]')).toContainText('8.5 h');
