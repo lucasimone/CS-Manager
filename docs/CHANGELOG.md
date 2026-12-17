@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.52.0 — Bridge 1.8 DEV drafts
+
+- Bind the job to its sheet and month calendar. Resume receipt checks after reopening a waiting job. Keep DEV IDs separate.
+
 ## 2.51.2 — Validation status
 
 - Show a green validation badge and keep the demo shortcut from switching timesheets inside the detail view.

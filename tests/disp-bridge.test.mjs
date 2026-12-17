@@ -35,3 +35,13 @@ test('Review switches between Validate and saved badge, locking PDF and DISP on 
    assert.deepEqual(run(r,dirty,true),[false,true,true,true,true,true,true]);
  }
 });
+
+test('v2 job contains only the chosen sheet and month calendar, without tokens',()=>{
+ const x=job({...row,sheet:'TM',period:'2026-11',token:'fake'},cfg,new Date(),{'2026-11-02':0,'2026-10-15':8.5});
+ assert.equal(x.version,2);assert.equal(x.sheet,'TM');assert.equal(x.environment,'DEV');
+ assert.deepEqual(x.calendar.dates,{'2026-11-02':0});assert.ok(!('token' in x));
+});
+test('Unconfirmed status retains created ID without claiming a draft',()=>{
+ const key={id:'a',sourceHash:'b',revision:'c'};
+ assert.equal(receipt(key,{...key,status:'CREATED',environment:'DEV',dispId:123}),'CREATED · DISP #123');
+});
