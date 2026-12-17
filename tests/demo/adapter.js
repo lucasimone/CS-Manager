@@ -55,6 +55,12 @@ async function startDemo(){
      {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'CS-Manager-demo-film.xlsx');
    banner.insertBefore(download,exit);
  }
+ const loading=document.createElement('dialog');
+ loading.id='demoLoading';
+ loading.textContent='Preparazione dei timesheet di prova…';
+ document.body.append(loading);
+ loading.oncancel=e=>e.preventDefault();
+ loading.showModal();
  document.body.prepend(banner);
  if(demoExpanded&&location.hash==='#disp'){
    label.textContent='DISP · Caricamento dei timesheet di prova…';
@@ -115,6 +121,7 @@ async function startDemo(){
    monthFolder.children.set(folder.name,folder);
    await useDeliveryFolder(folder);
  };
+ loading.close();loading.remove();
  showPage(demoExpanded?'overview':'contracts');banner.dataset.ready='true';
  if(demoExpanded){
    if(location.hash==='#disp')label.textContent='DISP · Dati sintetici · Nessun invio reale';
@@ -131,6 +138,7 @@ async function startDemo(){
  }
 }
 startDemo().catch(error=>{
+ document.getElementById('demoLoading')?.remove();
  const banner=$('#demoBanner');if(banner){banner.dataset.ready='false';banner.textContent='DEMO initialization failed: '+error.message}
  console.error(error);
 });

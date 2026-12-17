@@ -1,4 +1,4 @@
-# CS-Manager 2.51.0: user guide
+# CS-Manager 2.51.1: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -215,3 +215,7 @@ Open a saved, validated timesheet and select Create DISP. Review the usernames i
 The branch prepares DEV jobs only. A compatible consumer is still required. Bridge 1.7.1 does not consume them. No PDF is generated or transmitted here. The manual ID and PDF workflow remains available. Do not use real staff data in the preview.
 
 Paths relative to the year folder are disp/dev/pending/<key>.json and disp/dev/results/<key>.json. Keep the pending record until the result is durable. The key hashes the environment, source path and workbook hash. A consumer must independently authorize the operator, check the workbook hash, relative path, saved validation revision, recipients and environment and prevent duplicate submissions across devices. A result must include id, environment, sourceHash, revision, status and a numeric dispId for successful requests. DEV results are never copied to production. Refresh reads the separate result, with five-second checks while the newly queued job stays open.
+
+### Manual alternative
+
+Use Print PDF on a validated timesheet, save the PDF from the browser, then create the request in the DISP portal. Use Record DISP ID to enter the ID returned by the portal. Both shortcuts are also available from Create DISP. Neither queues a job. Check existing requests before creating another one. The demo only previews printing and stores edits in memory. Signer choices are retained for the same row until reanalysis or reload. If a source changes, the dialog remains open and queuing is blocked. Refresh retries the check. Run analysis explicitly to use changed data.

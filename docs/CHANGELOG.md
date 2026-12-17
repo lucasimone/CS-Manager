@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.51.1 — Manual workflow and stable demo startup
+
+- Offer PDF and manual ID entry inside the DEV dialog. Keep signer choices for the current row. Wait for demo preparation before enabling navigation.
+
 ## 2.51.0 — DISP bridge preview
 
 - Prepare validated timesheets for the separate DEV queue and inspect draft receipts. The demo simulates the receipt in memory.
