@@ -18,3 +18,20 @@ test('DEV draft skips absent PM, renumbers, binds result to revision and environ
  assert.equal(receipt(x,result),'DRAFT · DISP #123');
  for(const change of [{environment:'PROD'},{sourceHash:'other'},{id:'other'},{revision:'v2'},{dispId:'invalid'}])assert.throws(()=>receipt(x,{...result,...change}));
 });
+test('Review switches between Validate and saved badge, locking PDF and DISP on revoke or edits',()=>{
+ const actions=html.slice(html.indexOf('function pdfAllowed('),html.indexOf("let timesheetStep='review'"));
+ const run=new Function('previewCurrent','pdfDirty','unresolved',`
+ const els={}, $=id=>els[id]??={};
+ const steps=['review','pdf','disp'].map(timesheetStep=>({dataset:{timesheetStep},setAttribute(){},removeAttribute(){}}));
+ const document={querySelectorAll:()=>steps},reviewSaving=false,printPreparing=false,dispSaving=false,dispExpected=null,timesheetStep='review';
+ const controlRows=()=>[{querySelector:()=>({value:unresolved?'Anomalo':'OK'}),classList:{toggle(){}},dataset:{}}],controlStateKey=()=>'',needsControlReview=()=>unresolved,canSaveTimesheet=()=>true,updateDispActions=()=>{};
+ ${actions}
+ updatePdfAction();
+ return [$('#validateTimesheet').hidden,$('#validateTimesheet').disabled,$('#validatedBadge').hidden,$('#bridgeOpen').hidden,$('#bridgeOpen').disabled,$('#browserPdf').disabled,steps[2].disabled];`);
+ const saved={...row,controlDirectory:{},sourceHandle:{},controlSignature:'sig',sheet:'TS'};
+ assert.deepEqual(run(saved,false,false),[true,true,false,false,false,false,false]);
+ for(const [r,dirty] of [[{...saved,controlValidated:false},false],[saved,true]]){
+   assert.deepEqual(run(r,dirty,false),[false,false,true,true,true,true,true]);
+   assert.deepEqual(run(r,dirty,true),[false,true,true,true,true,true,true]);
+ }
+});

@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.51.2 — Validation status
+
+- Show a green validation badge and keep the demo shortcut from switching timesheets inside the detail view.
+
 ## 2.51.1 — Manual workflow and stable demo startup
 
 - Offer PDF and manual ID entry inside the DEV dialog. Keep signer choices for the current row. Wait for demo preparation before enabling navigation.

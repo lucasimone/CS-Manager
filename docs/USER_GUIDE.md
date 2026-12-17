@@ -1,4 +1,4 @@
-# CS-Manager 2.51.1: user guide
+# CS-Manager 2.51.2: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -219,3 +219,5 @@ Paths relative to the year folder are disp/dev/pending/<key>.json and disp/dev/r
 ### Manual alternative
 
 Use Print PDF on a validated timesheet, save the PDF from the browser, then create the request in the DISP portal. Use Record DISP ID to enter the ID returned by the portal. Both shortcuts are also available from Create DISP. Neither queues a job. Check existing requests before creating another one. The demo only previews printing and stores edits in memory. Signer choices are retained for the same row until reanalysis or reload. If a source changes, the dialog remains open and queuing is blocked. Refresh retries the check. Run analysis explicitly to use changed data.
+
+A green check replaces Validate timesheet once validation is saved and the record is ready. More actions → Revoke validation returns to the checks and locks PDF and DISP. The demo shortcut is only available outside timesheet detail.

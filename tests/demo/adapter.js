@@ -127,8 +127,13 @@ async function startDemo(){
    if(location.hash==='#disp')label.textContent='DISP · Dati sintetici · Nessun invio reale';
    const testDisp=document.createElement('button');
    testDisp.textContent='DISP · Demo';testDisp.style.cssText=reset.style.cssText;
+   const detail=$('#timesheetDetailView');
+   const syncShortcut=()=>{testDisp.hidden=!detail.classList.contains('hidden')};
+   new MutationObserver(syncShortcut).observe(detail,{attributes:true,attributeFilter:['class']});
+   syncShortcut();
    banner.insertBefore(testDisp,exit);
    testDisp.onclick=async()=>{
+     if(activeAppPage==='timesheetDetail')return;
      const x=results.find(r=>r.controlValidated&&!r.manualExclusion?.active&&r.sourceHandle&&r.sheet);
      if(!x)return;
      await openTimesheetDetail(x);
