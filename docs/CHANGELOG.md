@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.51.0 — DISP bridge preview
+
+- Prepare validated timesheets for the separate DEV queue and inspect draft receipts. The demo simulates the receipt in memory.
+
 ## 2.50.0 — Contract consumption table
 
 - Open details from the PO number, show FTU allocations, and align numeric columns on alternating rows.

@@ -56,6 +56,10 @@ async function startDemo(){
    banner.insertBefore(download,exit);
  }
  document.body.prepend(banner);
+ if(demoExpanded&&location.hash==='#disp'){
+   label.textContent='DISP · Caricamento dei timesheet di prova…';
+   for(const k of Object.keys(demoFixtures).filter(k=>k!=='master.xlsx').slice(8))delete demoFixtures[k];
+ }
  document.title='CS-Manager — DEMO / QA';
  for(const id of ['pickMaster','pickDirectory','reconnectMaster','reconnectDirectory','master','yearFolder','files','folder','nativeMasterLabel']){
    const node=$('#'+id);if(!node)continue;
@@ -112,6 +116,19 @@ async function startDemo(){
    await useDeliveryFolder(folder);
  };
  showPage(demoExpanded?'overview':'contracts');banner.dataset.ready='true';
+ if(demoExpanded){
+   if(location.hash==='#disp')label.textContent='DISP · Dati sintetici · Nessun invio reale';
+   const testDisp=document.createElement('button');
+   testDisp.textContent='DISP · Demo';testDisp.style.cssText=reset.style.cssText;
+   banner.insertBefore(testDisp,exit);
+   testDisp.onclick=async()=>{
+     const x=results.find(r=>r.controlValidated&&!r.manualExclusion?.active&&r.sourceHandle&&r.sheet);
+     if(!x)return;
+     await openTimesheetDetail(x);
+     if(previewCurrent===x)$('#bridgeOpen').click();
+   };
+   if(location.hash==='#disp')testDisp.click();
+ }
 }
 startDemo().catch(error=>{
  const banner=$('#demoBanner');if(banner){banner.dataset.ready='false';banner.textContent='DEMO initialization failed: '+error.message}

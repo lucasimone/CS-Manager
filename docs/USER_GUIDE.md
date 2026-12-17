@@ -1,4 +1,4 @@
-# CS-Manager 2.50.0: user guide
+# CS-Manager 2.51.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -207,3 +207,11 @@ Delivery readiness includes the signed Monthly Activity Report. For ITS20, the f
 In Contract consumption, select a CS reference to narrow the portfolio and its costs. Use the star beside a contract or in its detail view, then select Starred only. Stars are saved per CS and PO in this browser.
 
 Select a PO number in the consumption table to open its details. The FTU column sums the visible contracts for that PO. A dash indicates missing or ambiguous allocations.
+
+## DISP Bridge preview (DEV)
+
+Open a saved, validated timesheet and select Create DISP. Review the usernames in order, omit absent signers only when permitted, and optionally add an observer. The expanded demo uses fictional logins and an in-memory draft receipt. Reloading resets it.
+
+The branch prepares DEV jobs only. A compatible consumer is still required. Bridge 1.7.1 does not consume them. No PDF is generated or transmitted here. The manual ID and PDF workflow remains available. Do not use real staff data in the preview.
+
+Paths relative to the year folder are disp/dev/pending/<key>.json and disp/dev/results/<key>.json. Keep the pending record until the result is durable. The key hashes the environment, source path and workbook hash. A consumer must independently authorize the operator, check the workbook hash, relative path, saved validation revision, recipients and environment and prevent duplicate submissions across devices. A result must include id, environment, sourceHash, revision, status and a numeric dispId for successful requests. DEV results are never copied to production. Refresh reads the separate result, with five-second checks while the newly queued job stays open.
