@@ -1,4 +1,4 @@
-# CS-Manager 2.56.0: user guide
+# CS-Manager 2.57.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -236,3 +236,12 @@ Select a month and expand a PO to review the Monthly Activity Report and each ex
 Bridge 1.15 writes DEV report receipts under `disp/dev/report-results` and status snapshots under `disp/dev/report-status`. The app uses the last matching local status, even with the Bridge closed. A dash means no matching DISP record is available. The local check time refers to the folder scan. Use the Bridge to query DISP.
 
 A completed request can still lack a PDF. Signature detection checks the PDF structure only. It does not authenticate the signer. Check files flagged as different against the Bridge copy. Continue using the existing folder selection, report selection and manual signature confirmations before preparing financial delivery. The dashboard neither sends documents nor confirms delivery.
+
+
+### Delivery ready and Financial Officer email
+
+Configure the shared year path and select the month in Delivery. Expand a ready PO to inspect the local email draft for the selected contract. It includes hours, costs and the paths to the Excel folder, PDF folder and Monthly Activity Report. No attachments or messages are transmitted automatically.
+
+All expected timesheets and the report need a detected signature. Missing documents, mismatched files, known incomplete DISP states, missing costs or unresolved validation checks prevent the automatic draft. When using the manual workflow, select the folder and signed report as before. The automatic folder lookup uses the existing annual folder and works with the Bridge closed.
+
+Choose Review signatures and draft to select the PO and contract. Confirm the timesheet signatures and verify the Financial Officer address. Open the client manually, review and send. Use Confirm sent only after sending. A recorded delivery is marked as sent and does not trigger a new automatic draft.

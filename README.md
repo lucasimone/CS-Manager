@@ -4,7 +4,7 @@
 
 **Contract management, timesheet validation and financial monitoring in a standalone browser application.**
 
-Current documented release: **2.56.0** — see the [changelog](docs/CHANGELOG.md).
+Current documented release: **2.57.0** — see the [changelog](docs/CHANGELOG.md).
 
 CS-Manager brings contract information, resource allocation, monthly timesheet review and financial delivery preparation into a single workspace. It reads selected Excel workbooks locally in the browser and stores review decisions in an annual JSON archive.
 
@@ -144,3 +144,4 @@ Open a contract in **Contracts** and select **Clone for extension**. Review the 
 When the new PO is assigned, open the extension, select **Edit contract**, replace the temporary code with the final numeric PO and save. The app updates the extension and its resource associations together. Cloned resources use the roster and can be edited there. Timesheets, financial history and the original PO worksheet are outside the clone.
 
 Use the [team workspace](index.html?team) for shared monthly availability and self-service timesheets.
+

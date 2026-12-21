@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.57.0 — Delivery readiness and Financial Officer drafts
+
+- Show a draft for each ready PO and contract with signed timesheets and Monthly Activity Report. The user opens the email client, sends the message and records delivery manually.
+
 ## 2.56.0 — Signed PDFs by PO
 
 - Inspect the Monthly Activity Report and expected timesheets from Delivery, grouped by PO and contract.
@@ -629,3 +633,4 @@ Save the DISP request ID in Timesheet Detail and open it from Delivery.
 ### 1.0.0
 - Review timesheets, browse contracts and profiles, and analyze consumption by PO.
 - Filters, CSV export, consumption charts, and local file and folder settings.
+

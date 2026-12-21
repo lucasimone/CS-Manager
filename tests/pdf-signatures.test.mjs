@@ -117,3 +117,51 @@ test('Delivery reads report and timesheet status separately from signed PDF avai
  files['a-validated.pdf']=pdf('A-VALIDATED.pdf');
  assert.equal((await read())[1].pdf.state,'ready');
 });
+
+test('PO needs signed report and all expected signed timesheets before drafting mail',()=>{
+ const ctx=vm.createContext({dispText:it=>it,displayPeriod:m=>m});
+ vm.runInContext(html.slice(html.indexOf('function financeMessage('),html.indexOf('async function verifyFinanceScope('))+
+   html.slice(html.indexOf('function poMailPlan('),html.indexOf('function planDelivery(')),ctx);
+ const g={ref:'CS-01',po:'101',expected:1,validated:1},card={g,rows:['report-signed.pdf','TS-signed.pdf'].map(name=>({pdf:{name,state:'ready'}}))};
+ const paths={recipient:'officer@example.invalid',location:'year/08',pdfLocation:'year/08/Delivery/101'};
+ const scope={rows:[{x:{profile:'BA',person:'Demo',ns:2,os:3},entry:{rateNS:30,rateOS:40},cost:180}],invalid:[],excluded:[]};
+ const plan=(sent=false)=>ctx.poMailPlan(card,'2026-08',scope,paths,sent);
+ const {draft}=plan();
+ assert.match(draft.subject,/CS-01 .*PO 101/);
+ assert.equal(draft.recipient,paths.recipient);
+ assert.match(draft.body,/Monthly total: €180.00/);
+ assert.ok(draft.body.includes('year/08/Delivery/101/report-signed.pdf'));
+ assert.equal(plan(true).draft,undefined);
+ for(const row of card.rows){
+  for(const state of ['missing','review','unknown','changed']){
+   row.pdf.state=state;assert.equal(plan().draft,undefined);
+  }
+  row.pdf.state='ready';row.incomplete=true;assert.equal(plan().draft,undefined);row.incomplete=false;
+ }
+ g.duplicates=1;assert.equal(plan().draft,undefined);g.duplicates=0;
+ scope.invalid.push({});assert.equal(plan().draft,undefined);scope.invalid=[];
+ card.rows.pop();assert.equal(plan().draft,undefined);
+});
+test('automatic PO preview leaves dispatch and signature confirmation manual',()=>{
+ const fields={},get=id=>fields[id]??={checkValidity:()=>true};
+ const ctx=vm.createContext({$:get,dispText:it=>it,financialDeliveryKey:(...a)=>JSON.stringify(a),
+  pdfTrackingBusy:false,financialTrackingBusy:false,poMailFocus:'',financeDraft:null,
+  currentDeliveryFolder:()=>ctx.deliveryFolderSelection,pdfConfirmationMatches:r=>!!r?.signed,
+  renderPdfTracking(){},renderFinancialHistory(){},clearFinanceDraft(){ctx.financeDraft=null;get('#openFinanceMail').disabled=true;get('#financeMailPreview').value=''}});
+ vm.runInContext(html.slice(html.indexOf('function syncPoDraft('),html.indexOf('function reviewPoMail(')),ctx);
+ const draft={month:'2026-08',po:'101',cs:'01',recipient:'test@example.invalid',subject:'Test',body:'Body'};
+ const card={plan:{draft},g:{expected:1},folder:{name:'101'},path:'08/Delivery/101',rows:[
+  {pdf:{name:'report.pdf',hash:'1',signatures:{}}},{pdf:{name:'sheet.pdf'},source:{controlPath:'file'}}]};
+ const root={},records={file:{signed:false}};
+ ctx.syncPoDraft(card,root,records);
+ assert.equal(get('#financeMailPreview').value,'Subject: Test\n\nBody');
+ assert.equal(get('#openFinanceMail').disabled,true);
+ assert.equal(records.file.signed,false);
+ records.file.signed=true;
+ ctx.syncPoDraft(card,root,records);
+ assert.equal(get('#openFinanceMail').disabled,false);
+ assert.equal(ctx.financeDraft.auto,true);
+ card.plan={};ctx.syncPoDraft(card,root,records);
+ assert.equal(ctx.financeDraft,null);
+ assert.equal(get('#openFinanceMail').disabled,true);
+});

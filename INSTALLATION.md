@@ -1,4 +1,4 @@
-# CS-Manager 2.56.0: installation
+# CS-Manager 2.57.0: installation
 
 1. Copy the entire `CS-Manager` folder to the target computer. Keep its folders together.
 2. Open `index.html` in a recent version of Chrome or Edge. No installation is required for the normal workflow.
@@ -74,3 +74,4 @@ Open a contract in **Contracts** and select **Clone for extension**. Review the 
 When the new PO is assigned, open the extension, select **Edit contract**, replace the temporary code with the final numeric PO and save. The app updates the extension and its resource associations together. Cloned resources use the roster and can be edited there. Timesheets, financial history and the original PO worksheet are outside the clone.
 
 Distribute src/team.js alongside index.html for the team workspace. Each team member opens index.html?team in Edge or Chrome and selects the same dedicated writable network folder. Manage membership and access through the folder permissions.
+
