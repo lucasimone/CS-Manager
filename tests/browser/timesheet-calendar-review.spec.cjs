@@ -48,6 +48,7 @@ test('changing the language translates an open timesheet without changing its dr
  await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true',{timeout:30000});
  await openPage(page,'timesheets');
  await page.locator('#rows button[data-i]').first().click();
+ await page.locator('#reviewAll').click();
  const comment=page.locator('#controlCheckRows input').first();
  await comment.fill('Review draft');
  await page.locator('#detailsTab').click();

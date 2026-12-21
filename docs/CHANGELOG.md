@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.55.1 — Timesheet checks
+
+- Open Checks on Needs review even when the list is empty. All remains available.
+
 ## 2.55.0 — Offline DISP status tracking
 
 - Record six local statuses in the annual controls. Read optional DEV snapshots from Bridge 1.13.0. Manual overrides take priority until explicitly cleared. Signature checks remain independent.

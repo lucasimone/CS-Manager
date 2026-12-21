@@ -53,6 +53,10 @@ test('validate, preview and print, save a DISP ID and reopen the saved request',
 test('filter review items without losing the draft and block validation until the comment is entered',async({page})=>{
  await openTimesheet(page);
  const rows=page.locator('#controlCheckRows .control-row');
+ await expect(page.locator('#reviewPending')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#noPendingChecks')).toBeVisible();
+ await expect(page.locator('#controlCheckRows .control-row:visible')).toHaveCount(0);
+ await page.locator('#reviewAll').click();
  const item=rows.first();
  await item.locator('select').selectOption('Accettato con commento');
  await expect(page.locator('#validateTimesheet')).toBeDisabled();
