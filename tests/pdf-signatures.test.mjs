@@ -74,3 +74,46 @@ test('report deadline counts EP working days across month and year boundaries',(
  delete dates['2027-01-11'];
  assert.equal(timing('2026-12','2027-01-12',{dates}).lateDays,null);
 });
+
+
+test('Delivery reads report and timesheet status separately from signed PDF availability',async()=>{
+ const {webcrypto}=await import('node:crypto');
+ const api=html.slice(html.indexOf('function deliveryCode('),html.indexOf('function deliveryCard('));
+ const digest=async(_,bytes)=>Buffer.from(await webcrypto.subtle.digest('SHA-256',bytes)).toString('hex');
+ Object.assign(context,{workbookHash:digest,TextEncoder,esc:String,dispText:t=>t,dispIdFor:()=>'',savedDev:()=>null,
+   suggestedPdfFilename:()=> 'A-VALIDATED.pdf',devKey:async()=> 'job',devLink:d=>d.status,hex:cms.toString('hex')});
+ vm.runInContext(api,context);
+ const bytes=await vm.runInContext(`(async()=>{
+   const doc=await PDFLib.PDFDocument.create();doc.addPage();
+   const sig=doc.context.obj({Type:'Sig',ByteRange:[0,16,100,25],Contents:PDFLib.PDFHexString.of(hex)});
+   doc.getForm().acroForm.addField(doc.context.register(doc.context.obj({FT:'Sig',T:PDFLib.PDFString.of('Test'),V:doc.context.register(sig)})));
+   return doc.save();
+ })()`,context);
+ function folder(children){
+  const get=n=>{if(children[n])return children[n];throw Object.assign(Error(),{name:'NotFoundError'})};
+  return {entries:()=>Object.entries(children),getDirectoryHandle:get,getFileHandle:get};
+ }
+ const json=o=>({getFile:async()=>new Blob([JSON.stringify(o)])});
+ const pdf=name=>({kind:'file',name,getFile:async()=>({size:bytes.length,lastModified:1,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)})});
+ const g={po:'123',ref:'ABC/CS1',rows:[{person:'Demo',validated:true,active:[{controlPath:'08/A.xlsx',controlSourceHash:'a',controlRevision:'v'}]}]};
+ const id=await digest(null,new TextEncoder().encode(JSON.stringify(['DEV','MAR','08','ABC/CS1','123'])));
+ const target={month:'08',cs:g.ref,po:g.po},filename='Monthly Activity Report - 2026-08 - CS-ABC~2FCS1_PO-123.pdf';
+ const receipt={environment:'DEV',dispId:'456',id,target,filename,sourceHash:'src'};
+ const checkedAt=new Date().toISOString(),status={...receipt,kind:'MAR',status:'COMPLETED',checkedAt};
+ const ts={environment:'DEV',dispId:'789',id:'job',revision:'v',sourceHash:'a',status:'ONGOING',checkedAt};
+ const reports={[id+'.json']:json(status)},dev=folder({'report-results':folder({[id+'.json']:json(receipt)}),'report-status':folder(reports),status:folder({'job.json':json(ts)})});
+ const files={},root=folder({'08':folder({Delivery:folder({'123':folder(files)})})});
+ const read=async()=>JSON.parse(JSON.stringify((await context.deliveryRows(g,{root,dev,month:'2026-08',records:{},cache:new Map()})).rows));
+ const first=await read();
+ assert.deepEqual(first.map(r=>[r.disp,r.pdf.state]),[['COMPLETED','missing'],['ONGOING','missing']]);
+ files[first[0].name]=pdf(first[0].name);
+ files['a-validated-signed.pdf']=pdf('A-VALIDATED-signed.pdf');
+ assert.deepEqual((await read()).map(r=>r.pdf.state),['ready','ready']);
+ reports[id+'.json']=json({...status,signed:{hash:'wrong'}});
+ assert.equal((await read())[0].pdf.state,'changed');
+ reports[id+'.json']=json({...status,target:{...target,po:'456'}});
+ assert.notEqual((await read())[0].disp,'COMPLETED');
+ delete files['a-validated-signed.pdf'];
+ files['a-validated.pdf']=pdf('A-VALIDATED.pdf');
+ assert.equal((await read())[1].pdf.state,'ready');
+});

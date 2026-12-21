@@ -1,5 +1,11 @@
 # CS-Manager changelog
 
+## 2.56.0 — Signed PDFs by PO
+
+- Inspect the Monthly Activity Report and expected timesheets from Delivery, grouped by PO and contract.
+- Display DEV report status from Bridge 1.15 alongside signature detection and missing or changed PDFs.
+- Support signed filenames and the existing manual selection and confirmation workflow.
+
 ## 2.55.2 — A4 timesheet preview
 
 - Share print layout and page fitting between Print PDF and preview. Render compact timesheets with the Bridge hour categories and signature blocks.

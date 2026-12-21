@@ -1,4 +1,4 @@
-# CS-Manager 2.55.2: user guide
+# CS-Manager 2.56.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -227,3 +227,12 @@ For optional DEV synchronization, open Bridge 1.13.0 with a DEV token and the sa
 Use Print PDF on a validated timesheet, save the PDF from the browser, then create the request in the DISP portal. Use Record DISP ID to enter the ID returned by the portal. Both shortcuts are also available from Create DISP. Neither queues a job. Check existing requests before creating another one. The demo only previews printing and stores edits in memory. Signer choices are retained for the same row until reanalysis or reload. If a source changes, the dialog remains open and queuing is blocked. Refresh retries the check. Run analysis explicitly to use changed data.
 
 A green check replaces Validate timesheet once validation is saved and the record is ready. More actions → Revoke validation returns to the checks and locks PDF and DISP. The demo shortcut is only available outside timesheet detail.
+
+
+### Delivery — Signed PDFs by PO
+
+Select a month and expand a PO to review the Monthly Activity Report and each expected timesheet. The counters include the report. Choose a PO or CS to narrow the list. The local scan reads `MM/Delivery/<PO>` in the annual folder. When a contract is selected, the manually selected folder and report can also be used. The list checks again every 30 seconds while Delivery is visible. Refresh list rereads the files immediately.
+
+Bridge 1.15 writes DEV report receipts under `disp/dev/report-results` and status snapshots under `disp/dev/report-status`. The app uses the last matching local status, even with the Bridge closed. A dash means no matching DISP record is available. The local check time refers to the folder scan. Use the Bridge to query DISP.
+
+A completed request can still lack a PDF. Signature detection checks the PDF structure only. It does not authenticate the signer. Check files flagged as different against the Bridge copy. Continue using the existing folder selection, report selection and manual signature confirmations before preparing financial delivery. The dashboard neither sends documents nor confirms delivery.
