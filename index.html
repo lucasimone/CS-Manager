@@ -1,4 +1,4 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTgiIGZpbGw9IiM2ZjViZDUiLz48cGF0aCBkPSJNMjkgMjJhMTEgMTEgMCAxIDAgMCAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00NyAyM2MtMi0yLTQtMy03LTMtNCAwLTcgMi03IDUgMCA3IDE1IDMgMTUgMTEgMCA0LTMgNy04IDctMyAwLTYtMS04LTMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg=="><title>CS-Manager 2.54.1 · Controllo timesheet</title><style>
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTgiIGZpbGw9IiM2ZjViZDUiLz48cGF0aCBkPSJNMjkgMjJhMTEgMTEgMCAxIDAgMCAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00NyAyM2MtMi0yLTQtMy03LTMtNCAwLTcgMi03IDUgMCA3IDE1IDMgMTUgMTEgMCA0LTMgNy04IDctMyAwLTYtMS04LTMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg=="><title>CS-Manager 2.55.0 · Controllo timesheet</title><style>
 .fa-toolbar label,.fa-paste,.fa-editor-row label{display:grid;gap:5px}
 .fa-toolbar label{min-width:150px}
 #faBudgetView .fa-metrics,#faUsageView .fa-metrics,#overviewFa .fa-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:14px 0}
@@ -596,6 +596,11 @@ html[data-theme="dark"] #validatedBadge{background:#123d32;color:#b5f6d2}
 #dispChoice h2{margin:0}#dispChoice button{display:block;width:100%;margin-top:14px}
 #dispChoice small{display:block;margin:8px 0 18px;line-height:1.5}
 #devReceipt:not([hidden]){display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap;background:#eef2ff;color:#3730a3;border-radius:12px;margin:10px 0}
+.disp-status-panel{margin:12px 0;padding:12px 14px;border:1px solid #aac2d9;border-radius:10px}
+.disp-status-panel[hidden],.disp-status-panel [hidden]{display:none!important}
+.disp-status-panel select{min-width:145px;width:auto}
+.disp-status-panel .workflow-controls{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.disp-status-panel small{display:block;max-width:70ch}
 #devCard{margin:12px 0;padding:16px;border-radius:12px;background:#eef6ff;color:#133b67}
 #devCard .workflow-controls{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 #devCard input{width:14ch}#devCard a{color:#145bb0;font-weight:650}#devError{color:#982b14}
@@ -617,7 +622,7 @@ html[data-theme="dark"] #validatedBadge{background:#123d32;color:#b5f6d2}
 <label for="userName">Nome utente</label><input id="userName" type="text" maxlength="60" placeholder="Nome utente">
 <label for="language">Lingua</label><select id="language"><option value="en">English</option><option value="fr">Français</option><option value="it">Italiano</option></select>
 <span id="themeCaption">Tema</span><div class="pref-themes" role="group" aria-labelledby="themeCaption"><button type="button" id="themeLight" data-theme-choice="light">Chiaro</button><button type="button" id="themeToggle" data-theme-choice="dark">Scuro</button><button type="button" data-theme-choice="ep">EP</button></div>
-<hr><span>Versione</span><button type="button" id="openChangelog" class="version-link" aria-label="Apri registro modifiche" aria-controls="changelogView" aria-expanded="false">2.54.1</button>
+<hr><span>Versione</span><button type="button" id="openChangelog" class="version-link" aria-label="Apri registro modifiche" aria-controls="changelogView" aria-expanded="false">2.55.0</button>
 <a id="launchDemo" href="demo/index.html" target="_blank" rel="noopener noreferrer">Avvia DEMO</a><small>Dati sintetici · nuova scheda</small></div></details></div><div class="bottomversion"><span class="providedby">© DATASOL · <span id="sidebarVersion" data-source-value></span></span></div></div></aside><div class="workspace"><header class="topbar"><div class="topbar-leading"><div class="topbar-title"><h1 id="pageTitle">Contratti</h1><div class="sub" id="pageSubtitle">Consulta i dettagli presenti nel foglio Contracts.</div></div></div><div class="topbar-actions"><div class="shell-context"><div class="topbar-item"><span class="topbar-caption">Mese corrente</span><strong id="currentMonth"></strong></div></div><div class="shell-primary"><button type="button" id="quickAnalyze" class="quick-analyze" aria-label="Analizza timesheet" title="Analizza timesheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/></svg><span>Analizza</span></button><button type="button" class="alert-button" id="openAlerts" aria-label="Segnalazioni timesheet" title="Segnalazioni timesheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-2 6.5-2 8h16c0-1.5-2-2-2-8M10 20h4"/></svg><span id="alertCount" class="alert-count hidden"></span></button><span id="topUser" data-source-value dir="auto" hidden></span></div></div></header><main class="app" id="mainContent" tabindex="-1"><div class="pagehead"><button id="newContract" class="pagehead-action">＋ Nuovo contratto</button></div><section id="epCalendarView" class="hidden"><div class="calendar-toolbar"><button type="button" class="ghost" id="calendarPrevious" aria-label="Mese precedente">←</button><label for="calendarMonthInput">Mese</label><input type="month" id="calendarMonthInput"><button type="button" class="ghost" id="calendarNext" aria-label="Mese successivo">→</button><button type="button" class="ghost" id="calendarToday">Mese corrente</button><span id="calendarSource" class="sub" role="status"></span></div><div id="calendarMetrics" class="finance-kpis"></div><div id="calendarWarning" class="notice hidden" role="status"></div><section class="box calendar-panel"><h2 id="calendarHeading"></h2><div class="calendar-weekdays" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span></div><div id="calendarGrid" class="calendar-grid" role="list" aria-label="Calendario mensile"></div><div class="calendar-legend"><span data-kind="normal">8,5 h</span><span data-kind="short">5 h / 4,25 h</span><span data-kind="closed">0 h</span><span data-kind="unknown">Dati mancanti</span><span data-location="LU">Festività LU</span><span data-location="BR">Festività BR</span><span class="calendar-violation">Anomalie timesheet</span></div><p class="sub">Le festività locali sono mostrate solo se identificate nel master Excel. Le ore del calendario restano il riferimento per la validazione.</p></section><section class="box calendar-panel"><h2>Riepilogo annuale</h2><div class="tablewrap"><table class="calendar-year-table"><thead><tr><th>Mese</th><th>Ore massime</th><th>Giorni lavorativi</th><th>Giorni a zero ore</th><th>Copertura</th></tr></thead><tbody id="calendarAnnualRows"></tbody></table></div></section></section><section id="overviewView" class="hidden"><div class="overview-context"><span id="overviewContext" class="sub" role="status"></span><label for="overviewMonth">Mese analizzato <select id="overviewMonth"><option value="">Tutti i mesi</option></select></label></div><div id="overviewKpis" class="overview-kpis"></div><p class="sub overview-note">Budget e disponibilità: soli PO univoci dei contratti attivi, valori salvati in Excel. Costi: soli timesheet caricati e valorizzabili nel periodo selezionato, anche di contratti non attivi. Non sono fatture.</p><p id="overviewPartial" class="sub" role="status"></p>
 <section class="box overview-panel" id="overviewFa" aria-labelledby="overviewFaTitle">
   <div class="overview-context">
@@ -764,7 +769,7 @@ html[data-theme="dark"] #validatedBadge{background:#123d32;color:#b5f6d2}
   </div>
 </section>
 <section class="box hidden" id="costView"><div class="toolbar cost-toolbar"><div class="cost-filter"><label for="costType">Tipo</label><select id="costType"><option value="">Tutti i tipi</option></select></div><div class="cost-filter"><label for="costStatus">Stato</label><select id="costStatus"><option value="">Tutti gli stati</option></select></div><div class="cost-filter cost-filter-name"><label for="costContract">Nome contratto</label><select id="costContract"><option value="">Seleziona un contratto</option></select></div><div class="cost-filter"><label for="costCS">Riferimento CS</label><select id="costCS"><option value="">Tutti i CS</option></select></div><div class="cost-filter"><label for="costPO">PO</label><select id="costPO"><option value="">Seleziona un PO</option></select></div><label class="cost-star-filter"><input type="checkbox" id="costStarred"><span class="cost-star-symbol" aria-hidden="true"></span><span>Solo preferiti</span></label></div><div id="costSummary" class="cost-context sub" role="status">Carica l’Excel contratti e analizza i timesheet, poi seleziona un PO.</div><div id="costPortfolio" class="finance-portfolio"><div id="costPortfolioMetrics" class="finance-kpis"></div><p class="sub">Budget contrattuale meno costo dei timesheet inclusi. I mesi mancanti o parziali incidono sul residuo e sulla previsione.</p><div class="tablewrap"><table class="finance-portfolio-table"><thead><tr><th scope="col">PO / Contratto</th><th scope="col">FTU</th><th scope="col">Budget</th><th scope="col">Residuo sui TS inclusi</th><th scope="col">Costo calcolabile</th><th scope="col">File non valorizzabili</th></tr></thead><tbody id="costPortfolioRows"></tbody></table></div><p id="costPortfolioEmpty" class="sub"></p></div><div id="costDetails" class="hidden"><div id="costDetailStars" class="controls"></div><div id="costMetrics" class="profile-metrics" aria-live="polite"></div><p class="sub cost-forecast-note">Budget contrattuale meno costo dei timesheet inclusi. I mesi mancanti o parziali incidono sul residuo e sulla previsione.</p><div class="cost-person-heading"><h2 class="cost-section-title">Consumo per persona</h2><label for="costPersonMonth">Periodo</label><select id="costPersonMonth"><option value="">Totale anno</option></select></div><p class="sub cost-period-note">Il periodo selezionato filtra il dettaglio e il totale per persona; il costo stimato nella card resta annuo.</p><div class="tablewrap"><table><thead><tr><th>PO</th><th>Utente / profilo</th><th>Ore NS</th><th>Costo NS</th><th>Ore OS</th><th>Costo OS</th><th>Costo totale</th><th>Ore disponibili NS / OS</th><th>Esito</th></tr></thead><tbody id="costRows"></tbody><tfoot id="costPersonTotal"></tfoot></table><div class="empty" id="costEmpty">Nessun PO selezionato.</div></div><div id="unmatchedCosts" class="output"></div><details class="cost-chart"><summary>Analisi grafica</summary><div id="pmCharts" class="pm-charts" aria-live="polite"></div></details><section class="monthly-section"><h2>Consumo mensile</h2><p class="sub">Costo mensile e consumo cumulato in percentuale del budget totale, calcolati sui timesheet inclusi.</p><div id="costChart" class="monthly-chart" aria-label="Grafico del costo mensile"></div><div class="tablewrap"><table style="min-width:650px"><thead><tr><th>Mese</th><th>Ore OS incluse</th><th>Ore NS incluse</th><th>Costo mese</th><th>Costo cumulato</th><th>Budget consumato</th><th>TS inclusi</th><th>TS esclusi</th></tr></thead><tbody id="monthlyRows"></tbody></table></div></section><div class="foot">Le ore residue sono calcolate su tutti i timesheet inclusi del contratto, anche quando si seleziona un singolo mese.</div></div></section><section id="guideView" class="box guide-view hidden"><p class="guide-intro">Inizia da Configurazione, poi analizza i timesheet e consulta i risultati. Apri una sezione qui sotto per i passaggi principali.</p><div class="guide-sections"><details class="guide-section" open><summary>1. Configurazione e analisi</summary><p>Seleziona il file Excel dei contratti o crea un modello vuoto, poi scegli la cartella annuale. Le sottocartelle mensili devono chiamarsi da 01 a 12. Imposta, se necessario, il prefisso delle cartelle da escludere.</p><p>Premi Analizza timesheet e segui la barra: prima vengono letti i file, poi verificati i controlli. Il browser può chiedere il permesso di leggere o scrivere.</p><p>Avvia Analizza dalla barra superiore o da Configurazione. Una finestra mostra l’avanzamento e le richieste di accesso. Si chiude automaticamente tre secondi dopo il completamento dell’analisi.</p><p>L’anno viene letto da ogni timesheet e il mese è confrontato con la cartella. Senza un anno atteso esterno non è possibile rilevare un anno errato nel timesheet.</p><p>In Configurazione puoi vedere il nome del file Excel e della cartella selezionati. Il browser non rende disponibile il percorso completo della cartella.</p></details><details class="guide-section"><summary>2. Contratti</summary><p>Cerca per PO, nome o stato e apri un contratto per consultarne i dettagli. Usa la matita per modificarlo oppure crea un nuovo contratto. Salva le modifiche nel file Excel selezionato.</p><p>Nel dettaglio controlla risorse, ore NS e OS, tariffe, costi previsti, budget e FTU. Puoi modificare o aggiungere risorse; ore e tariffe sono salvate in Persone e tariffe PO.</p></details><details class="guide-section"><summary>3. Profili e tariffe</summary><p>Usa ricerca e filtri per trovare persone, profili, contractor, PM e stato. La tabella mostra tariffe e ore disponibili per persona e PO; le schede riassumono i dati visualizzati.</p></details><details class="guide-section"><summary>4. Controllo timesheet</summary><p>Se ci sono modifiche non salvate, conferma prima di lasciare il dettaglio, riaprire un timesheet, avviare una nuova analisi o azzerare i risultati. Annulla per conservare la bozza.</p><p>Le modifiche non salvate nei moduli di contratto e risorsa richiedono conferma prima di uscire. L’esportazione CSV segue i filtri della tabella.</p><p>Dopo l’analisi, apri il dettaglio di un file: la scheda Segnalazioni mostra le anomalie, mentre Dettagli timesheet contiene le informazioni e l’anteprima Excel. I riferimenti alle celle aprono direttamente l’anteprima.</p><p>Nel dettaglio copia il nome PDF suggerito, ricavato dal nome del file Excel, e incollalo nella finestra di salvataggio del browser.</p><p>Dal dettaglio usa Contatta il PM per preparare una bozza modificabile con anomalie in inglese e nome del file. Verifica PM e destinatario prima di aprire il client email.</p><p>Nel dettaglio usa le schede Controlli, Segnalazioni, Anteprima e Storico. Le azioni in alto permettono di salvare i controlli anche senza validazione e stampare solo dopo la validazione salvata.</p><p>In Delivery scegli il mese e un PO oppure un CS: l’altro viene compilato se la corrispondenza è univoca. Inserisci in Configurazione il percorso base annuale per precompilare la posizione dei timesheet del mese, poi indica separatamente la posizione dei PDF. La bozza in inglese non include allegati automatici.</p><p>Se il profilo contiene una seniority riconoscibile dopo un trattino o uno spazio, come PDVS-STD o PDVS Senior, viene mostrata separatamente quando manca un campo seniority distinto.</p><p>Il controllo verifica anche che la persona abbia una sola associazione con PO e CS nell’anagrafica. Se manca o è duplicata, confronta il timesheet con il file dei contratti.</p><p>Nel dettaglio, le segnalazioni spiegano il problema e i controlli mostrano uno stato sintetico. Premi un riferimento di cella per cercarlo nell’anteprima; ◇ indica una formula senza valore salvato.</p><p>Il controllo delle formule considera le colonne da A a J; le colonne successive non generano anomalie formula. Restano attivi i controlli su contratto, ore NS e OS e totali.</p><p>Le ore giornaliere 0, 4,25, 5 e 8,5 sono accettate solo entro il limite della data nel foglio Calendar. I controlli calendario giornaliero e mensile non sono superabili manualmente: correggi il timesheet o il calendario e ripeti l’analisi. Il calendario deve coprire tutte le date del mese, incluse le chiusure a zero ore. Apri Calendario EP dal menu o da Delivery e dal dettaglio timesheet per consultare il mese e il riepilogo annuale. Le festività locali richiedono colonne opzionali Location e Reason nel foglio Calendar.</p><p>Nel dettaglio puoi accettare un’anomalia con un commento, rifiutarla o correggere il timesheet. Quando tutti i controlli sono risolti o accettati, puoi segnare il file come validato e salvare.</p><p>Puoi salvare e validare i controlli accettati con commento. Ore extra non classificabili e duplicati restano esclusi dai costi anche se validati.</p><p>Puoi impostare un controllo anomalo su OK manuale oppure accettarlo con commento. L’esito automatico resta registrato nello storico.</p><p>Nel dettaglio puoi escludere manualmente un file dalla validazione e dai costi indicando un motivo. Il ripristino richiede una nuova analisi; se il file escluso cambia, riesamina la decisione.</p><p>Per i timesheet standard, Stampa PDF dal browser ricostruisce il modulo verticale con intestazione, ore, totali e spazi per le firme. Gli altri modelli usano una tabella generica. Controlla sempre valori e anteprima su una pagina: la ricostruzione può differire da Excel e non aggiunge firme.</p><p>Il PDF riprende i colori del calendario del template vuoto e mantiene le colonne del timesheet validato. Scegli A4 verticale e verifica l’anteprima di stampa.</p><p>Se un controllo automatico non rileva più problemi, una precedente segnalazione anomala non mantiene il timesheet in stato anomalo. Un rifiuto manuale resta registrato.</p><p>I controlli sono salvati in un unico file JSON nella cartella annuale, senza modificare i timesheet. I precedenti file di controllo sono importati e conservati come backup.</p><p>Durante l’analisi, i controlli sono preparati in memoria e salvati insieme. Se l’archivio o un timesheet cambia durante la verifica, ripeti l’analisi.</p><p>Apri lo storico nel dettaglio per vedere le revisioni. Se un file sembra spostato, confronta il percorso proposto e collegalo solo dopo averlo verificato.</p><p>Evita modifiche contemporanee all’archivio da computer diversi e conserva una copia di sicurezza della cartella annuale.</p></details><details class="guide-section"><summary>5. Consumo contratti</summary><p>Seleziona tipo, stato e contratto o PO. Consulta budget, costo stimato, saldo e previsione; scegli un mese o il totale per il consumo per persona.</p><p>Il grafico e la tabella mensile mostrano i costi inclusi. I duplicati e le ore extra senza classificazione NS/OS sono esclusi: controlla le esclusioni prima di usare i totali. Le previsioni dipendono dai dati disponibili.</p></details><details class="guide-section"><summary>6. Registro analisi</summary><p>Consulta le cartelle e i file elaborati, gli avvisi e gli errori dell’ultima analisi. Usa ricerca e filtro per stato per individuare rapidamente un problema. Il registro è in inglese.</p></details><details class="guide-section"><summary>7. Lingua, tema e versioni</summary><p>Cambia lingua e tema nella barra superiore. La campanella mostra il numero di timesheet con anomalie o errori e apre i risultati da verificare. Premi il numero di versione per il registro delle modifiche.</p><p>Usa il pulsante nella barra superiore, a destra della barra laterale, per chiuderla o riaprirla.</p></details></div></section><section id="changelogView" class="box changelog-view hidden"><div class="changelog-actions"><button type="button" id="changelogBack" class="ghost">← Indietro</button><span class="sub">CS-Manager</span></div><div id="changelogContent"><!-- CHANGELOG:APP:START -->
-<article><h3>2.54.1</h3><p>Keep the original PDF layout when an empty row separates day 31 from the totals.</p></article><article><h3>2.54.0</h3><p>Save confirmed DEV requests in annual controls and show them in Review and Delivery.</p></article><article><h3>2.53.1</h3><p>Open timesheet details from the person or file name in the first column.</p></article><article><h3>2.53.0</h3><p>Choose automatic DISP or manual PDF after validation. Display the DEV ID in the timesheet.</p></article><article><h3>2.52.0</h3><p>DISP Bridge 1.8 · DEV</p></article><article><h3>2.51.2</h3><p>Validation status and DISP availability</p></article><article><h3>2.51.1</h3><p>Manual PDF and DISP shortcuts · Stable demo startup</p></article><article><h3>2.51.0</h3><p>DISP Bridge · DEV</p></article><article><h3>2.50.0</h3><p>Open consumption details from the PO number and see contract FTU in the portfolio.</p></article><article><h3>2.49.1</h3><p>Align consumption filters and use a compact star toggle.</p></article><article><h3>2.49.0</h3><p>Filter contract consumption by CS reference or starred contracts.</p></article><article><h3>2.48.0</h3><p>Show signed report status and ITS20 timing in Delivery readiness.</p></article><article><h3>2.47.0</h3><p>Read and edit resource allocations in the central roster.</p></article><article><h3>2.46.0</h3><p>Start analysis when the configured workbook and annual folder are ready.</p></article><article><h3>2.45.0</h3><p>Monthly delivery lists mark contracts with a recorded send.</p></article><article><h3>2.44.0</h3><p>Drop an activity CSV into the timesheet generator and see import errors by line.</p></article><article><h3>2.43.1</h3><p>Contract consumption calculates remaining funds and hours from included timesheets.</p></article><article><h3>2.43.0</h3><p>Track total contract budget, monthly cumulative consumption and individual remaining NS and OS hours.</p></article><article><h3>2.42.0</h3><p>Delivery uses workbook defaults, the selected PDF folder and a signed Monthly Activity Report.</p></article><article><h3>2.41.3</h3><p>Team attendance has a simplified timesheet download form with assignment details filled from the roster.</p></article><article><h3>2.41.2</h3><p>The manager workspace uses the calendar background and displays the local processing notice above Preferences.</p></article><article><h3>2.41.1</h3><p>Non-working days allow any task text when hours are zero.</p></article><article><h3>2.41.0</h3><p>Monthly checks compare timesheets with team availability and flag tasks on days off.</p></article><article><h3>2.40.0</h3><p>Choose English, Italian or French in PM review and save decisions from an aligned form.</p></article><article><h3>2.39.1</h3><p>Recover daily hours from the verified worksheet for earlier PM packages.</p></article><article><h3>2.39.0</h3><p>Review the monthly calendar alongside the source worksheet below PM checks.</p></article><article><h3>2.38.0</h3><p>Review checks alongside the verified Excel timesheet in the PM workspace.</p></article><article><h3>2.37.2</h3><p>Match the PM review header and background to the team workspace.</p></article><article><h3>2.37.1</h3><p>Align absence entry fields and adapt the form to smaller screens.</p></article><article><h3>2.37.0</h3><p>Keep annual controls, PM reviews and team attendance under CS-Manager-config.</p></article><article><h3>2.36.0</h3><p>Dedicated team timesheet panel, compact header and collapsible availability report.</p></article><article><h3>2.35.0</h3><p>Publish the team roster and EP working calendar together in the shared attendance folder.</p></article><article><h3>2.34.0</h3><p>Team calendar highlights short Fridays, EP closures, plenary sessions and local holidays.</p></article><article><h3>2.33.1</h3><p>Automatically read team rosters and working calendars from the annual folder.</p></article><article><h3>2.33.0</h3><p>Shared team attendance, monthly availability, roster export and self-service timesheets.</p></article><article><h3>2.32.0</h3><p>Generate completed timesheets from activity CSVs with editable daily work locations.</p></article><article><h3>2.31.0</h3><p>PDF preparation uses the roster calendar colours and preserves the original Standard or V2 hour categories.</p></article><article><h3>2.30.2</h3><p>Responsive portfolio amounts, adjacent collection and validation panels, recent monthly costs and a dated toolbar. Month filters show validation and closure status.</p></article><article><h3>2.30.1</h3><p>Delivery records DISP and sent confirmations directly, with progress shown on the button.</p></article><article><h3>2.30.0</h3><p>Portfolio validation donut, annual FA budget progress and reviewer name in the top bar.</p></article><article><h3>2.29.0</h3><p>Optional blue EP theme with the Flag logo and sidebar release number.</p></article><article><h3>2.28.0</h3><p>Aligned roster actions, monthly timesheet reminders and a separator before the year in downloaded filenames.</p></article><article><h3>2.27.0</h3><p>Download calendar-aware blank timesheets from the roster comparison.</p></article><article><h3>2.26.5</h3><p>Recognize labelled timesheet headers with hyphenated contract references.</p></article><article><h3>2.26.4</h3><p>Keep timesheet months visible when archive verification fails.</p></article><article><h3>2.26.3</h3><p>Recover from stale file snapshots while saving the annual archive.</p></article><article><h3>2.26.2</h3><p>Show missing delivery confirmation fields.</p></article>
+<article><h3>2.55.0</h3><p>Track DISP statuses manually or import DEV updates from the optional Bridge.</p></article><article><h3>2.54.1</h3><p>Keep the original PDF layout when an empty row separates day 31 from the totals.</p></article><article><h3>2.54.0</h3><p>Save confirmed DEV requests in annual controls and show them in Review and Delivery.</p></article><article><h3>2.53.1</h3><p>Open timesheet details from the person or file name in the first column.</p></article><article><h3>2.53.0</h3><p>Choose automatic DISP or manual PDF after validation. Display the DEV ID in the timesheet.</p></article><article><h3>2.52.0</h3><p>DISP Bridge 1.8 · DEV</p></article><article><h3>2.51.2</h3><p>Validation status and DISP availability</p></article><article><h3>2.51.1</h3><p>Manual PDF and DISP shortcuts · Stable demo startup</p></article><article><h3>2.51.0</h3><p>DISP Bridge · DEV</p></article><article><h3>2.50.0</h3><p>Open consumption details from the PO number and see contract FTU in the portfolio.</p></article><article><h3>2.49.1</h3><p>Align consumption filters and use a compact star toggle.</p></article><article><h3>2.49.0</h3><p>Filter contract consumption by CS reference or starred contracts.</p></article><article><h3>2.48.0</h3><p>Show signed report status and ITS20 timing in Delivery readiness.</p></article><article><h3>2.47.0</h3><p>Read and edit resource allocations in the central roster.</p></article><article><h3>2.46.0</h3><p>Start analysis when the configured workbook and annual folder are ready.</p></article><article><h3>2.45.0</h3><p>Monthly delivery lists mark contracts with a recorded send.</p></article><article><h3>2.44.0</h3><p>Drop an activity CSV into the timesheet generator and see import errors by line.</p></article><article><h3>2.43.1</h3><p>Contract consumption calculates remaining funds and hours from included timesheets.</p></article><article><h3>2.43.0</h3><p>Track total contract budget, monthly cumulative consumption and individual remaining NS and OS hours.</p></article><article><h3>2.42.0</h3><p>Delivery uses workbook defaults, the selected PDF folder and a signed Monthly Activity Report.</p></article><article><h3>2.41.3</h3><p>Team attendance has a simplified timesheet download form with assignment details filled from the roster.</p></article><article><h3>2.41.2</h3><p>The manager workspace uses the calendar background and displays the local processing notice above Preferences.</p></article><article><h3>2.41.1</h3><p>Non-working days allow any task text when hours are zero.</p></article><article><h3>2.41.0</h3><p>Monthly checks compare timesheets with team availability and flag tasks on days off.</p></article><article><h3>2.40.0</h3><p>Choose English, Italian or French in PM review and save decisions from an aligned form.</p></article><article><h3>2.39.1</h3><p>Recover daily hours from the verified worksheet for earlier PM packages.</p></article><article><h3>2.39.0</h3><p>Review the monthly calendar alongside the source worksheet below PM checks.</p></article><article><h3>2.38.0</h3><p>Review checks alongside the verified Excel timesheet in the PM workspace.</p></article><article><h3>2.37.2</h3><p>Match the PM review header and background to the team workspace.</p></article><article><h3>2.37.1</h3><p>Align absence entry fields and adapt the form to smaller screens.</p></article><article><h3>2.37.0</h3><p>Keep annual controls, PM reviews and team attendance under CS-Manager-config.</p></article><article><h3>2.36.0</h3><p>Dedicated team timesheet panel, compact header and collapsible availability report.</p></article><article><h3>2.35.0</h3><p>Publish the team roster and EP working calendar together in the shared attendance folder.</p></article><article><h3>2.34.0</h3><p>Team calendar highlights short Fridays, EP closures, plenary sessions and local holidays.</p></article><article><h3>2.33.1</h3><p>Automatically read team rosters and working calendars from the annual folder.</p></article><article><h3>2.33.0</h3><p>Shared team attendance, monthly availability, roster export and self-service timesheets.</p></article><article><h3>2.32.0</h3><p>Generate completed timesheets from activity CSVs with editable daily work locations.</p></article><article><h3>2.31.0</h3><p>PDF preparation uses the roster calendar colours and preserves the original Standard or V2 hour categories.</p></article><article><h3>2.30.2</h3><p>Responsive portfolio amounts, adjacent collection and validation panels, recent monthly costs and a dated toolbar. Month filters show validation and closure status.</p></article><article><h3>2.30.1</h3><p>Delivery records DISP and sent confirmations directly, with progress shown on the button.</p></article><article><h3>2.30.0</h3><p>Portfolio validation donut, annual FA budget progress and reviewer name in the top bar.</p></article><article><h3>2.29.0</h3><p>Optional blue EP theme with the Flag logo and sidebar release number.</p></article><article><h3>2.28.0</h3><p>Aligned roster actions, monthly timesheet reminders and a separator before the year in downloaded filenames.</p></article><article><h3>2.27.0</h3><p>Download calendar-aware blank timesheets from the roster comparison.</p></article><article><h3>2.26.5</h3><p>Recognize labelled timesheet headers with hyphenated contract references.</p></article><article><h3>2.26.4</h3><p>Keep timesheet months visible when archive verification fails.</p></article><article><h3>2.26.3</h3><p>Recover from stale file snapshots while saving the annual archive.</p></article><article><h3>2.26.2</h3><p>Show missing delivery confirmation fields.</p></article>
 <article><h3>2.26.1</h3><p>Aligned PM review actions above the results table.</p></article>
 <article><h3>2.26.0</h3><p>Monthly PM review with Excel preview and shared review decisions.</p></article>
 <article><h3>2.25.0</h3><p>Show saved DISP request IDs in Timesheet review.</p></article><article><h3>2.24.2</h3><p>Identify the timesheet detail action with a document icon and label.</p></article><article><h3>2.24.1</h3><p>Allow manual review of daily and monthly EP Calendar warnings.</p></article><article><h3>2.24.0</h3><p>Prepare a signature reminder from a saved DISP request.</p></article><article><h3>2.23.0</h3><p>Compact preferences with a single language selector and explicit theme choices.</p></article><article><h3>2.22.4</h3><p>Center the preferences icon and label in the sidebar.</p></article><article><h3>2.22.3</h3><p>Flat preferences footer with a single divider.</p></article><article><h3>2.22.2</h3><p>Compact icon navigation and a centered preferences button on short screens.</p></article><article><h3>2.22.1</h3><p>Page descriptions in the header and a dedicated sidebar preferences footer.</p></article><article><h3>2.22.0</h3><p>Compact sidebar navigation and page titles in the top bar.</p></article><article><h3>2.21.1</h3><p>Align controls, navigation and actions across the three timesheet steps.</p></article>
@@ -1135,7 +1140,7 @@ function createTimesheetSidecarStore({digestFile,digestText,archiveParent=direct
   async function readPdfConfirmations(directory){let a=await readAnnual(directory),v=a.imports[signatureKey];if(v===undefined)return {};if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Archivio firme non valido.');return v}
   async function saveDevReceipt(x,r){
     const path=validatePath(x.controlPath),directory=x.controlDirectory;
-    const ranks=['SENT','ONGOING','COMPLETED'];
+    const ranks=['DRAFT','SENT','ONGOING','COMPLETED','REJECTED','CANCELLED'];
     return withLock(directory,async()=>{
       if(!x.controlValidated||r.environment!=='DEV'||!ranks.includes(r.status)||!/^[1-9]\d*$/.test(String(r.dispId))||
          r.sourceHash!==x.controlSourceHash||r.revision!==x.controlRevision||
@@ -1147,10 +1152,31 @@ function createTimesheetSidecarStore({digestFile,digestText,archiveParent=direct
       const records={...all},previous=records[path]||{},old=previous.dispDev;
       if(old&&old.sourceHash===r.sourceHash&&old.revision===r.revision){
         if(old.dispId!==String(r.dispId)||old.environment!=='DEV')throw Error('Conflicting DEV ID');
-        if(ranks.indexOf(old.status)>=ranks.indexOf(r.status))return records;
+        if(['COMPLETED','REJECTED','CANCELLED'].includes(old.status)||ranks.indexOf(old.status)>=ranks.indexOf(r.status)||
+           (old.checkedAt&&r.checkedAt&&Date.parse(old.checkedAt)>Date.parse(r.checkedAt)))return records;
       }
       if(await digestFile(await x.sourceHandle.getFile())!==r.sourceHash)throw Error('Timesheet changed');
-      records[path]={...previous,dispDev:{id:r.id,environment:'DEV',dispId:String(r.dispId),status:r.status,sourceHash:r.sourceHash,revision:r.revision,automatic:true,recordedAt:now()}};
+      records[path]={...previous,dispDev:{id:r.id,environment:'DEV',dispId:String(r.dispId),status:r.status,sourceHash:r.sourceHash,revision:r.revision,automatic:true,checkedAt:r.checkedAt||null,recordedAt:now()}};
+      await writeAnnual(directory,annual,annual.files,{...annual.imports,[signatureKey]:records});
+      return records;
+    });
+  }
+  async function saveLocalDispStatus(x,env,id,status,expected){
+    if(!['DEV','PROD'].includes(env)||!/^\d+$/.test(id)||
+       !['DRAFT','SENT','ONGOING','COMPLETED','REJECTED','CANCELLED',''].includes(status))throw Error('Invalid DISP status');
+    const directory=x.controlDirectory,path=validatePath(x.controlPath);
+    return withLock(directory,async()=>{
+      const annual=await readAnnual(directory),row=annual.files[path],records={...annual.imports[signatureKey]},prev=records[path];
+      const hash=x.controlSourceHash,rev=x.controlRevision;
+      if(!x.controlValidated||!row?.validation?.validated||annual.imports[exclusionKey]?.[path]?.active||
+         row.source.sha256!==hash||await digestText(JSON.stringify(row))!==rev||await digestFile(await x.sourceHandle.getFile())!==hash)throw Error('Validation changed');
+      const d=prev?.dispDev,actual=env==='DEV'?(d?.environment==='DEV'&&d.sourceHash===hash&&d.revision===rev?d.dispId:null):
+        (prev?.dispSourceHash===hash?prev.dispId:null);
+      const manual={...prev?.dispManual};
+      if(!actual||String(actual)!==String(id)||JSON.stringify(manual[env]??null)!==JSON.stringify(expected??null))throw Error('DISP record changed');
+      if(status)manual[env]={status,dispId:String(id),environment:env,sourceHash:hash,revision:rev,at:now()};
+      else delete manual[env];
+      records[path]={...prev,dispManual:manual};
       await writeAnnual(directory,annual,annual.files,{...annual.imports,[signatureKey]:records});
       return records;
     });
@@ -1167,16 +1193,17 @@ function createTimesheetSidecarStore({digestFile,digestText,archiveParent=direct
       const records={...annual.imports[signatureKey]},previous=records[path]||{};
       const current=previous.dispSourceHash===x.controlSourceHash?previous.dispId||'':'';
       if(current!==expected)throw Error('Richiesta DISP modificata. Riapri il timesheet.');
-      records[path]={...previous,dispId:id,dispSourceHash:x.controlSourceHash};
+      const manual={...previous.dispManual};delete manual.PROD;
+      records[path]={...previous,dispManual:manual,dispId:id,dispSourceHash:x.controlSourceHash};
       await writeAnnual(x.controlDirectory,annual,annual.files,{...annual.imports,[signatureKey]:records});
       return records;
     });
   }
-  async function savePdfConfirmation({directory,path,sourceHandle,sourceHash,revision,signature,pdfHandle,pdfHash,expected,signed,author}){return withLock(directory,async()=>{validatePath(path);let annual=await readAnnual(directory),record=annual.files[path],exclusion=annual.imports[exclusionKey]?.[path];if(!record?.validation?.validated||exclusion?.active||record.context.signature!==signature||record.source.sha256!==sourceHash||await digestText(JSON.stringify(record))!==revision)throw Error('Validazione modificata: ripeti l’analisi.');if(await digestFile(await sourceHandle.getFile())!==sourceHash)throw Error('Timesheet modificato.');if(await digestFile(await pdfHandle.getFile())!==pdfHash)throw Error('PDF modificato: ripeti la verifica.');if(!String(author||'').trim())throw Error('Inserisci il nome del responsabile.');let imports=Object.assign(Object.create(null),annual.imports),all=imports[signatureKey];if(all!==undefined&&(!all||typeof all!=='object'||Array.isArray(all)))throw Error('Archivio firme non valido.');all=Object.assign(Object.create(null),all||{});let old=all[path]||null;if(JSON.stringify(old)!==JSON.stringify(expected||null))throw Error('Conferma modificata da un’altra sessione.');let history=Array.isArray(old?.history)?old.history.slice():[];if(typeof old?.signed==="boolean"){let {history:_,...prior}=old;history.push(prior)}all[path]={...(old?.dispDev?{dispDev:old.dispDev}:{}),...(old?.dispId?{dispId:old.dispId,dispSourceHash:old.dispSourceHash}:{}),signed:!!signed,author:String(author).trim(),at:now(),sourceHash,revision,signature,pdfHash,pdfName:pdfHandle.name,history};imports[signatureKey]=all;await writeAnnual(directory,annual,annual.files,imports);return all[path]})}
+  async function savePdfConfirmation({directory,path,sourceHandle,sourceHash,revision,signature,pdfHandle,pdfHash,expected,signed,author}){return withLock(directory,async()=>{validatePath(path);let annual=await readAnnual(directory),record=annual.files[path],exclusion=annual.imports[exclusionKey]?.[path];if(!record?.validation?.validated||exclusion?.active||record.context.signature!==signature||record.source.sha256!==sourceHash||await digestText(JSON.stringify(record))!==revision)throw Error('Validazione modificata: ripeti l’analisi.');if(await digestFile(await sourceHandle.getFile())!==sourceHash)throw Error('Timesheet modificato.');if(await digestFile(await pdfHandle.getFile())!==pdfHash)throw Error('PDF modificato: ripeti la verifica.');if(!String(author||'').trim())throw Error('Inserisci il nome del responsabile.');let imports=Object.assign(Object.create(null),annual.imports),all=imports[signatureKey];if(all!==undefined&&(!all||typeof all!=='object'||Array.isArray(all)))throw Error('Archivio firme non valido.');all=Object.assign(Object.create(null),all||{});let old=all[path]||null;if(JSON.stringify(old)!==JSON.stringify(expected||null))throw Error('Conferma modificata da un’altra sessione.');let history=Array.isArray(old?.history)?old.history.slice():[];if(typeof old?.signed==="boolean"){let {history:_,...prior}=old;history.push(prior)}all[path]={...(old?.dispManual?{dispManual:old.dispManual}:{}),...(old?.dispDev?{dispDev:old.dispDev}:{}),...(old?.dispId?{dispId:old.dispId,dispSourceHash:old.dispSourceHash}:{}),signed:!!signed,author:String(author).trim(),at:now(),sourceHash,revision,signature,pdfHash,pdfName:pdfHandle.name,history};imports[signatureKey]=all;await writeAnnual(directory,annual,annual.files,imports);return all[path]})}
   const deliveryKey='__cs_manager_financial_deliveries_v1__';
   async function readDeliveries(directory){let a=await readAnnual(directory),v=a.imports[deliveryKey];if(v===undefined)return {};if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Archivio consegne non valido.');return v}
   async function recordDelivery({directory,month,po,cs,documents,recipient,subject,bodyHash,total,author,sentAt,expected,action,reason}){return withLock(directory,async()=>{if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||!po||!cs||!String(author||'').trim())throw Error('Identificativi o responsabile mancanti.');let a=await readAnnual(directory),imports=Object.assign(Object.create(null),a.imports),all=imports[deliveryKey];if(all!==undefined&&(!all||typeof all!=='object'||Array.isArray(all)))throw Error('Archivio consegne non valido.');all=Object.assign(Object.create(null),all||{});let key=JSON.stringify([month,po,cs]),old=all[key]||null;if(JSON.stringify(old)!==JSON.stringify(expected||null))throw Error('Consegna modificata da un’altra sessione: ricarica lo storico.');let history=Array.isArray(old?.history)?old.history.slice():[];if(old){let {history:_,...prior}=old;history.push(prior)}let event;if(action==='revoke'){if(!old||old.status!=='sent'||!String(reason||'').trim())throw Error('Consegna o motivo della revoca mancante.');event={...old,status:'revoked',author:String(author).trim(),at:now(),reason:String(reason).trim(),history}}else if(action==='sent'){if(!Array.isArray(documents)||!documents.length||!recipient||!subject||!bodyHash||!Number.isFinite(total)||total<0||!Number.isFinite(Date.parse(sentAt))||Date.parse(sentAt)>Date.parse(now())+60000)throw Error('Dati della consegna incompleti o non validi.');let seen=new Set();for(const d of documents){validatePath(d.path);if(seen.has(d.path))throw Error('Documento duplicato.');seen.add(d.path);let record=a.files[d.path],pdf=imports[signatureKey]?.[d.path];if(!record?.validation?.validated||imports[exclusionKey]?.[d.path]?.active||record.source.sha256!==d.sourceHash||await digestText(JSON.stringify(record))!==d.revision||!pdf?.signed||pdf.sourceHash!==d.sourceHash||pdf.revision!==d.revision||pdf.pdfHash!==d.pdfHash||pdf.at!==d.confirmedAt)throw Error('Validazione o firma modificata: ripeti la verifica.')}if(old?.status==='sent'&&old.bodyHash===bodyHash&&old.recipient===recipient&&JSON.stringify(old.documents)===JSON.stringify(documents))throw Error('Questa consegna è già registrata.');event={status:'sent',month,po,cs,documents,recipient,subject,bodyHash,total,author:String(author).trim(),sentAt,at:now(),history}}else throw Error('Azione non valida.');all[key]=event;imports[deliveryKey]=all;await writeAnnual(directory,a,a.files,imports);return event})}
-  return {migrate,beginAnalysis,readControl,readMonthClosures,closeMonth,contextSignature,decisionsFor,save,findMatches,linkPrevious,beginBatch,readExclusions,setExclusion,readPdfConfirmations,saveDevReceipt,saveDispRequest,savePdfConfirmation,readDeliveries,recordDelivery};
+  return {migrate,beginAnalysis,readControl,readMonthClosures,closeMonth,contextSignature,decisionsFor,save,findMatches,linkPrevious,beginBatch,readExclusions,setExclusion,readPdfConfirmations,saveDevReceipt,saveLocalDispStatus,saveDispRequest,savePdfConfirmation,readDeliveries,recordDelivery};
 }
 // Minimal XLSX reader: ZIP stored/deflated entries and XML cached values.
 async function unzip(file,bytesPromise=file.arrayBuffer()){const buf=await bytesPromise,v=new DataView(buf),bytes=new Uint8Array(buf);let e=bytes.length-22;while(e>=Math.max(0,bytes.length-65557)&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('Archivio Excel non valido');let count=v.getUint16(e+10,true),off=v.getUint32(e+16,true),map=new Map();for(let i=0;i<count;i++){if(v.getUint32(off,true)!==0x02014b50)throw Error('Indice ZIP non valido');let method=v.getUint16(off+10,true),size=v.getUint32(off+20,true),nl=v.getUint16(off+28,true),el=v.getUint16(off+30,true),cl=v.getUint16(off+32,true),pos=v.getUint32(off+42,true),name=enc.decode(bytes.slice(off+46,off+46+nl));let start=pos+30+v.getUint16(pos+26,true)+v.getUint16(pos+28,true);map.set(name,{method,data:bytes.subarray(start,start+size)});off+=46+nl+el+cl}return async path=>{let z=map.get(path);if(!z)throw Error('Parte Excel mancante: '+path);if(z.method===0)return enc.decode(z.data);if(z.method!==8)throw Error('Compressione ZIP non supportata');if(typeof DecompressionStream==='undefined')throw Error('Browser non supportato: usa una versione recente di Edge o Chrome');let stream;try{stream=new Blob([z.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))}catch{throw Error('Compressione Excel non supportata dal browser: aggiorna Edge o Chrome')};return enc.decode(await new Response(stream).arrayBuffer())}}
@@ -2215,7 +2242,7 @@ function renderPdfTracking(){
       const signatureStatus=detected?{detected:'Firma rilevata',none:'Nessuna firma rilevata',unknown:'Impossibile rilevare la firma'}[detected.status]:'—';
       const signerNames=detected?.names.length?'<small><span>Firmatari indicati</span>: <span data-source-value>'+esc(detected.names.join(', '))+'</span></small>':'';
       const action=row?.pdf?'<button type="button" class="ghost" data-signature-index="'+snapshot.rows.indexOf(row)+'">'+(row.signed?'Revoca conferma':'Conferma firma DISP')+'</button>':'';
-      return '<tr><td>'+esc(person.person)+'</td><td>'+esc(name)+'</td><td>'+esc(presence)+'</td><td data-pdf-signature="'+(detected?.status||'unchecked')+'">'+esc(signatureStatus)+signerNames+'</td><td>'+esc(status)+'</td><td>'+([dispLink(dispIdFor(record,source)),savedDev(record,source)?devLink(record.dispDev):''].filter(Boolean).join('<br>')||'—')+'</td><td>'+action+'</td></tr>';
+      return '<tr><td>'+esc(person.person)+'</td><td>'+esc(name)+'</td><td>'+esc(presence)+'</td><td data-pdf-signature="'+(detected?.status||'unchecked')+'">'+esc(signatureStatus)+signerNames+'</td><td>'+esc(status)+'</td><td>'+([dispLink(dispIdFor(record,source))+manualSuffix(record,source,dispIdFor(record,source)),savedDev(record,source)?devLink(savedDev(record,source)):''].filter(Boolean).join('<br>')||'—')+'</td><td>'+action+'</td></tr>';
     }).join('')+'</tbody></table></div>';
 }
 async function scanPdfTracking(){if(pdfTrackingBusy)return;let scope=pdfTrackingScope(),directory=savedDirectoryHandle;if(!scope.g||!currentDeliveryFolder()||!directory){pdfTrackingSnapshot=null;await loadPdfConfirmationArchive();renderPdfTracking();return}pdfTrackingBusy=true;pdfTrackingSnapshot=null;pdfTrackingError=null;renderPdfTrackingError(scope.key);clearFinanceDraft();try{let folder=pdfTrackingFolder;if(await folder.queryPermission({mode:'read'})!=='granted')throw Error('Accesso PDF non disponibile.');let names=new Map();for await(let [name,h] of folder.entries()){if(h.kind!=='file'||!name.toLowerCase().endsWith('.pdf'))continue;let k=name.toLowerCase();if(!names.has(k))names.set(k,[]);names.get(k).push(h)}let records=await controlStore.readPdfConfirmations(directory),rows=[],expectedNames=new Map();for(let p of scope.g.rows){if(!p.validated)continue;let name=suggestedPdfFilename(p.active[0]).toLowerCase();expectedNames.set(name,(expectedNames.get(name)||0)+1)}for(let p of scope.g.rows){if(!p.validated)continue;let x=p.active[0],name=suggestedPdfFilename(x).toLowerCase(),matches=names.get(name)||[],row={x,revision:x.controlRevision,pdf:null,signed:false,record:records[x.controlPath]||null,reason:'Mancante'};if(matches.length===1&&expectedNames.get(name)===1){let handle=matches[0],file=await handle.getFile(),header=await file.slice(0,5).text();if(header==='%PDF-'){
@@ -3737,12 +3764,20 @@ $('#openControlSettings').onclick=()=>showPage('settings');$('#controlCheckRows'
 $('#timesheetIssues').onclick=async e=>{let button=e.target.closest('[data-sheet][data-cell]');if(!button||!previewWorkbook)return;setDetailTab('details');let sheet=previewWorkbook.sheets.find(sh=>sh.name===button.dataset.sheet),m=button.dataset.cell.match(/^([A-Z]{1,3})([1-9]\d*)$/);if(!sheet||sheet.hidden||!m){$('#previewMessage').textContent='Il foglio indicato non è disponibile nell’anteprima.';document.querySelector('.ts-preview').scrollIntoView({behavior:'smooth'});return}let col=0;for(let ch of m[1])col=col*26+ch.charCodeAt(0)-64;col--;let row=Number(m[2])-1;$('#previewSheet').value=sheet.name;await loadPreviewSheet();if(!previewData)return;if(col>=previewMaxColumns){$('#previewMessage').textContent='La cella è oltre le prime 60 colonne mostrate nell’anteprima.';document.querySelector('.ts-preview').scrollIntoView({behavior:'smooth'});return}previewPage=Math.floor(row/previewPageSize);drawPreview();let cell=$('#previewGrid').querySelector(`[data-preview-row="${row}"][data-preview-col="${col}"]`);if(cell){cell.classList.add('preview-target');cell.scrollIntoView({behavior:'smooth',block:'center',inline:'center'})}};
 window.addEventListener('beforeunload',e=>{if(activeAppPage==='timesheetDetail'&&(pdfDirty||dispDraftDirty())||contractDraftDirty()||faFundingDirty()||resourceDraftDirty()){e.preventDefault();e.returnValue=''}});
 function savedDev(record,x){
+ const m=manualDisp(record,x,'DEV',record?.dispDev?.dispId);
  const d=record?.dispDev;
- return x?.controlValidated&&!x.manualExclusion?.active&&d?.environment==='DEV'&&d.sourceHash===x.controlSourceHash&&d.revision===x.controlRevision&&/^[1-9]\d*$/.test(d.dispId)&&['SENT','ONGOING','COMPLETED'].includes(d.status)?d:null;
+ return x?.controlValidated&&!x.manualExclusion?.active&&d?.environment==='DEV'&&d.sourceHash===x.controlSourceHash&&d.revision===x.controlRevision&&/^[1-9]\d*$/.test(d.dispId)&&['DRAFT','SENT','ONGOING','COMPLETED','REJECTED','CANCELLED'].includes(d.status)?(m?{...d,status:m.status,automatic:false}:d):null;
+}
+function manualDisp(rec,x,env,id){
+ const m=rec?.dispManual?.[env];
+ return id&&x?.controlValidated&&m?.environment===env&&m.dispId===String(id)&&m.sourceHash===x.controlSourceHash&&m.revision===x.controlRevision&&['DRAFT','SENT','ONGOING','COMPLETED','REJECTED','CANCELLED'].includes(m.status)?m:null;
+}
+function manualSuffix(rec,x,id){
+ const m=manualDisp(rec,x,'PROD',id);return m?' · '+m.status+' ✎':'';
 }
 function devLink(d){
  if(typeof demoExpanded!=='undefined'&&demoExpanded)return 'DEMO #'+d.dispId+' · '+d.status;
- return '<a data-source-value target="_blank" rel="noopener noreferrer" href="https://dispdv.in.ep.europa.eu/disp/requests/'+d.dispId+'">DEV #'+d.dispId+' · '+d.status+'</a>';
+ return '<a data-source-value target="_blank" rel="noopener noreferrer" href="https://dispdv.in.ep.europa.eu/disp/requests/'+d.dispId+'">DEV #'+d.dispId+' · '+d.status+(d.automatic===false?' ✎':'')+'</a>';
 }
 function dispText(it,en,fr){return ({it,en,fr})[document.documentElement.lang.slice(0,2)]||en}
 let devSaved=null;
@@ -3756,7 +3791,7 @@ function setDevCard(d){
  if(d){
   $('#devSavedId').value=d.dispId;
   $('#devSavedLink').innerHTML=devLink(d);
-  $('#devSavedLabel').textContent=dispText('Salvato automaticamente · DEV','Saved automatically · DEV','Enregistré automatiquement · DEV');
+  $('#devSavedLabel').textContent=d.automatic===false?dispText('Stato manuale · DEV','Manual status · DEV','Statut manuel · DEV'):dispText('Salvato automaticamente · DEV','Saved automatically · DEV','Enregistré automatiquement · DEV');
   $('#devRefresh').textContent=dispText('Aggiorna','Refresh','Actualiser');
   $('#devError').textContent='';
  }
@@ -3768,7 +3803,7 @@ function showRegistered(row,d){
  setDevCard(d);displayDev(row,d);updatePdfAction();
 }
 async function registerDev(row,r){
- if(!['SENT','ONGOING','COMPLETED'].includes(r.status))return;
+ if(!['DRAFT','SENT','ONGOING','COMPLETED','REJECTED','CANCELLED'].includes(r.status))return;
  try{
   const records=await controlStore.saveDevReceipt(row,r);
   if(savedDirectoryHandle===row.controlDirectory){
@@ -3777,6 +3812,7 @@ async function registerDev(row,r){
    if(activeAppPage==='delivery')renderPdfTracking();
    if(activeAppPage==='timesheets')update();
   }
+  if(previewCurrent===row)drawStatus(row,records[row.controlPath]);
   const d=savedDev(records[row.controlPath],row);
   if(d)showRegistered(row,d);
  }catch(e){
@@ -3789,7 +3825,7 @@ async function syncDevArchive(directory,records,valid){
  let dir;
  try{dir=await (await directory.getDirectoryHandle('disp')).getDirectoryHandle('dev')}catch{return records}
  const areas={};
- for(const area of ['results','sent'])try{areas[area]=await dir.getDirectoryHandle(area)}catch{}
+ for(const area of ['results','sent','status'])try{areas[area]=await dir.getDirectoryHandle(area)}catch{}
  if(!areas.results)return records;
  const keys=new Set();
  try{for await(const key of areas.results.keys())if(/^[a-f0-9]{64}\.json$/.test(key))keys.add(key)}catch{return records}
@@ -3805,14 +3841,8 @@ async function syncDevArchive(directory,records,valid){
    const r=JSON.parse(await f.text());dispBridgeResult(job,r);return r;
   }
   try{
-   let r=await read('results');
-   if(r.status==='ERROR')continue;
-   if(areas.sent&&['CREATED','DRAFT'].includes(r.status)){
-    const sent=await read('sent');
-    if(String(sent.dispId)!==String(r.dispId))continue;
-    r=sent;
-   }
-   if(!valid()||!['SENT','ONGOING','COMPLETED'].includes(r.status)||savedDev(records[x.controlPath],x)?.status===r.status)continue;
+   const r=await latestDisp(job,await read('results'),read);
+   if(!valid()||!r||!needsDisp(records[x.controlPath]?.dispDev,r))continue;
    records=await controlStore.saveDevReceipt(x,r);
   }catch{/* Il dettaglio del singolo timesheet gestisce i tentativi e gli errori. */}
  }
@@ -3826,7 +3856,7 @@ function reviewDispBadge(timesheet){
   if(!archive||archive.directory!==timesheet.controlDirectory||!timesheet.controlSourceHash)return '';
   const id=dispIdFor(archive.records?.[timesheet.controlPath],timesheet);
   const d=savedDev(archive.records?.[timesheet.controlPath],timesheet);
-  return (id?'<small class="review-disp" data-source-value>DISP #'+id+'</small>':'')+(d?'<small class="review-disp" data-source-value>DEV #'+d.dispId+' · '+d.status+'</small>':'');
+  return (id?'<small class="review-disp" data-source-value>DISP #'+id+manualSuffix(archive.records[timesheet.controlPath],timesheet,id)+'</small>':'')+(d?'<small class="review-disp" data-source-value>DEV #'+d.dispId+' · '+d.status+(d.automatic===false?' ✎':'')+'</small>':'');
 }
 function dispLink(id){
   return id?'<a target="_blank" rel="noopener noreferrer" href="https://disp.in.ep.europa.eu/disp/requests/'+id+'">DISP '+id+'</a>':'';
@@ -3834,7 +3864,67 @@ function dispLink(id){
 let dispExpected='',dispEditorToken=0;
 let dispReady=false,dispSaving=false;
 function dispDraftDirty(){return dispReady&&$('#dispId').value.trim()!==dispExpected}
+let statusRecord=null;
+function statusPanel(env){
+ const dev=env==='DEV',key=dev?'devStatus':'prodStatus';
+ const ui=document.createElement('div');
+ ui.className='disp-status-panel';ui.hidden=true;ui.setAttribute('data-source-value','');
+ ui.innerHTML='<strong></strong><div class="workflow-controls"><select></select><button type="button" class="ghost"></button><button type="button" class="ghost"></button></div><small></small><div role="status"></div>';
+ $(dev?'#devCard':'#manualRecord').append(ui);
+ const title=ui.querySelector('strong'),select=ui.querySelector('select'),[save,reset]=ui.querySelectorAll('button'),message=ui.lastElementChild;
+ select.id=key;select.setAttribute('aria-label','DISP status · '+env);
+ for(const state of ['DRAFT','SENT','ONGOING','COMPLETED','REJECTED','CANCELLED'])select.add(new Option(state,state));
+ let pending=false,writing=false,context;
+ select.onchange=()=>{pending=true;message.textContent=''};
+ function draw(x,rec,force=false){
+  const d=dev?savedDev(rec,x):null,id=dev?d?.dispId:dispIdFor(rec,x);
+  ui.hidden=!id;
+  if(!id){context=null;pending=false;return}
+  const manual=manualDisp(rec,x,env,id),status=manual?.status||d?.status;
+  const changed=context?.x!==x||context?.id!==id;
+  if(changed||force||!pending){
+   context={x,id,expected:rec?.dispManual?.[env]};
+   select.value=status||'DRAFT';pending=false;
+   if(changed)message.textContent='';
+  }
+  const time=manual?.at||d?.recordedAt;
+  title.textContent=env+' · '+(status||dispText('Stato da registrare','Status not set','Statut à renseigner'))+
+   (status?' · '+(manual?dispText('Manuale','Manual','Manuel'):'Bridge'):'')+
+   (time?' · '+new Date(time).toLocaleString():'');
+  save.textContent=dispText('Salva stato manuale','Save manual status','Enregistrer le statut manuel');
+  reset.hidden=!manual;reset.textContent=dev?dispText('Ripristina automatico','Resume automatic','Reprendre le suivi automatique'):dispText('Rimuovi stato','Clear status','Effacer le statut');
+  ui.querySelector('small').textContent=(manual&&dev?'Bridge · '+rec.dispDev.status+' · ':'')+dispText('Il salvataggio locale non modifica DISP e non conferma la firma.','Local tracking does not change DISP or confirm a signature.','Le suivi local ne modifie pas DISP et ne confirme pas la signature.');
+  lock();
+ }
+ function lock(){
+  const blocked=writing||!dispReady||dispSaving||!pdfAllowed(previewCurrent)||(!dev&&dispDraftDirty());
+  select.disabled=save.disabled=reset.disabled=blocked;
+ }
+ async function persist(value){
+  if(writing||!context||select.disabled)return;
+  const {x,id,expected}=context,token=dispEditorToken;
+  if(x!==previewCurrent||!pdfAllowed(x))return;
+  writing=true;lock();
+  try{
+   if(await x.controlDirectory.requestPermission({mode:'readwrite'})!=='granted')throw Error('Write permission required');
+   const records=await controlStore.saveLocalDispStatus(x,env,id,value,expected);
+   if(x.controlDirectory===savedDirectoryHandle)setPdfConfirmationArchive(x.controlDirectory,records);
+   if(token!==dispEditorToken||x!==previewCurrent)return;
+   statusRecord=records[x.controlPath];draw(x,statusRecord,true);
+   const d=savedDev(statusRecord,x);if(d)showRegistered(x,d);
+   message.textContent=dispText('Salvato in CS-Manager.','Saved in CS-Manager.','Enregistré dans CS-Manager.');
+  }catch(e){if(token===dispEditorToken)message.textContent=dispText('Salvataggio non riuscito. Riapri il dettaglio e verifica i permessi.','Save failed. Reopen details and check access.','Échec. Rouvrez le détail et vérifiez les droits.')}
+  finally{writing=false;lock()}
+ }
+ save.onclick=()=>persist(select.value);reset.onclick=()=>persist('');
+ return {draw,lock};
+}
+const devPanel=statusPanel('DEV'),prodPanel=statusPanel('PROD');
+function drawStatus(x,record){
+ statusRecord=record;devPanel.draw(x,record);prodPanel.draw(x,record);
+}
 function updateDispActions(){
+  devPanel.lock();prodPanel.lock();
   const id=$('#dispId').value.trim();
   $('#dispId').disabled=!dispReady||dispSaving;
   $('#saveDisp').disabled=!pdfAllowed(previewCurrent)||!dispReady||dispSaving||!/^\d+$/.test(id)||id===dispExpected;
@@ -3843,7 +3933,7 @@ function updateDispActions(){
   $('#dispReminder').disabled=!dispReady||dispSaving||!/^\d+$/.test(dispExpected)||dispDraftDirty();
 }
 async function loadDispEditor(x){
-  devWatch++;setDevCard(null);$('#devReceipt').hidden=true;$('#devError').textContent='';
+  devWatch++;drawStatus(x,null);setDevCard(null);$('#devReceipt').hidden=true;$('#devError').textContent='';
   const token=++dispEditorToken;
   dispReady=false;
   $('#dispId').value=dispExpected='';
@@ -3858,7 +3948,7 @@ async function loadDispEditor(x){
     $('#dispId').value=dispExpected;
     renderSavedDispLink();
     if(dispExpected)$('#dispFeedback').textContent='ID DISP salvato.';
-    dispReady=true;
+    dispReady=true;drawStatus(x,records[x.controlPath]);
     const d=savedDev(records[x.controlPath],x);
     if(d)showRegistered(x,d);
     void watchDev(x);
@@ -3905,7 +3995,7 @@ $('#dispEditor').onsubmit=async event=>{
       renderPdfTracking();
     }
     if(token!==dispEditorToken)return;
-    dispExpected=id;
+    dispExpected=id;drawStatus(x,records[x.controlPath]);
     $('#dispId').value=id;
     renderSavedDispLink();
     $('#dispFeedback').textContent='ID DISP salvato.';
@@ -3954,7 +4044,7 @@ function pdfAllowed(r){return !!(!r?.manualExclusion?.active&&!r?.restoredNeedsA
     button.disabled=reviewSaving||dispSaving||(name!=='review'&&!canAdvance);
     if(name===timesheetStep)button.setAttribute('aria-current','step');
     else button.removeAttribute('aria-current');
-    button.dataset.complete=String(name==='review'&&canAdvance||name==='disp'&&!!(dispExpected||devSaved)&&canAdvance||name==='pdf'&&!!devSaved&&canAdvance);
+    button.dataset.complete=String(name==='review'&&canAdvance||name==='disp'&&!!(dispExpected||devSaved&&['SENT','ONGOING','COMPLETED'].includes(devSaved.status))&&canAdvance||name==='pdf'&&!!devSaved&&canAdvance);
   }
   updateDispActions();
 }
@@ -5033,12 +5123,32 @@ function displayDev(row,receipt){
 async function devKey(row){
  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(['DEV',row.controlPath,row.controlSourceHash])))),b=>b.toString(16).padStart(2,'0')).join('');
 }
+function needsDisp(old,r){
+ const states=['DRAFT','SENT','ONGOING','COMPLETED','REJECTED','CANCELLED'];
+ if(!old||old.sourceHash!==r.sourceHash||old.revision!==r.revision)return true;
+ return String(old.dispId)===String(r.dispId)&&!states.slice(3).includes(old.status)&&states.indexOf(r.status)>states.indexOf(old.status);
+}
+async function latestDisp(job,initial,read){
+ dispBridgeResult(job,initial);
+ if(initial.status==='ERROR')return null;
+ let best=initial.status==='CREATED'?null:initial;
+ for(const area of ['sent','status']){
+  try{
+   const r=await read(area);if(!r)continue;
+   dispBridgeResult(job,r);
+   if(String(initial.dispId)!==String(r.dispId)||!['DRAFT','SENT','ONGOING','COMPLETED','REJECTED','CANCELLED'].includes(r.status))continue;
+   if(area==='status'&&!Number.isFinite(Date.parse(r.checkedAt)))continue;
+   if(!best||needsDisp(best,r))best=r;
+  }catch{/* A missing snapshot never clears a known state. */}
+ }
+ return best;
+}
 let devWatch=0;
 async function watchDev(row){
  const n=++devWatch,rev=row.controlRevision;
  if(!devSaved){$('#devReceipt').hidden=true;$('#devNumber').value=''}
  if(!row.controlValidated||!row.controlDirectory)return;
- const valid=()=>n===devWatch&&row===previewCurrent&&row.controlRevision===rev&&row.controlValidated;
+ const valid=()=>n===devWatch&&row===previewCurrent&&row.controlRevision===rev&&row.controlValidated&&pdfAllowed(row);
  try{
   const id=await devKey(row),job={id,sourceHash:row.controlSourceHash,revision:rev};
   const dir=await (await row.controlDirectory.getDirectoryHandle('disp')).getDirectoryHandle('dev');
@@ -5056,20 +5166,39 @@ async function watchDev(row){
    if(r){
     dispBridgeResult(job,r);
     if(!valid()||r.status==='ERROR')return;
-    if(!devSaved)displayDev(row,r);
-    const sent=await read('sent');
-    if(sent&&String(sent.dispId)===String(r.dispId)&&['SENT','ONGOING','COMPLETED'].includes(sent.status)){
-     dispBridgeResult(job,sent);
-     if(valid()){displayDev(row,sent);await registerDev(row,sent)}
-     return;
-    }
-    if(!['CREATED','DRAFT'].includes(r.status)){if(valid())await registerDev(row,r);return}
+    const best=await latestDisp(job,r,read);
+    if(!valid())return;
+    if(!devSaved)displayDev(row,best||r);
+    if(best&&needsDisp(devSaved&&statusRecord?.dispDev,best))await registerDev(row,best);
+    if(best&&['COMPLETED','REJECTED','CANCELLED'].includes(best.status))return;
+    if(best&&activeAppPage==='timesheetDetail')remaining=120;
    }else if(!await read('pending'))return;
    if(remaining-- > 0&&valid()&&activeAppPage==='timesheetDetail')setTimeout(()=>poll().catch(()=>{}),5000);
   }
   await poll();
  }catch{/* Le ricevute DEV sono facoltative. Il popup segnala gli errori di lettura. */}
 }
+// Poll local receipts only. Keep the current row, filters, editor and workbook untouched.
+let checkingDisp=false;
+if(typeof window!=='undefined')setInterval(async()=>{
+ const page=activeAppPage,dir=savedDirectoryHandle,archive=pdfConfirmationArchive;
+ if(checkingDisp||document.hidden||!dir||!archive?.records||archive.directory!==dir||!['timesheets','delivery'].includes(page)||pdfTrackingBusy||analysisRunning)return;
+ const valid=()=>page===activeAppPage&&archive===pdfConfirmationArchive&&dir===savedDirectoryHandle&&!analysisRunning&&!pdfTrackingBusy;
+ checkingDisp=true;
+ try{
+  const records=await syncDevArchive(dir,archive.records,valid);
+  if(!valid()||records===archive.records)return;
+  setPdfConfirmationArchive(dir,records);
+  if(pdfTrackingSnapshot?.directory===dir)for(const item of pdfTrackingSnapshot.rows)item.record=records[item.x.controlPath]||null;
+  if(page==='delivery')renderPdfTracking();
+  else for(const button of document.querySelectorAll('#rows button[data-i]')){
+   const cell=button.closest('tr')?.querySelector('td:last-child'),row=results[Number(button.dataset.i)];
+   if(!cell||!row)continue;
+   cell.querySelectorAll('.review-disp').forEach(el=>el.remove());
+   cell.querySelector('span')?.insertAdjacentHTML('afterend',reviewDispBadge(row));
+  }
+ }catch{/* The local manual workflow stays available. */}finally{checkingDisp=false}
+},30000);
 function chooseValidatedFlow(row){
  const d=$('#dispChoice'),tr=(it,en,fr)=>({it,en,fr}[document.documentElement.lang.slice(0,2)]||en);
  $('#choiceTitle').textContent=tr('Timesheet validato','Timesheet validated','Feuille de temps validée');
@@ -5097,7 +5226,7 @@ function dispBridgeJob(row,settings,now,dates={}){
 }
 function dispBridgeResult(job,result){
   if(!result||result.environment!=='DEV'||result.id!==job.id||result.sourceHash!==job.sourceHash||result.revision!==job.revision||
-     !['CREATED','DRAFT','SENT','ONGOING','COMPLETED','ERROR'].includes(result.status)||
+     !['CREATED','DRAFT','SENT','ONGOING','COMPLETED','REJECTED','CANCELLED','ERROR'].includes(result.status)||
      (result.status!=='ERROR'&&!/^[1-9]\d*$/.test(String(result.dispId))))throw Error('Invalid DEV receipt');
   return result.status==='ERROR'?'ERROR':result.status+' · DISP #'+result.dispId;
 }
@@ -5152,17 +5281,11 @@ function dispBridgeResult(job,result){
    if(!receipt&&item.saved){item.busy=true;show('DEV · '+item.saved.status+' · DISP #'+item.saved.dispId)}else if(receipt){
      let result=dispBridgeResult({id:item.id,sourceHash:item.row.controlSourceHash,revision:item.row.controlRevision},receipt);
      if(result!=='ERROR'){
-      if(!devSaved)displayDev(item.row,receipt);
-      await registerDev(item.row,receipt);
+      const job={id:item.id,sourceHash:item.row.controlSourceHash,revision:item.row.controlRevision};
+      const best=await latestDisp(job,receipt,read);
       if(current!==version)return;
-      const sent=await read('sent');
-      if(current!==version)return;
-      if(sent&&String(sent.dispId)===String(receipt.dispId)&&['SENT','ONGOING','COMPLETED'].includes(sent.status)){
-       result=dispBridgeResult({id:item.id,sourceHash:item.row.controlSourceHash,revision:item.row.controlRevision},sent);
-       displayDev(item.row,sent);
-       await registerDev(item.row,sent);
-       if(current!==version)return;
-      }
+      if(best){await registerDev(item.row,best);if(current!==version)return;result=dispBridgeResult(job,best)}
+      else if(!devSaved)displayDev(item.row,receipt);
      }
      if($('#devError').textContent){show($('#devError').textContent,true);clearInterval(interval);return}
      show((demo()?'DEMO · ':'DEV · ')+result,result==='ERROR');
@@ -5171,7 +5294,7 @@ function dispBridgeResult(job,result){
    }else if(claim){
      show(tr('Creazione avviata. In caso di interruzione verifica DISP prima di riprovare.','Creation started. Check DISP if interrupted.','Création en cours. Vérifiez DISP en cas d’interruption.'));
    }else if(pending){
-     show(tr('Apri il Bridge 1.10 in DEV e seleziona la cartella annuale. Seleziona Prepara PDF e poi Crea e invia in DEV.','Open Bridge 1.10 in DEV and select the year folder. Review the PDF and choose Create and send in DEV.','Ouvrez le Bridge 1.10 en DEV et sélectionnez le dossier annuel. Vérifiez le PDF puis choisissez Créer et envoyer en DEV.'));
+     show(tr('Apri il Bridge 1.13 in DEV e seleziona la cartella annuale. Seleziona Prepara PDF e poi Crea e invia in DEV.','Open Bridge 1.13 in DEV and select the year folder. Review the PDF and choose Create and send in DEV.','Ouvrez le Bridge 1.13 en DEV et sélectionnez le dossier annuel. Vérifiez le PDF puis choisissez Créer et envoyer en DEV.'));
    }
    else show(tr('Pronto per la coda DEV','Ready for DEV queue','Prêt pour la file DEV'));
    if(!receipt&&(claim||pending)&&!demo()){

@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.55.0 — Offline DISP status tracking
+
+- Record six local statuses in the annual controls. Read optional DEV snapshots from Bridge 1.13.0. Manual overrides take priority until explicitly cleared. Signature checks remain independent.
+
 ## 2.54.1 — Timesheet PDF layout (PR #131)
 
 - Preserve the original preview and print form when a blank row separates day 31 from TOTAL.

@@ -101,7 +101,7 @@ test('104176 SENT persists once, preserves production ID, sign-off and validatio
 });
 test('Reject incompatible status, environment, validation, source and key without writing',async()=>{
  const {x,r,store,writes}=await fixture();
- for(const change of [{environment:'PROD'},{status:'DRAFT'},{status:'CREATED'},{id:'bad'},{revision:'bad'},{sourceHash:'bad'},{dispId:'bad'}])await assert.rejects(store.saveDevReceipt(x,{...r,...change}));
+ for(const change of [{environment:'PROD'},{status:'UNKNOWN'},{status:'CREATED'},{id:'bad'},{revision:'bad'},{sourceHash:'bad'},{dispId:'bad'}])await assert.rejects(store.saveDevReceipt(x,{...r,...change}));
  await assert.rejects(store.saveDevReceipt({...x,sourceHandle:{getFile:async()=>'modified'}},r));
  assert.equal(writes(),0);
 });
@@ -113,4 +113,40 @@ test('Review imports a prior matching sent receipt and links to DEV only',async(
  const [sync,link]=new Function('results','controlStore',cut('function savedDev(','function dispText(')+cut('async function syncDevArchive','function dispIdFor(')+cut('async function devKey(','let devWatch')+cut('function dispBridgeResult(','(()=>{')+';return [syncDevArchive,devLink]')([x],store);
  const records=await sync(dir,{},()=>true);
  assert.equal(writes(),1);assert.match(link(records[path].dispDev),/dispdv\.in\.ep\.europa\.eu\/disp\/requests\/104176/);
+});
+
+const states=['DRAFT','SENT','ONGOING','COMPLETED','REJECTED','CANCELLED'];
+const parts=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const [effective,manual,latest]=new Function(parts('function savedDev(','function dispText(')+parts('function needsDisp(','let devWatch')+parts('function dispBridgeResult(','(()=>{')+';return [savedDev,manualDisp,latestDisp]')();
+test('All manual statuses work offline and do not confirm a signature',async()=>{
+ const {x,r,store,read,path,key}=await fixture();
+ let prev;
+ for(const state of [...states,'DRAFT']){
+  await store.saveLocalDispStatus(x,'PROD','888',state,prev);
+  const rec=(await store.readPdfConfirmations(x.controlDirectory))[path];
+  prev=manual(rec,x,'PROD','888');
+  assert.equal(prev.status,state);assert.equal(rec.signed,false);assert.equal(rec.dispDev,undefined);
+ }
+ await assert.rejects(store.saveLocalDispStatus(x,'PROD','888','SENT',null));
+ await assert.rejects(store.saveLocalDispStatus(x,'PROD','888','BAD',prev));
+ await assert.rejects(store.saveLocalDispStatus(x,'DEV','888','SENT',null));
+ await store.saveDispRequest(x,'999','888');assert(!read().imports[key][path].dispManual.PROD);
+});
+test('Manual DEV override survives terminal status and can resume the last automatic value',async()=>{
+ const {x,r,store,path}=await fixture();
+ await store.saveDevReceipt(x,{...r,status:'DRAFT'});
+ await store.saveLocalDispStatus(x,'DEV',r.dispId,'SENT',null);
+ const rec=(await store.saveDevReceipt(x,{...r,status:'CANCELLED'}))[path];
+ assert.equal(effective(rec,x).status,'SENT');assert.equal(rec.dispDev.status,'CANCELLED');
+ const restored=(await store.saveLocalDispStatus(x,'DEV',r.dispId,'',rec.dispManual.DEV))[path];
+ assert.equal(effective(restored,x).status,'CANCELLED');assert.equal(restored.signed,false);
+ assert.equal(effective((await store.saveDevReceipt(x,r))[path],x).status,'CANCELLED');
+ assert.equal(effective(restored,{...x,controlRevision:'other'}),null);
+});
+test('Local status snapshots require a matching job, ID and environment',async()=>{
+ const {r}=await fixture(),draft={...r,status:'DRAFT'},live={...r,status:'REJECTED',checkedAt:new Date().toISOString()};
+ const get=change=>latest(r,draft,async name=>name==='sent'?r:{...live,...change});
+ assert.equal((await get({})).status,'REJECTED');
+ for(const change of [{dispId:7},{environment:'PROD'},{status:'ERROR'},{status:'bad'},{revision:'bad'},{sourceHash:'bad'},{checkedAt:'bad'}])assert.equal((await get(change)).status,'SENT');
+ assert.equal((await latest(r,draft,async()=>null)).status,'DRAFT');
 });
