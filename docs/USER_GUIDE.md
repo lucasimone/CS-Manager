@@ -1,4 +1,4 @@
-# CS-Manager 2.53.0: user guide
+# CS-Manager 2.53.1: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -81,7 +81,7 @@ Click the version number in the application to view the changelog, or read `docs
 
 Existing `TS-CHECKER-controlli.json` and per-folder `CS-Manager-controls.json` files are imported and left unchanged as backups. If both exist in one folder, resolve the conflict before continuing. History includes changes recorded since this release and any history present in imported records.
 
-In timesheet details, use the Issues and Timesheet details tabs to switch between issues and the Excel preview. Selecting a cell reference in an issue opens the preview.
+In Results by file, select the person or file name in the first column to open the timesheet. Keyboard users can press Enter or Space. In timesheet details, use the Issues and Timesheet details tabs to switch between issues and the Excel preview. Selecting a cell reference in an issue opens the preview.
 
 ## Manual exclusions
 
@@ -95,7 +95,7 @@ In timesheet details, copy the suggested PDF filename (the Excel filename follow
 
 If changes are unsaved, confirm before leaving the details, reopening a timesheet, starting analysis or clearing results. Cancel to keep the draft. Unsaved contract and resource form changes require confirmation before leaving. CSV export follows the table filters.
 
-In timesheet details, use the Checks, Issues, Preview and History tabs. The compact action bar follows the workflow: contact the PM, exclude if necessary, copy the suggested filename and print after validation.
+In Results by file, select the person or file name in the first column to open the timesheet. Keyboard users can press Enter or Space. In timesheet details, use the Checks, Issues, Preview and History tabs. The compact action bar follows the workflow: contact the PM, exclude if necessary, copy the suggested filename and print after validation.
 
 In the checks step, **Save checks** records the current review and **Validate timesheet** saves the validation when the checks are complete. To undo a saved validation, open **More actions** and choose **Revoke validation**.
 

@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.53.1 — Compact timesheet review
+
+- Open details from the person or file name. Removed the trailing action column.
+
 ## 2.53.0 — Validation and DISP DEV
 
 - Choose automatic DISP or manual printing after validation. Restore the DEV number from the matching receipt, independently of production. Bridge 1.10.0 supports sending new and existing drafts.

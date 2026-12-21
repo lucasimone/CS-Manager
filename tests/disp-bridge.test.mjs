@@ -63,3 +63,14 @@ test('DEV number survives reopening and only matches the validated source revisi
  files.sent={...files.results,status:'SENT'};await watch(current);assert.equal($('#devState').textContent,'SENT');
  current.controlRevision='v2';await watch(current);assert.equal($('#devNumber').value,'');assert(!el['#dispId']);
 });
+test('Review opens the original result from a compact person and file button',()=>{
+ const header=html.split('<tbody id="rows">')[0].split('<thead><tr>').at(-1);
+ assert.equal(header.match(/<th>/g).length,8);
+ const tpl=html.split("$('#rows').innerHTML=visible.map(x=>")[1].split(").join('')")[0];
+ const render=new Function('x','results','esc','timesheetPm','displayPeriod','fmt','timesheetOperationalState','reviewDispBadge','return '+tpl);
+ const r={person:'Demo User',file:'demo.xlsx'},id=x=>x;
+ const line=render(r,[{},r],id,()=> 'Test PM',id,id,()=> 'validated',()=> '');
+ assert.equal(line.match(/<td[ >]/g).length,8);
+ assert.match(line.split('</td>')[0],/<button type="button"[^>]+data-i="1"[^>]*>.*Demo User.*demo.xlsx.*<\/button>.*Test PM/);
+ assert.equal(line.match(/data-i=/g).length,1);
+});
