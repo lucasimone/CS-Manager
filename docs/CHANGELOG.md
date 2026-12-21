@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.50.1 — Timesheet PDF layout
+
+- Restore the original preview and print form when a blank row separates day 31 from TOTAL.
+
 ## 2.50.0 — Contract consumption table
 
 - Open details from the PO number, show FTU allocations, and align numeric columns on alternating rows.
