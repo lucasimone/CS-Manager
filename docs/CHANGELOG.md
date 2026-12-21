@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.55.2 — A4 timesheet preview
+
+- Share print layout and page fitting between Print PDF and preview. Render compact timesheets with the Bridge hour categories and signature blocks.
+
 ## 2.55.1 — Timesheet checks
 
 - Open Checks on Needs review even when the list is empty. All remains available.

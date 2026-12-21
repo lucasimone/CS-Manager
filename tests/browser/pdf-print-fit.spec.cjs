@@ -23,6 +23,17 @@ for(const format of ['Standard','V2','V2 with spacer','Generic']){
   await page.locator('#choiceManual').click();
   await expect(page.locator('#browserPdf')).toBeEnabled();
 
+  if(format!=='Generic'){
+    const paper=page.locator('#pdfPreviewPaper.standard');
+    await expect(paper.locator('.ts-form-sign')).toHaveCount(2);
+    await expect(paper.locator('.ts-form-hours .total')).toBeVisible();
+    const fit=await paper.evaluate(el=>{
+      const bounds=el.querySelector('.browser-print-viewport').getBoundingClientRect();
+      const last=el.querySelector('.ts-form-sign:last-child').getBoundingClientRect();
+      return last.bottom<=bounds.bottom && last.right<=bounds.right+0.5;
+    });
+    expect(fit).toBe(true);
+  }
   await page.evaluate(isGeneric=>{
     window.print=()=>{};
     if(isGeneric)browserStandardForm=()=>null;
