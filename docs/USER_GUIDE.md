@@ -1,4 +1,4 @@
-# CS-Manager 2.57.0: user guide
+# CS-Manager 2.58.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -244,4 +244,10 @@ Configure the shared year path and select the month in Delivery. Expand a ready 
 
 All expected timesheets and the report need a detected signature. Missing documents, mismatched files, known incomplete DISP states, missing costs or unresolved validation checks prevent the automatic draft. When using the manual workflow, select the folder and signed report as before. The automatic folder lookup uses the existing annual folder and works with the Bridge closed.
 
-Choose Review signatures and draft to select the PO and contract. Confirm the timesheet signatures and verify the Financial Officer address. Open the client manually, review and send. Use Confirm sent only after sending. A recorded delivery is marked as sent and does not trigger a new automatic draft.
+Choose Review signatures and draft to select the PO and contract. Confirm any remaining timesheet signatures and verify the Financial Officer address. Open the client manually, review and send. Use Confirm sent only after sending. A recorded delivery is marked as sent and does not trigger a new automatic draft.
+
+### Automatic DEV signature confirmation
+
+Delivery checks DEV timesheets automatically by default. Change the checkbox above the PO list for manual-only mode during the session. A match requires a validated timesheet, an automatic COMPLETED record, matching Bridge result and status, a PDF signature detected locally and the same PDF hash and path in the correct monthly Delivery folder. Use Bridge 1.15 to refresh older receipts. Local files suffice once the Bridge has synchronized them.
+
+A manual status, a production ID on the same source, an incompatible receipt or a missing file prevents automatic confirmation. An explicit revocation stays in force for that validation. Use the existing manual confirmation to restore it. This local check does not validate certificates. The signed Monthly Activity Report remains required. Opening the email, sending and recording dispatch remain manual. The delivery history distinguishes DEV evidence from user confirmations.

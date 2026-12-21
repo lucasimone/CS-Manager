@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.58.0 — Automatic DEV signature confirmation
+
+- Match completed DEV timesheets to signed files in Delivery by job, source revision, month, contract, PO and file hash. Keep manual confirmations and revocations. Record automatic evidence only when the user confirms dispatch.
+
 ## 2.57.0 — Delivery readiness and Financial Officer drafts
 
 - Show a draft for each ready PO and contract with signed timesheets and Monthly Activity Report. The user opens the email client, sends the message and records delivery manually.

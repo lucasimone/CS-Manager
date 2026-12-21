@@ -76,10 +76,10 @@ test('Review opens the original result from a compact person and file button',()
 });
 const storeFactory=new Function(html.slice(html.indexOf('function createTimesheetSidecarStore('),html.indexOf('// Minimal XLSX reader'))+';return createTimesheetSidecarStore')();
 const sha=async s=>Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))).toString('hex');
-async function fixture(){
+async function fixture(noProd=false){
  const path='08/resource-01-02.xlsx',key='__cs_manager_pdf_confirmations_v1__',file='excel',hash=await sha(file);
  const validation={source:{sha256:hash},validation:{validated:true}};
- let text=JSON.stringify({schema:'cs-manager-year-control/v1',files:{[path]:validation},imports:{[key]:{[path]:{dispId:'888',dispSourceHash:hash,signed:false}},unrelated:42}}),writes=0;
+ let text=JSON.stringify({schema:'cs-manager-year-control/v1',files:{[path]:validation},imports:{[key]:{[path]:noProd?{}:{dispId:'888',dispSourceHash:hash,signed:false}},unrelated:42}}),writes=0;
  const handle={getFile:async()=>({text:async()=>text,size:text.length}),createWritable:async()=>({write:async data=>{text=data;writes++},close:async()=>{}})};
  const directory={name:'2026',getFileHandle:async()=>handle};
  const x={controlDirectory:directory,controlValidated:true,controlSourceHash:hash,controlRevision:await sha(JSON.stringify(validation)),controlPath:path,sourceHandle:{getFile:async()=>file}};
@@ -149,4 +149,55 @@ test('Local status snapshots require a matching job, ID and environment',async()
  assert.equal((await get({})).status,'REJECTED');
  for(const change of [{dispId:7},{environment:'PROD'},{status:'ERROR'},{status:'bad'},{revision:'bad'},{sourceHash:'bad'},{checkedAt:'bad'}])assert.equal((await get(change)).status,'SENT');
  assert.equal((await latest(r,draft,async()=>null)).status,'DRAFT');
+});
+
+
+test('DEV automatic signature proof requires the completed receipt, matching PO, file and validation',async()=>{
+ const {x,r,path,store,writes}=await fixture(true);
+ const root=x.controlDirectory;
+ const pdfName='resource-01-02-VALIDATED-signed.pdf',pdfHash=await sha('pdf');
+ const saved={...r,automatic:true,status:'COMPLETED',dispId:String(r.dispId)};
+ const rec={dispDev:saved};
+ const result={...r,target:{month:'08',cs:'CS1',po:'101'},source:path,filename:'resource-01-02-VALIDATED.pdf'};
+ const live={...saved,checkedAt:'2026-08-31T12:15:00Z',signed:{path:'08/Delivery/101/'+pdfName,hash:pdfHash}};
+ const d={path,sourceHash:r.sourceHash,revision:r.revision,pdfHash,pdfName};
+ let file='pdf',status=live;
+ const folder=path=>({
+  getDirectoryHandle:async sub=>folder(path+'/'+sub),
+  getFileHandle:async name=>({getFile:async()=>path==='/08/Delivery/101'?file:
+    {size:512,text:async()=>JSON.stringify(path==='/disp/dev/results'?result:status)}})
+ });
+ root.getDirectoryHandle=folder('').getDirectoryHandle;
+ const proof=async(record=rec,doc=d)=>store.checkDevPdf(root,record,doc,'2026-08','101','CS1',true);
+ assert.equal((await proof()).dispId,saved.dispId);
+ assert.equal(await store.checkDevPdf(root,rec,d,'2026-08','102','CS1'),null);
+ for(const change of [{dispId:'555'},{status:'ONGOING'},{environment:'PROD'},{revision:'other'},{id:'other'},{signed:{...live.signed,hash:'changed'}},{signed:{...live.signed,path:'elsewhere'}},{signed:null}]){
+  status={...live,...change};assert.equal(await proof(),null);
+ }
+ status=live;
+ assert.equal(await proof({...rec,signed:false,sourceHash:r.sourceHash,revision:r.revision}),null);
+ assert.equal(await proof({...rec,dispManual:{DEV:saved}}),null);
+ assert.equal(await proof({...rec,dispId:'777',dispSourceHash:r.sourceHash}),null);
+ assert.equal(await proof(rec,{...d,pdfName:'other.pdf'}),null);
+ file='changed';assert.equal(await proof(),null);assert.equal(writes(),0);
+ await store.saveDevReceipt(x,saved);
+ const dispatch={directory:root,month:'2026-08',po:'101',cs:'CS1',recipient:'test@example.invalid',
+  subject:'Test',bodyHash:'test',total:100,author:'Demo',sentAt:'2025-01-01T00:00:00Z',action:'sent',
+  documents:[{...d,autoDev:{dispId:saved.dispId,path:live.signed.path},confirmedAt:live.checkedAt}]};
+ await assert.rejects(store.recordDelivery(dispatch),/Conferma DEV cambiata/);
+ file='pdf';
+ const event=await store.recordDelivery(dispatch);
+ assert.equal(event.documents[0].autoDev.dispId,saved.dispId);
+ assert.equal((await store.readPdfConfirmations(root))[path].signed,undefined);
+});
+test('DEV automatic confirmation still requires a detected signature and can be disabled',async()=>{
+ const input={checked:true},store={checkDevPdf:async()=>({dispId:'101'})};
+ const auto=new Function('$','controlStore','pdfConfirmationMatches','deliveryCode',html.slice(html.indexOf('function automaticSignatureEnabled('),html.indexOf('async function currentSignature('))+';return autoProof')(()=>input,store,()=>false,String);
+ const root={},x={controlDirectory:root,expected:'2026-08',period:'2026-08',controlValidated:true,controlPersisted:true,po:'101',reference:'CS1'};
+ const pdf={signatures:{status:'detected'},handle:{name:'ts-signed.pdf'}};
+ const check=()=>auto(root,{},x,pdf,'2026-08','101','CS1',['08','Delivery','101']);
+ assert.equal((await check()).dispId,'101');
+ input.checked=false;assert.equal(await check(),null);
+ input.checked=true;pdf.signatures.status='none';assert.equal(await check(),null);
+ pdf.signatures.status='detected';x.manualExclusion={active:true};assert.equal(await check(),null);
 });
