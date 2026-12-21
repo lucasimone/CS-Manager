@@ -1,15 +1,26 @@
 const {openPage}=require('./navigation.cjs');
 const {test,expect}=require('@playwright/test');
 
-for(const format of ['Standard','V2','Generic']){
+for(const format of ['Standard','V2','V2 with spacer','Generic']){
  test(format+' PDF prints the final row on one A4 page',async({page})=>{
   await page.goto('/demo/index.html');
   await expect(page.locator('#demoBanner')).toHaveAttribute('data-ready','true',{timeout:30000});
   await openPage(page,'timesheets');
-  const index=await page.evaluate(format=>results.findIndex(row=>row.format===(format==='Generic'?'Standard':format)),format);
+  const index=await page.evaluate(format=>results.findIndex(row=>row.format===(format==='Generic'?'Standard':format.split(' ')[0])),format);
   expect(index).toBeGreaterThanOrEqual(0);
   await page.locator('#rows button[data-i="'+index+'"]').click();
+  if(format==='V2 with spacer'){
+    await page.evaluate(()=>{
+      // Simulate a blank worksheet row after day 31, shifting TOTAL and the signature blocks.
+      const render=browserStandardForm;
+      browserStandardForm=(data,...args)=>{
+        const shift=fn=>(r,c)=>r===41?'':fn(r>41?r-1:r,c);
+        return render({...data,get:shift(data.get),hasFormula:shift(data.hasFormula)},...args);
+      };
+    });
+  }
   await page.locator('#validateTimesheet').click();
+  await page.locator('#choiceManual').click();
   await expect(page.locator('#browserPdf')).toBeEnabled();
 
   await page.evaluate(isGeneric=>{
@@ -22,6 +33,16 @@ for(const format of ['Standard','V2','Generic']){
     #browserPrintPage .browser-print-table td { padding-block:9px; }
   }`});
   await page.locator('#browserPdf').click();
+  if(format==='V2 with spacer'){
+    for(const root of ['#timesheetPrintPreview','#browserPrintPage']){
+      await expect(page.locator(root+' .ts-form-hours th')).toHaveCount(12);
+      await expect(page.locator(root+' tr[data-day-kind]')).toHaveCount(31);
+      await expect(page.locator(root+' .total td').nth(2)).toHaveText('8,50');
+      await expect(page.locator(root+' .total td').nth(3)).toHaveText('5,00');
+      await expect(page.locator(root+' .ts-form-sign')).toHaveCount(2);
+      await expect(page.locator(root+' tr[data-day-kind="off"] td').first()).toHaveCSS('background-color','rgb(191, 191, 191)');
+    }
+  }
   const footerSelector=format==='Generic'?'.browser-print-table tbody tr:last-child':'.ts-form-sign:last-child tr:last-child';
   const footer=page.locator('#browserPrintPage '+footerSelector);
   await expect(footer).toBeAttached();

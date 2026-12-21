@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.54.1 — Timesheet PDF layout (PR #131)
+
+- Preserve the original preview and print form when a blank row separates day 31 from TOTAL.
+
 ## 2.54.0 — Automatic DISP registration in DEV
 
 - Record sent DEV receipts in the annual controls, restore the ID and status in step 3 and show them in Timesheet Review and Delivery. Preserve manual production IDs and separate signature checks.
