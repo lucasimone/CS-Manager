@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.53.0 — Validation and DISP DEV
+
+- Choose automatic DISP or manual printing after validation. Restore the DEV number from the matching receipt, independently of production. Bridge 1.10.0 supports sending new and existing drafts.
+
 ## 2.52.0 — Bridge 1.8 DEV drafts
 
 - Bind the job to its sheet and month calendar. Resume receipt checks after reopening a waiting job. Keep DEV IDs separate.

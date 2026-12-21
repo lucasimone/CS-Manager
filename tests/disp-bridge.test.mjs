@@ -45,3 +45,21 @@ test('Unconfirmed status retains created ID without claiming a draft',()=>{
  const key={id:'a',sourceHash:'b',revision:'c'};
  assert.equal(receipt(key,{...key,status:'CREATED',environment:'DEV',dispId:123}),'CREATED · DISP #123');
 });
+test('Validation offers both routes and defers the action until selection',()=>{
+ const elements={},$=k=>elements[k]??={click(){this.clicked=true},showModal(){this.open=true},close(){this.open=false}};
+ const actions=[];
+ const flow=new Function('$','document','previewCurrent','pdfAllowed','showTimesheetStep','displayPeriod',html.slice(html.indexOf('function chooseValidatedFlow('),html.indexOf('function dispBridgeJob('))+';return chooseValidatedFlow')($,{documentElement:{lang:'it'}},row,()=>true,k=>actions.push(k),()=> '');
+ flow(row);assert.deepEqual(actions,[]);$('#choiceAuto').onclick();assert($('#bridgeOpen').clicked);
+ flow(row);$('#choiceManual').onclick();assert.deepEqual(actions,['pdf']);
+ assert(html.includes("if(intent==='validate'&&r===previewCurrent&&pdfAllowed(r))chooseValidatedFlow(r)"));
+});
+test('DEV number survives reopening and only matches the validated source revision',async()=>{
+ const el={},$=k=>el[k]??={value:''};
+ const files={};const dir={async getDirectoryHandle(k){return {...dir,k}},async getFileHandle(){const data=files[this.k];if(!data)throw new DOMException('missing','NotFoundError');return {getFile:async()=>({size:100,text:async()=>JSON.stringify(data)})}}};
+ const current={...row,controlDirectory:dir};
+ const [watch,key]=new Function('$','previewCurrent','pdfAllowed','activeAppPage',html.slice(html.indexOf('function displayDev('),html.indexOf('(()=>{',html.indexOf('function dispBridgeResult(')))+';return [watchDev,devKey]')($,current,()=>true,'overview');
+ files.results={id:await key(current),sourceHash:'hash',environment:'DEV',revision:'v1',status:'DRAFT',dispId:'727'};
+ await watch(current);assert.equal($('#devNumber').value,'727');assert.equal($('#devState').textContent,'DRAFT');
+ files.sent={...files.results,status:'SENT'};await watch(current);assert.equal($('#devState').textContent,'SENT');
+ current.controlRevision='v2';await watch(current);assert.equal($('#devNumber').value,'');assert(!el['#dispId']);
+});
