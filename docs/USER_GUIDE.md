@@ -1,4 +1,4 @@
-# CS-Manager 2.53.1: user guide
+# CS-Manager 2.54.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -212,11 +212,13 @@ Select a PO number in the consumption table to open its details. The FTU column 
  
 After saving a validation choose Automatic DISP (DEV), Manual PDF or Later. In the automatic path select signers and queue the request. The Bridge writes the ID before sending. For existing drafts enter the number in Test e invio, verify DRAFT and use Invia per firma with the original application token. A 202 response acknowledges the command. Verify the resulting status. The read-only DEV ID in the detail is independent of the manual production field.
 
-Open a saved, validated timesheet and select Create DISP. Review the usernames in order, omit absent signers only when permitted, and optionally add an observer. The expanded demo uses fictional logins and an in-memory draft receipt. Reloading resets it.
+Open a saved, validated timesheet and select Create DISP. Review the usernames in order, omit absent signers only when permitted, and optionally add an observer. The expanded demo uses fictional logins and an in-memory simulated SENT receipt. Reloading resets it.
 
 The branch prepares DEV jobs only. Open Bridge 1.10.0 in DEV on one workstation, select the same year folder and review the generated one-page PDF and recipients before choosing Create draft or Create and send. The local bridge generates the PDF, then calls DISP after confirmation. Use only a restricted test folder. Older jobs without a sheet name are not processed. Never remove a claim or retry after an uncertain POST without first reconciling with DISP. The manual ID and PDF workflow remains available. Do not use real staff data in the preview.
 
 Paths relative to the year folder are disp/dev/pending/<key>.json and disp/dev/results/<key>.json. Keep the pending record until the result is durable. The key hashes the environment, source path and workbook hash. A consumer must independently authorize the operator, check the workbook hash, relative path, saved validation revision, recipients and environment and prevent duplicate submissions across devices. A result must include id, environment, sourceHash, revision, status and a numeric dispId for successful requests. DEV results are never copied to production. Refresh reads the separate result, with five-second checks in the pending dialog. The detail also reads the DEV receipt on opening and checks pending jobs for up to ten minutes. A confirmed send is recorded in disp/dev/sent. The initial result remains unchanged.
+
+A matching SENT, ONGOING or COMPLETED receipt is recorded automatically in the annual controls under the timesheet’s dispDev entry. Reopen the detail or visit Review or Delivery to import a previous send. The DEV ID and status reflect the last available local receipt. Refresh rereads the Bridge files. Manual production entries are separate. A DEV receipt never confirms a signature, authorizes delivery or sends a reminder. The demo simulates sending in memory.
 
 ### Manual alternative
 

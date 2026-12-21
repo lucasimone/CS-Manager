@@ -23,7 +23,7 @@ test('Review switches between Validate and saved badge, locking PDF and DISP on 
  const run=new Function('previewCurrent','pdfDirty','unresolved',`
  const els={}, $=id=>els[id]??={};
  const steps=['review','pdf','disp'].map(timesheetStep=>({dataset:{timesheetStep},setAttribute(){},removeAttribute(){}}));
- const document={querySelectorAll:()=>steps},reviewSaving=false,printPreparing=false,dispSaving=false,dispExpected=null,timesheetStep='review';
+ const document={querySelectorAll:()=>steps},reviewSaving=false,printPreparing=false,dispSaving=false,dispExpected=null,devSaved=null,timesheetStep='review';
  const controlRows=()=>[{querySelector:()=>({value:unresolved?'Anomalo':'OK'}),classList:{toggle(){}},dataset:{}}],controlStateKey=()=>'',needsControlReview=()=>unresolved,canSaveTimesheet=()=>true,updateDispActions=()=>{};
  ${actions}
  updatePdfAction();
@@ -57,7 +57,7 @@ test('DEV number survives reopening and only matches the validated source revisi
  const el={},$=k=>el[k]??={value:''};
  const files={};const dir={async getDirectoryHandle(k){return {...dir,k}},async getFileHandle(){const data=files[this.k];if(!data)throw new DOMException('missing','NotFoundError');return {getFile:async()=>({size:100,text:async()=>JSON.stringify(data)})}}};
  const current={...row,controlDirectory:dir};
- const [watch,key]=new Function('$','previewCurrent','pdfAllowed','activeAppPage',html.slice(html.indexOf('function displayDev('),html.indexOf('(()=>{',html.indexOf('function dispBridgeResult(')))+';return [watchDev,devKey]')($,current,()=>true,'overview');
+ const [watch,key]=new Function('$','previewCurrent','pdfAllowed','activeAppPage','const devSaved=null,registerDev=async()=>{};'+html.slice(html.indexOf('function displayDev('),html.indexOf('(()=>{',html.indexOf('function dispBridgeResult(')))+';return [watchDev,devKey]')($,current,()=>true,'overview');
  files.results={id:await key(current),sourceHash:'hash',environment:'DEV',revision:'v1',status:'DRAFT',dispId:'727'};
  await watch(current);assert.equal($('#devNumber').value,'727');assert.equal($('#devState').textContent,'DRAFT');
  files.sent={...files.results,status:'SENT'};await watch(current);assert.equal($('#devState').textContent,'SENT');
@@ -73,4 +73,44 @@ test('Review opens the original result from a compact person and file button',()
  assert.equal(line.match(/<td[ >]/g).length,8);
  assert.match(line.split('</td>')[0],/<button type="button"[^>]+data-i="1"[^>]*>.*Demo User.*demo.xlsx.*<\/button>.*Test PM/);
  assert.equal(line.match(/data-i=/g).length,1);
+});
+const storeFactory=new Function(html.slice(html.indexOf('function createTimesheetSidecarStore('),html.indexOf('// Minimal XLSX reader'))+';return createTimesheetSidecarStore')();
+const sha=async s=>Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))).toString('hex');
+async function fixture(){
+ const path='08/resource-01-02.xlsx',key='__cs_manager_pdf_confirmations_v1__',file='excel',hash=await sha(file);
+ const validation={source:{sha256:hash},validation:{validated:true}};
+ let text=JSON.stringify({schema:'cs-manager-year-control/v1',files:{[path]:validation},imports:{[key]:{[path]:{dispId:'888',dispSourceHash:hash,signed:false}},unrelated:42}}),writes=0;
+ const handle={getFile:async()=>({text:async()=>text,size:text.length}),createWritable:async()=>({write:async data=>{text=data;writes++},close:async()=>{}})};
+ const directory={name:'2026',getFileHandle:async()=>handle};
+ const x={controlDirectory:directory,controlValidated:true,controlSourceHash:hash,controlRevision:await sha(JSON.stringify(validation)),controlPath:path,sourceHandle:{getFile:async()=>file}};
+ const r={environment:'DEV',id:await sha(JSON.stringify(['DEV',path,hash])),dispId:104176,status:'SENT',sourceHash:hash,revision:x.controlRevision};
+ const store=storeFactory({digestText:sha,digestFile:sha});
+ return {x,r,store,writes:()=>writes,read:()=>JSON.parse(text),path,key};
+}
+test('104176 SENT persists once, preserves production ID, sign-off and validation, never regresses',async()=>{
+ const {x,r,store,writes,read,path,key}=await fixture(),original=read();
+ await store.saveDevReceipt(x,r);await store.saveDevReceipt(x,r);
+ assert.equal(writes(),1);
+ const record=(await store.readPdfConfirmations(x.controlDirectory))[path];
+ assert.equal(record.dispDev.dispId,'104176');assert.equal(record.dispDev.status,'SENT');assert.equal(record.dispId,'888');assert.equal(record.signed,false);
+ assert.deepEqual(read().files,original.files);assert.equal(read().imports.unrelated,42);
+ await store.saveDevReceipt(x,{...r,status:'COMPLETED'});await store.saveDevReceipt(x,r);
+ assert.equal(read().imports[key][path].dispDev.status,'COMPLETED');assert.equal(writes(),2);
+ await assert.rejects(store.saveDevReceipt(x,{...r,dispId:999}));
+ await store.saveDispRequest(x,'889','888');assert.equal(read().imports[key][path].dispDev.dispId,'104176');
+});
+test('Reject incompatible status, environment, validation, source and key without writing',async()=>{
+ const {x,r,store,writes}=await fixture();
+ for(const change of [{environment:'PROD'},{status:'DRAFT'},{status:'CREATED'},{id:'bad'},{revision:'bad'},{sourceHash:'bad'},{dispId:'bad'}])await assert.rejects(store.saveDevReceipt(x,{...r,...change}));
+ await assert.rejects(store.saveDevReceipt({...x,sourceHandle:{getFile:async()=>'modified'}},r));
+ assert.equal(writes(),0);
+});
+test('Review imports a prior matching sent receipt and links to DEV only',async()=>{
+ const {x,r,store,writes,path}=await fixture(),dir=x.controlDirectory;
+ const fake={async getDirectoryHandle(k){return {...fake,k}},async *keys(){yield r.id+'.json'},async getFileHandle(){return {getFile:async()=>({size:300,text:async()=>JSON.stringify({...r,status:this.k==='results'?'DRAFT':'SENT'})})}}};
+ dir.getDirectoryHandle=fake.getDirectoryHandle;
+ const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+ const [sync,link]=new Function('results','controlStore',cut('function savedDev(','function dispText(')+cut('async function syncDevArchive','function dispIdFor(')+cut('async function devKey(','let devWatch')+cut('function dispBridgeResult(','(()=>{')+';return [syncDevArchive,devLink]')([x],store);
+ const records=await sync(dir,{},()=>true);
+ assert.equal(writes(),1);assert.match(link(records[path].dispDev),/dispdv\.in\.ep\.europa\.eu\/disp\/requests\/104176/);
 });
