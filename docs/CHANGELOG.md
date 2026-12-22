@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.66.0 — Signers in Delivery
+
+- Show DISP signed assignments for both document types and keep actions beside signature status. Label PDF-only evidence separately.
+
 ## 2.65.0 — PO detail and email
 
 - Review hours and costs inline for each PO. The email lists the two shared folders and keeps the report path in the internal record.

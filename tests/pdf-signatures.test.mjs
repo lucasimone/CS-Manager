@@ -330,3 +330,18 @@ test('Hours and costs stay inside the matching PO and outside the email dialog',
  assert.doesNotMatch(card,/Other|Earlier/);
  assert.doesNotMatch(html.split('<dialog id="dlDialog"')[1].split('</dialog>')[0],/data-dl-tab="costs"|deliveryReview|Ore e costi/);
 });
+
+test('Delivery shows the same DISP evidence for report and timesheet and keeps PDF seals separate',()=>{
+ const ctx=vm.createContext({results:[],dispText:(it,en)=>en,esc:s=>String(s).replaceAll('<','&lt;'),activityReportChecks:()=>[], $:()=>({value:'2026-08'}),sheetControls:()=>'',marControls:()=>''});
+ vm.runInContext(html.slice(html.indexOf('function poDraftMarkup('),html.indexOf('var poDraftActive='))+html.slice(html.indexOf('function deliveryStage('),html.indexOf('var poScanToken=')),ctx);
+ const pdf={state:'ready',signatures:{count:1,names:['European Parliament Digital Signature Portal (DISP-DEV)']}};
+ const signerInfo={count:2,names:['Demo A','<Demo B>']};
+ const body=ctx.deliveryCard({g:{po:'1',ref:'CS'},path:'08/Delivery/1',rows:['Report','Sheet'].map(title=>({title,pdf,proof:{},signerInfo})),plan:{draft:{}}},true);
+ assert.equal(body.split('2 signatures · DISP').length,3);
+ assert.equal(body.split('Demo A').length,3);
+ assert.match(body,/Signers/);assert.doesNotMatch(body,/Actions|<Demo B>|Digital Signature Portal/);
+ assert.match(ctx.signerCell({pdf}),/1 PDF signature.*Names unavailable/);
+ assert.doesNotMatch(ctx.signerCell({pdf}),/DISP-DEV/);
+ assert.equal(ctx.signerCell({pdf:{state:'missing'}}),'—');
+ assert.match(ctx.signerCell({pdf:{state:'missing'},signerInfo:{count:1,names:['Demo']}}),/1 signature · DISP.*Demo/);
+});

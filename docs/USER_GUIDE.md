@@ -1,4 +1,4 @@
-# CS-Manager 2.65.0: user guide
+# CS-Manager 2.66.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -241,6 +241,8 @@ A completed request can still lack a PDF. Signature detection checks the PDF str
 ### Delivery ready and Financial Officer email
 
 Configure the shared year path and select the month in Delivery. Filter by status and expand a PO to review its documents. Choose Review email on a ready PO for the single Financial Officer preview. The email retains the timesheet breakdown and lists two folders for Excel timesheets and electronically signed PDFs, including the Monthly Activity Report. No attachments or messages are transmitted automatically.
+With DEV Bridge 1.22.0, Signers lists only SIGNED assignments from the matching request. The count is for signatures, not unique people. Names are saved in the shared status JSON. Without this information, PDF fields and certificate names are local indications only. The portal seal does not identify a person. Open the request ID for the official details.
+
 
 All expected timesheets and the report need a detected signature. Missing documents, mismatched files, known incomplete DISP states, missing costs or unresolved validation checks prevent the automatic draft. For manual processing, save signed files in the monthly Delivery folder under their PO and use the document controls. The automatic folder lookup uses the existing annual folder and works with the Bridge closed.
 
