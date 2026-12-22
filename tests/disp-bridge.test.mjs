@@ -211,3 +211,17 @@ test('Create DISP opens only the pending DEV job, never an existing, claimed or 
  }
  assert.ok(!html.includes('Open Bridge 1.13'));
 });
+
+test('Master contacts use the exact PO, CS and a unique roster match and reset FO between POs',()=>{
+ const field={dataset:{masterDefault:'default@example.invalid'}};
+ const a={po:'1',ref:'CS',dispFO:'fo@example.invalid',dispHoS:'chief',dispObserver:'obs'};
+ const user={po:'1',ref:'CS',person:'Name',dispUser:'one',dispPM:'pm'};
+ const people=[user,{...user,po:'2',dispUser:'other'}];
+ const [contacts,select,cell]=new Function('contractDetails','roster','norm','$','txt',html.slice(html.indexOf('function dispMasterCell('),html.indexOf("var dispSession="))+';return [dispContacts,selectDispFO,dispMasterCell]')([a],people,x=>x.toLowerCase(),()=>field,x=>String(x??'').trim());
+ assert.deepEqual(contacts('1','CS','NAME'),{user:'one',pm:'pm',hos:'chief',observer:'obs',fo:'fo@example.invalid'});
+ select('1','CS');assert.equal(field.value,a.dispFO);field.value='override@example.invalid';select('1','CS');assert.equal(field.value,'override@example.invalid');
+ select('2','CS');assert.equal(field.value,field.dataset.masterDefault);
+ people.push({...user});assert.equal(contacts('1','CS','Name').user,'');
+ assert.equal(cell({get:(r,i)=>i===17?(r?' login ':'PM Username'):''},1,'PM Username'),'login');
+ assert.equal(cell({get:()=>''},1,'User Username'),'');
+});

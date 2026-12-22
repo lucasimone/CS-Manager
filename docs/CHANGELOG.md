@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.69.0 — DISP contacts and direct DEV dispatch
+
+- Fill in accounts and Financial Officer from the master. Send a selected timesheet or report through a paired Bridge session or use the existing manual queue.
+
 ## 2.68.0 — Contract types in Delivery
 
 - Identify TM, QTM and FP in the PO list and email review. Flag missing or inconsistent master data.
