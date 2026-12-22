@@ -1,4 +1,4 @@
-# CS-Manager 2.67.1: user guide
+# CS-Manager 2.68.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -243,6 +243,8 @@ A completed request can still lack a PDF. Signature detection checks the PDF str
 Select Bridge in the top bar for the last signal and cycle. The continuous DEV monitor 1.23.0 updates disp/dev/monitor-health.json every 30 seconds. The visible page checks every 15 seconds. After 90 seconds without updates the signal expires. This indicates activity on the shared folder, including from another PC. It does not guarantee API connectivity. Manual workflows remain available.
 
 ### Delivery ready and Financial Officer email
+
+The badge next to the contract reference shows the master contract type for that PO and CS. Check the master if the type is missing, unrecognized or inconsistent.
 
 For QTM, Delivery uses the included timesheets for the selected month, PO and CS. Signature detected means a signature field was found. Confirmed requires matching DEV evidence or a manual confirmation. After sending, use Dispatch & history to record the email. TM contracts still require the roster checks.
 

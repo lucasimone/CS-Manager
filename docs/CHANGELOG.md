@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.68.0 — Contract types in Delivery
+
+- Identify TM, QTM and FP in the PO list and email review. Flag missing or inconsistent master data.
+
 ## 2.67.1 — QTM delivery
 
 - Use the selected month, PO and CS for QTM signature confirmation, delivery recording and history. Recheck signed files before recording. TM roster checks remain mandatory.

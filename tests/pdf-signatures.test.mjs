@@ -416,3 +416,18 @@ test('QTM uses the selected files for confirmation and dispatch without bypassin
  contract.type='TM';assert.equal(ctx.pdfTrackingScope().g,undefined);
  await assert.rejects(ctx.verifyTMDocumentReadiness(month,po,ref),/Verifica prima/);
 });
+
+test('Delivery badges match both PO and CS and flag missing or conflicting data',()=>{
+ const ctx=vm.createContext({contractDetails:[],results:[{po:'1',reference:'A',expected:'2026-08'}],tmCollection:()=>({groups:[]}),roster:[],contractDate1904:false,dispText:(it,en)=>en,esc:String});
+ vm.runInContext(html.slice(html.indexOf('function deliveryGroups('),html.indexOf('async function deliveryRows('))+html.slice(html.indexOf('function deliveryTypeBadge('),html.indexOf('function deliveryCounts(')),ctx);
+ const badge=()=>ctx.deliveryTypeBadge(ctx.deliveryGroups('2026-08')[0]);
+ ctx.contractDetails.push({po:'1',ref:'B',type:'FP'},{po:'2',ref:'A',type:'TM'});
+ assert.match(badge(),/Check type/);
+ const item={po:'1',ref:'A'};ctx.contractDetails.push(item);
+ for(const type of ['TM','QTM','FP']){
+  item.type=' '+type.toLowerCase()+' ';assert.ok(badge().includes('>'+type+'</b>'));
+ }
+ ctx.contractDetails.push({...item,type:'TM'});assert.match(badge(),/Conflicting types/);
+ assert.ok(html.includes("$('#dlContext').innerHTML=deliveryTypeBadge(card.g)"));
+ assert.ok(html.includes('class="dl-contract">\'+deliveryTypeBadge(g)'));
+});
