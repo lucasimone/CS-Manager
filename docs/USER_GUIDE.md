@@ -1,4 +1,4 @@
-# CS-Manager 2.60.0: user guide
+# CS-Manager 2.61.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -268,3 +268,7 @@ Config → Drive supplies the shared annual path. When it is blank, a monthly pa
 With the annual folder active, click **Collega percorso per email** in the Bridge, choose the same directory in Java and approve the full path. In Delivery, refresh the list. The Bridge checks the folder using a temporary marker and stores the approved path in disp/dev/annual-path.json. Anyone with access to that folder can read it. Relink after moving or copying the annual folder. Remove this JSON to disconnect it.
 
 Config → Drive takes priority. Prefer a UNC network path when mapped drive letters differ. An explicitly entered monthly Excel location is preserved. If the Bridge path is unavailable, the previous monthly or relative fallback remains available. Review the paths and send the email manually.
+
+### Resume a queued timesheet
+
+In Create DISP choose **Open Bridge and review PDF**. Bridge 1.20 on 127.0.0.1 port 17843 opens the selected pending job after unlocking DEV and connecting the same annual folder. Check the preview and signers, then explicitly choose draft or send. Return to CS-Manager for the receipt. With 1.19 start the web interface separately and select Prepara PDF for the file. Refresh only reads existing results. Check DISP before switching to manual creation.

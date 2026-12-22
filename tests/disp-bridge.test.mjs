@@ -201,3 +201,13 @@ test('DEV automatic confirmation still requires a detected signature and can be 
  input.checked=true;pdf.signatures.status='none';assert.equal(await check(),null);
  pdf.signatures.status='detected';x.manualExclusion={active:true};assert.equal(await check(),null);
 });
+
+test('Create DISP opens only the pending DEV job, never an existing, claimed or simulated request',()=>{
+ const review=new Function(html.slice(html.indexOf('function bridgeReviewURL('),html.indexOf('function dispBridgeJob('))+';return bridgeReviewURL')();
+ const id='a'.repeat(64),job={id,environment:'DEV',operation:'PREPARE_DRAFT'};
+ assert.equal(review(id,job),'http://127.0.0.1:17843/#review='+id);
+ for(const args of [[id,null],[id,job,{}],[id,job,null,{}],[id,job,null,null,{}],[id,job,null,null,null,true],[id,{...job,environment:'PROD'}],['bad',{...job,id:'bad'}]]){
+  assert.equal(review(...args),'');
+ }
+ assert.ok(!html.includes('Open Bridge 1.13'));
+});

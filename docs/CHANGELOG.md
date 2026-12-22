@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.61.0 — Resume queued DEV timesheets
+
+- Open the exact pending PDF review from Create DISP. Keep the manual alternatives and poll for the receipt without requeuing.
+
 ## 2.60.0 — Delivery paths from Bridge DEV
 
 - Use a verified annual path saved by Bridge 1.17.0 for PO folders and reports. List each person with a bullet in Financial Officer drafts.
