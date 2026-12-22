@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.63.0 — One Delivery table per PO
+
+- Scan the PO folder and import signed timesheets or confirm them directly in each row. Keep TM checks and reminders on demand.
+
 ## 2.62.0 — Resume Monthly Activity Report signing
 
 - Open staged reports in DEV Bridge or download the original for manual signing. Import the signed report into the PO folder and retain manual confirmation.

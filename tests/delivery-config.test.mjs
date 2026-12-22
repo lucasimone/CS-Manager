@@ -75,7 +75,7 @@ test('Delivery resolves verified automatic and manual PDF locations without requ
  const ctx=vm.createContext({$,savedDirectoryHandle:root,currentDeliveryFolder:()=>folder,financeScope:()=>scope,financialDeliveryKey:JSON.stringify,
   financialHistoryCache:null,contractDetails:[],dispText:it=>it,displayPeriod:m=>m,activityReport:{name:'MAR-signed.pdf'},contractDate1904:false,
   results:[],roster:[],tmCollection:()=>({groups:[]}),clearFinanceDraft(){ctx.financeDraft=null},verifyFinanceScope(){},verifyTMDocumentReadiness(){checks++}});
- vm.runInContext(code('function deliveryMonthPath','function updateDeliveryPath')+code('var annualBridgePaths','async function useDeliveryFolder')+
+ vm.runInContext(code('function deliveryMonthPath','function updateDeliveryPath')+code('var annualBridgePaths','async function verifyActivityReport')+
   code('function financeMessage(','async function verifyFinanceScope(')+code('function poMailPlan(','function poDraftMarkup(')+
   code("$('#prepareFinanceMail').onclick=","$('#openFinanceMail').onclick="),ctx);
  ctx.planDelivery(card,month,root);
@@ -122,3 +122,4 @@ test('Delivery resolves verified automatic and manual PDF locations without requ
  await $('#prepareFinanceMail').onclick();
  assert.equal(ctx.financeDraft,null);
 });
+

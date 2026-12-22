@@ -132,6 +132,28 @@ test('Delivery reads report and timesheet status separately from signed PDF avai
  assert.notEqual((await read())[0].disp,'COMPLETED');
  delete files['a-validated-signed.pdf'];
  files['a-validated.pdf']=pdf('A-VALIDATED.pdf');
+ // User saved both files in the PO directory with no Bridge or DISP metadata.
+ g.expected=1;
+ const x=g.rows[0].active[0];
+ Object.assign(x,{controlValidated:true,controlPersisted:true,controlSignature:'sig'});
+ vm.runInContext(html.slice(html.indexOf('function pdfConfirmationMatchesValidation('),html.indexOf('function setPdfConfirmationArchive(')),context);
+ const offline=async records=>(await context.deliveryRows(g,{root,dev:null,month:'2026-08',records,cache:new Map()})).rows;
+ const rows=await offline({});
+ assert.equal(rows[1].pdf.state,'ready');
+ assert.equal(rows[1].sheetConfirmed,false);
+ assert.equal(rows[0].reportConfirmed,false);
+ assert.match(context.sheetControls(rows[1],1,false),/data-sheet-action="confirm"/);
+ const record={sourceHash:'a',signature:'sig',revision:'v',signed:true,pdfName:rows[1].pdf.name,pdfHash:rows[1].pdf.hash};
+ context.marChoices(root).set(rows[0].choice,true);
+ const confirmed=await offline({[x.controlPath]:record});
+ assert.equal(confirmed[0].reportConfirmed,true);
+ assert.equal(confirmed[1].manualSheet,true);
+ assert.match(context.sheetControls(confirmed[1],1,false),/data-sheet-action="undo"/);
+ record.pdfHash='changed';
+ assert.equal((await offline({[x.controlPath]:record}))[1].sheetConfirmed,false);
+ delete files['a-validated.pdf'];
+ assert.match(context.sheetControls((await offline({}))[1],1,false),/data-sheet-action="import"/);
+ files['a-validated.pdf']=pdf('A-VALIDATED.pdf');
  assert.equal((await read())[1].pdf.state,'ready');
 });
 
@@ -144,6 +166,7 @@ test('PO needs signed report and all expected signed timesheets before drafting 
  const scope={rows:[{x:{profile:'BA',person:'Demo',ns:2,os:3},entry:{rateNS:30,rateOS:40},cost:180}],invalid:[],excluded:[]};
  const plan=(sent=false)=>ctx.poMailPlan(card,'2026-08',scope,paths,sent);
  card.rows[0].reportConfirmed=false;assert.equal(plan().draft,undefined);card.rows[0].reportConfirmed=true;
+ card.rows[1].sheetConfirmed=false;assert.equal(plan().draft,undefined);card.rows[1].sheetConfirmed=true;
  const {draft}=plan();
  assert.match(draft.subject,/CS-01 .*PO 101/);
  assert.equal(draft.recipient,paths.recipient);
@@ -251,4 +274,27 @@ test('Manual report import rejects unsigned files, timesheets and overwrites',as
  await assert.rejects(load('another.pdf','different'),/Different file/);
  assert.equal(files.size,1);
  assert.equal(await (await files.get('Monthly Activity Report - 2026-08 - CS-CS~2F1_PO-101-signed.pdf').getFile()).text(),'report');
+});
+
+test('Delivery exposes one PO table and puts TM tools behind a button',()=>{
+ for(const id of ['pdfTrackingPanel','pickPdfFolder','refreshPdfTracking','pickActivityReport','marPanelActions'])assert.ok(!html.includes('id="'+id+'"'));
+ assert.match(html,/<dialog id="tmTools"[^>]*>.*?id="tmCollection".*?<\/dialog>/);
+ assert.ok(html.includes('id="poFilesRefresh"'));
+});
+
+test('Timesheet import accepts a renamed signed copy and refuses the wrong receipt or another document', async()=>{
+ let output;
+ const ctx=vm.createContext({dispText:t=>t,Uint8Array,verifyFinanceScope:async()=>{},confirm:()=>true,inspectPdfSignatures:async()=>({status:'detected'}),
+  suggestedPdfFilename:()=> 'A-VALIDATED.pdf',workbookHash:async()=> 'hash',marWrite:async(d,n)=>{output=n}});
+ vm.runInContext(html.slice(html.indexOf('function deliveryCode('),html.indexOf('function signedFilename('))+
+ html.slice(html.indexOf('function signedFilename('),html.indexOf('function deliveryCandidates('))+
+ html.slice(html.indexOf('async function importSignedSheet('),html.indexOf('async function sheetAction(')),ctx);
+ const root={requestPermission:async()=> 'granted',getDirectoryHandle:async()=>root};
+ const row={source:{},name:'A-VALIDATED-signed.pdf'},other={name:'B-signed.pdf',pdf:{}};
+ const card={rows:[row,other],g:{po:'101'},path:'08/Delivery/101'};
+ const load=name=>ctx.importSignedSheet(Object.assign(new Blob(['doc']),{name}),card,row,root,'2026-08',()=>true);
+ await assert.rejects(load('B-signed.pdf'));
+ row.expected='different';await assert.rejects(load('returned.pdf'));
+ assert.equal(output,undefined);
+ row.expected='';await load('returned.pdf');assert.equal(output,row.name);
 });

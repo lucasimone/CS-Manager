@@ -4,7 +4,7 @@
 
 **Contract management, timesheet validation and financial monitoring in a standalone browser application.**
 
-Current documented release: **2.62.0** — see the [changelog](docs/CHANGELOG.md).
+Current documented release: **2.63.0** — see the [changelog](docs/CHANGELOG.md).
 
 CS-Manager brings contract information, resource allocation, monthly timesheet review and financial delivery preparation into a single workspace. It reads selected Excel workbooks locally in the browser and stores review decisions in an annual JSON archive.
 
@@ -124,7 +124,7 @@ In Delivery, select a month to view TM contracts and choose a CS/PO to inspect e
 
 ## PDF and DISP tracking (2.4.0)
 
-In Delivery select a TM CS/PO and reporting month. After validating the timesheets, select the exact PDF folder with **Select PDF folder**. Files are checked by the expected `-VALIDATED.pdf` basename, PDF header and content hash, in that folder only; duplicate names are ambiguous. Verify the signature in DISP separately, then manually confirm each document in CS-Manager. Confirmations and revocations are saved with the reviewer, timestamp, PDF hash and source validation revision in the annual JSON archive. A changed PDF or validation requires a new confirmation. The PDF folder must be selected again after reload. TM financial draft preparation and opening require current PDF confirmations. A manual confirmation does not prove cryptographic validity or correspondence of PDF content to Excel; review both in DISP. DEMO uses fictional PDF placeholders, not signed documents. QTM/FP rules are unchanged.
+Select a reporting month and expand the PO in Delivery. TM checks opens the roster comparison and reminders. Signed files are read from MM/Delivery/PO. Keep the expected filename (for example resource-02-01-VALIDATED-signed.pdf) or use Import signed PDF on the matching row. A signed copy named resource-02-01-VALIDATED.pdf also works. Use Refresh list and Confirm signature when no automatic evidence is available. The file hash and validation are checked again before saving. Local signature detection does not validate certificates.
 
 
 ## Financial delivery tracking (2.5.0)

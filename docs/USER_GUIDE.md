@@ -1,4 +1,4 @@
-# CS-Manager 2.62.0: user guide
+# CS-Manager 2.63.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -117,7 +117,7 @@ In Delivery, select a month to view TM contracts and choose a CS/PO to inspect e
 
 ## PDF and DISP tracking (2.4.0)
 
-In Delivery select a TM CS/PO and reporting month. After validating the timesheets, select the exact PDF folder with **Select PDF folder**. Files are checked by the expected `-VALIDATED.pdf` basename, PDF header and content hash, in that folder only; duplicate names are ambiguous. The PDF scan reports whether it detects an embedded digital signature and shows reported signer names when available. Files are inspected locally. Detection does not validate the signature or certificate. Verify the signature in DISP separately, then manually confirm each document in CS-Manager. The confirmation requires a user name and write access to the annual timesheet folder. The row updates when the confirmation is saved. Confirmations and revocations are saved with the reviewer, timestamp, PDF hash and source validation revision in the annual JSON archive. Delivery shows saved confirmations when reopened. Select the PDF folder again to recheck the current files. An unchanged PDF and matching timesheet validation restore the verified status automatically. A changed PDF or validation requires a new confirmation. The PDF folder must be selected again after reload. TM financial draft preparation and opening require current PDF confirmations. A manual confirmation does not prove cryptographic validity or correspondence of PDF content to Excel; review both in DISP. DEMO uses fictional PDF placeholders, not signed documents. QTM/FP rules are unchanged.
+Select a reporting month and expand the PO in Delivery. TM checks opens the roster comparison and reminders. Signed files are read from MM/Delivery/PO. Keep the expected filename (for example resource-02-01-VALIDATED-signed.pdf) or use Import signed PDF on the matching row. A signed copy named resource-02-01-VALIDATED.pdf also works. Use Refresh list and Confirm signature when no automatic evidence is available. The file hash and validation are checked again before saving. Local signature detection does not validate certificates.
 
 
 ## Financial delivery tracking (2.5.0)
@@ -194,7 +194,7 @@ Analyze the shared annual folder to compare each roster member’s daily and mon
 
 ### Delivery configuration
 
-In the optional Config sheet, put Drive, Skip and Delivery_FO in column A and their values in column B. Drive is the shared annual folder. Skip accepts semicolon-separated folder prefixes. Analysis reads Excel files directly inside month folders 01–12. For delivery, select a PDF folder under the annual folder and choose the signed Monthly Activity Report from it. The draft includes the shared Excel, PDF and report paths. Signature detection checks for an embedded PDF signature and does not authenticate the certificate.
+In the optional Config sheet, put Drive, Skip and Delivery_FO in column A and their values in column B. Drive is the shared annual folder. Skip accepts semicolon-separated folder prefixes. Analysis reads Excel files directly inside month folders 01–12. For delivery, save the signed report in MM/Delivery/PO or import it on the report row. The draft includes the shared Excel, PDF and report paths. Signature detection checks for an embedded PDF signature and does not authenticate the certificate.
 
 Contract consumption shows the total budget above its estimated depletion date. Monthly budget percentages accumulate included timesheet costs. Remaining budget and depletion use contract budget less included timesheet costs. Remaining NS and OS hours subtract all included hours from the respective contractual allocations.
 
@@ -257,11 +257,11 @@ A manual status, a production ID on the same source, an incompatible receipt or 
 
 Open Delivery, expand the PO and choose **Add PDF to sign**. Select the unsigned PDF (up to 10 MiB). The annual folder must be writable. CS-Manager saves the original under MM/pdf and a local reference in disp/dev/report-pending. Different files are never replaced. In Bridge 1.16.0, use the same annual folder, refresh reports from CS-Manager, load the report, check signers and choose draft or send. Loading a report sends nothing.
 
-With automatic confirmation enabled, the detected signature, COMPLETED receipt, request, PO, month, filename, Delivery path and signed PDF hash must agree. This checks local evidence, without certificate validation. Turn off automatic confirmation to use **Confirm signature** on the PO row. This manual decision lasts for the session and can be undone. For other file names and folders, use the signed report picker in PDF & DISP signatures. Sending the Financial Officer email remains manual.
+With automatic confirmation enabled, the detected signature, COMPLETED receipt, request, PO, month, filename, Delivery path and signed PDF hash must agree. This checks local evidence, without certificate validation. Turn off automatic confirmation to use **Confirm signature** on the PO row. This manual decision lasts for the session and can be undone. For a different name, use Import signed report on the PO row. Sending the Financial Officer email remains manual.
 
 ### Delivery email paths
 
-Config → Drive supplies the shared annual path. When it is blank, a monthly path ending in the selected month (for example 08) can locate PDFs inside that month. Otherwise the draft uses the annual folder name and relative paths. Check that the Financial Officer knows the shared folder before sending. A manual PDF folder retains its actual path under the annual folder. All document and signature checks still apply.
+Config → Drive supplies the shared annual path. When it is blank, a monthly path ending in the selected month (for example 08) can locate PDFs inside that month. Otherwise the draft uses the annual folder name and relative paths. Check that the Financial Officer knows the shared folder before sending. The PO folder determines the PDF path. All document and signature checks still apply.
 
 ### Full paths from Bridge 1.17.0 DEV
 
@@ -275,6 +275,6 @@ In Create DISP choose **Open Bridge and review PDF**. Bridge 1.20 on 127.0.0.1 p
 
 ### Monthly Activity Report awaiting signature
 
-Use the report row or PDF & DISP signatures for the selected PO. Choose Open report in DEV Bridge (1.21) to load the staged PDF, then check the target and signers before creating a draft or sending. With Bridge 1.20 refresh the reports in Delivery mensile and load the matching file.
+Use the report row for the selected PO. Choose Open report in DEV Bridge (1.21) to load the staged PDF, then check the target and signers before creating a draft or sending. With Bridge 1.20 refresh the reports in Delivery mensile and load the matching file.
 
-For manual signing download the unsigned PDF, check existing requests and use the DISP portal. Import signed report copies the signed PDF to MM/Delivery/PO under the expected filename. Confirm the signature manually after checking the document. For a signed report already in a chosen folder, use Select signed report in folder. Detection checks PDF signature structures only. The original and existing different files are preserved.
+For manual signing download the unsigned PDF, check existing requests and use the DISP portal. Import signed report copies the signed PDF to MM/Delivery/PO under the expected filename. Confirm the signature manually after checking the document. Reports saved under the expected name in the PO folder are detected automatically. Detection checks PDF signature structures only. The original and existing different files are preserved.
