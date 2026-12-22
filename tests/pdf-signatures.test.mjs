@@ -345,3 +345,25 @@ test('Delivery shows the same DISP evidence for report and timesheet and keeps P
  assert.equal(ctx.signerCell({pdf:{state:'missing'}}),'—');
  assert.match(ctx.signerCell({pdf:{state:'missing'},signerInfo:{count:1,names:['Demo']}}),/1 signature · DISP.*Demo/);
 });
+
+test('Offline DISP reads one name per portal signature, never an arbitrary certificate reason',async()=>{
+ const portal='European Parliament Digital Signature Portal';
+ assert.equal(context.dispPdfPerson(portal,'Zoë DE LA TOUR'),'Zoë DE LA TOUR');
+ assert.equal(context.dispPdfPerson(portal+' (DiSP-DEV)','Jean-Luc D’ALBA'),'Jean-Luc D’ALBA');
+ assert.equal(context.dispPdfPerson('Other certificate','Demo User'),'');
+ assert.equal(context.dispPdfPerson(portal,'<b>Demo</b>'),'');
+ const local=vm.createContext({TextDecoder,setTimeout,console:{warn(){}},portal});
+ vm.runInContext(library+html.slice(start,end)+';cmsSignerNames=()=>[portal]',local);
+ const result=await vm.runInContext(`(async()=>{
+  const {PDFDocument,PDFHexString,PDFString,PDFName}=PDFLib;
+  const doc=await PDFDocument.create();doc.addPage();
+  const form=doc.getForm().acroForm;
+  for(const [i,name] of ['Test One','Test Two','Test Three'].entries()){
+   const obj=doc.context.obj({FT:'Sig',T:PDFString.of('Signature '+i)});
+   form.addField(doc.context.register(obj));
+   obj.set(PDFName.of('V'),doc.context.register(doc.context.obj({Type:'Sig',ByteRange:[0,16,100,25],Contents:PDFHexString.of('0102'),Reason:i?PDFHexString.fromText(name):PDFString.of(name)})));
+  }
+  return inspectPdfSignatures(await doc.save(),true);
+ })()`,local);
+ assert.equal(result.count,3);assert.deepEqual([...result.names],['Test One','Test Two','Test Three']);
+});

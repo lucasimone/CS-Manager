@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.66.1 — Offline DISP names
+
+- Read names from individual DISP PDF signature reasons for manually saved reports and timesheets. Keep the signature count independent of distinct names.
+
 ## 2.66.0 — Signers in Delivery
 
 - Show DISP signed assignments for both document types and keep actions beside signature status. Label PDF-only evidence separately.
