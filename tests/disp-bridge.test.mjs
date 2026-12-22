@@ -258,3 +258,21 @@ test('Master change reconnects only a verified completed DEV PDF without alterin
  assert.equal((await proof()).dispId,String(r.dispId));
  file='changed';assert.equal(await proof(),null);
 });
+
+test('Direct send popup shows each selected subset and blocks observer-only requests',()=>{
+ const preview=html.slice(html.indexOf(' function preview(){',html.indexOf("const dialog=$('#bridgePanel')")),html.indexOf(' async function execute(fn)',html.indexOf("const dialog=$('#bridgePanel')")));
+ const render=new Function('item','direct','submit','$','demo','tr','inputs','working',preview+';preview()');
+ for(let mask=0;mask<=7;mask++){
+  const rows=cfg.signers.map(({role,login},i)=>({role,login:{value:login},box:{checked:!!(mask&(1<<i))}}));
+  const order={},direct={};
+  render({rows},direct,{hidden:false},id=>id==='#bridgeOrder'?order:{},()=>false,a=>a,{},false);
+  assert.equal(direct.hidden,false);
+  assert.equal(direct.disabled,mask===0);
+  const settings={signers:rows.map(x=>({role:x.role,login:x.login.value,include:x.box.checked})),observer:'watch'};
+  if(!mask){assert.throws(()=>job(row,settings,new Date()));continue}
+  const j=job(row,settings,new Date());
+  assert.equal(order.textContent,j.assignments.map(a=>a.order+' · '+a.role+' ('+a.signatory+')').join(' → '));
+  assert.equal(j.observer,'watch');
+  assert.deepEqual(j.assignments.map(a=>a.order),j.assignments.map((_,i)=>i+1));
+ }
+});

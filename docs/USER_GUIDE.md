@@ -1,4 +1,4 @@
-# CS-Manager 2.69.1: user guide
+# CS-Manager 2.70.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -214,13 +214,13 @@ After saving a validation choose Automatic DISP (DEV), Manual PDF or Later. In t
 
 Open a saved, validated timesheet and select Create DISP. Review the usernames in order, omit absent signers only when permitted, and optionally add an observer. The expanded demo uses fictional logins and an in-memory simulated SENT receipt. Reloading resets it.
 
-The branch prepares DEV jobs only. For manual review, open Bridge 1.24.0 in DEV on one workstation, select the same year folder and review the generated one-page PDF and recipients before choosing Create draft or Create and send. The local bridge generates the PDF, then calls DISP after confirmation. Use only a restricted test folder. Older jobs without a sheet name are not processed. Never remove a claim or retry after an uncertain POST without first reconciling with DISP. The manual ID and PDF workflow remains available. Do not use real staff data in the preview.
+The branch prepares DEV jobs only. For manual review, open Bridge 1.25.0 in DEV on one workstation, select the same year folder and review the generated one-page PDF and recipients before choosing Create draft or Create and send. The local bridge generates the PDF, then calls DISP after confirmation. Use only a restricted test folder. Older jobs without a sheet name are not processed. Never remove a claim or retry after an uncertain POST without first reconciling with DISP. The manual ID and PDF workflow remains available. Do not use real staff data in the preview.
 
 Paths relative to the year folder are disp/dev/pending/<key>.json and disp/dev/results/<key>.json. Keep the pending record until the result is durable. The key hashes the environment, source path and workbook hash. A consumer must independently authorize the operator, check the workbook hash, relative path, saved validation revision, recipients and environment and prevent duplicate submissions across devices. A result must include id, environment, sourceHash, revision, status and a numeric dispId for successful requests. DEV results are never copied to production. Refresh reads the separate result, with five-second checks in the pending dialog. The detail also reads the DEV receipt on opening and checks pending jobs for up to ten minutes. A confirmed send is recorded in disp/dev/sent. The initial result remains unchanged.
 
 CS-Manager tracks DRAFT, SENT, ONGOING, COMPLETED, REJECTED and CANCELLED. In Record DISP, save the request ID, select a status and save it manually. You can correct any state, including returning to DRAFT. The annual control files retain your choice without a running Bridge or server. This changes only the local record. COMPLETED alone does not confirm the signed PDF or authorize delivery.
 
-For optional DEV synchronization, open Bridge 1.24.0 with a DEV token and the same annual folder. Check once or enable minute checks and keep the Bridge tab open. Background tabs can delay checks. The Bridge reads active timesheet requests and writes matching snapshots under `disp/dev/status/<key>.json`. CS-Manager checks local files in Review and Delivery every 30 seconds and in active detail every five seconds. A manual DEV choice takes priority until you resume automatic tracking. Production IDs remain separate. The demo uses simulated receipts in memory.
+For optional DEV synchronization, open Bridge 1.25.0 with a DEV token and the same annual folder. Check once or enable minute checks and keep the Bridge tab open. Background tabs can delay checks. The Bridge reads active timesheet requests and writes matching snapshots under `disp/dev/status/<key>.json`. CS-Manager checks local files in Review and Delivery every 30 seconds and in active detail every five seconds. A manual DEV choice takes priority until you resume automatic tracking. Production IDs remain separate. The demo uses simulated receipts in memory.
 
 ### Manual alternative
 
@@ -293,7 +293,7 @@ For manual signing download the unsigned PDF, check existing requests and use th
 
 Add User Username and PM Username to Persone e tariffe PO. Add Financial Officer Email, HoS Username and Observer Username to Contracts. Use literal logins without an email domain and a single email for the Financial Officer. Match the exact PO and CS and a unique person. The Observer is optional. Verify the configured ROLE_AS_CONSUMER before using it. Existing masters still support manual entry.
 
-Start Bridge 1.24, unlock DEV and select the same annual folder. Enable direct dispatch and copy the session code once into CS-Manager when prompted. Keep the Bridge page open. Never share the session code or paste the API token. For a validated timesheet, verify User, PM and HoS and choose Create and send in DEV. Use Queue in DEV for review or to skip a signer. In Delivery add the unsigned report, then choose Send in DEV for HoS and the optional Observer. Email remains manual.
+Start Bridge 1.25, unlock DEV and select the same annual folder. Enable direct dispatch and copy the session code once into CS-Manager when prompted. Keep the Bridge page open. Never share the session code or paste the API token. For a validated timesheet, choose any nonempty subset of User, PM and HoS. Verify the displayed signing order and optional Observer. Create and send in DEV sends immediately via Bridge 1.25. Use Queue in DEV for manual review. In Delivery add the unsigned report, then choose Send in DEV for HoS and the optional Observer. Email remains manual.
 
 The Bridge browser checks for authorized commands every three seconds while available. Commands expire after three minutes. A sleeping tab may delay processing. For expired or interrupted attempts check the ID and claims before any manual action. Old drafts never send automatically. The headless monitor only reads statuses and downloads PDFs.
 

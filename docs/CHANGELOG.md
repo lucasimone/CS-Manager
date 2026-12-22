@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.70.0 — Select signers for direct DEV dispatch
+
+- Review master usernames and send with one, two or three signers via Bridge 1.25. The Observer remains optional.
+
 ## 2.69.1 — Recover signed DEV timesheets
 
 - Reconnect completed requests after revalidation when the workbook and signed PDF still match the original receipts and PO.
