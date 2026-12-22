@@ -1,4 +1,4 @@
-# CS-Manager 2.59.1: user guide
+# CS-Manager 2.60.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -262,3 +262,9 @@ With automatic confirmation enabled, the detected signature, COMPLETED receipt, 
 ### Delivery email paths
 
 Config → Drive supplies the shared annual path. When it is blank, a monthly path ending in the selected month (for example 08) can locate PDFs inside that month. Otherwise the draft uses the annual folder name and relative paths. Check that the Financial Officer knows the shared folder before sending. A manual PDF folder retains its actual path under the annual folder. All document and signature checks still apply.
+
+### Full paths from Bridge 1.17.0 DEV
+
+With the annual folder active, click **Collega percorso per email** in the Bridge, choose the same directory in Java and approve the full path. In Delivery, refresh the list. The Bridge checks the folder using a temporary marker and stores the approved path in disp/dev/annual-path.json. Anyone with access to that folder can read it. Relink after moving or copying the annual folder. Remove this JSON to disconnect it.
+
+Config → Drive takes priority. Prefer a UNC network path when mapped drive letters differ. An explicitly entered monthly Excel location is preserved. If the Bridge path is unavailable, the previous monthly or relative fallback remains available. Review the paths and send the email manually.

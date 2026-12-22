@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.60.0 — Delivery paths from Bridge DEV
+
+- Use a verified annual path saved by Bridge 1.17.0 for PO folders and reports. List each person with a bullet in Financial Officer drafts.
+
 ## 2.59.1 — Delivery email paths
 
 - Prepare automatic and manual drafts using verified PDF folders even when Config Drive is blank. Show a notice when paths are relative.
