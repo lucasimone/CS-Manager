@@ -1,4 +1,4 @@
-# CS-Manager 2.58.0: user guide
+# CS-Manager 2.59.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -251,3 +251,10 @@ Choose Review signatures and draft to select the PO and contract. Confirm any re
 Delivery checks DEV timesheets automatically by default. Change the checkbox above the PO list for manual-only mode during the session. A match requires a validated timesheet, an automatic COMPLETED record, matching Bridge result and status, a PDF signature detected locally and the same PDF hash and path in the correct monthly Delivery folder. Use Bridge 1.15 to refresh older receipts. Local files suffice once the Bridge has synchronized them.
 
 A manual status, a production ID on the same source, an incompatible receipt or a missing file prevents automatic confirmation. An explicit revocation stays in force for that validation. Use the existing manual confirmation to restore it. This local check does not validate certificates. The signed Monthly Activity Report remains required. Opening the email, sending and recording dispatch remain manual. The delivery history distinguishes DEV evidence from user confirmations.
+
+
+### Monthly Activity Report by PO (DEV)
+
+Open Delivery, expand the PO and choose **Add PDF to sign**. Select the unsigned PDF (up to 10 MiB). The annual folder must be writable. CS-Manager saves the original under MM/pdf and a local reference in disp/dev/report-pending. Different files are never replaced. In Bridge 1.16.0, use the same annual folder, refresh reports from CS-Manager, load the report, check signers and choose draft or send. Loading a report sends nothing.
+
+With automatic confirmation enabled, the detected signature, COMPLETED receipt, request, PO, month, filename, Delivery path and signed PDF hash must agree. This checks local evidence, without certificate validation. Turn off automatic confirmation to use **Confirm signature** on the PO row. This manual decision lasts for the session and can be undone. For other file names and folders, use the signed report picker in PDF & DISP signatures. Sending the Financial Officer email remains manual.

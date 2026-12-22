@@ -109,6 +109,23 @@ test('Delivery reads report and timesheet status separately from signed PDF avai
  files[first[0].name]=pdf(first[0].name);
  files['a-validated-signed.pdf']=pdf('A-VALIDATED-signed.pdf');
  assert.deepEqual((await read()).map(r=>r.pdf.state),['ready','ready']);
+ assert.equal((await read())[0].reportConfirmed,false);
+ const signed={hash:await digest(null,bytes),path:'08/Delivery/123/'+first[0].name};
+ root.name='2026';
+ context.automaticSignatureEnabled=()=>true;
+ reports[id+'.json']=json({...status,signed});
+ assert.equal((await read())[0].proof.dispId,'456');
+ for(const change of [{status:'ONGOING'},{signed:{...signed,path:'another PO'}},{dispId:'111'}]){
+  reports[id+'.json']=json({...status,signed,...change});
+  assert.equal((await read())[0].reportConfirmed,false);
+ }
+ reports[id+'.json']=json({...status,signed});
+ context.automaticSignatureEnabled=()=>false;
+ const choice=(await read())[0].choice;
+ assert.equal((await read())[0].reportConfirmed,false);
+ context.marChoices(root).set(choice,true);
+ assert.equal((await read())[0].manualMar,true);
+ context.marChoices(root).clear();
  reports[id+'.json']=json({...status,signed:{hash:'wrong'}});
  assert.equal((await read())[0].pdf.state,'changed');
  reports[id+'.json']=json({...status,target:{...target,po:'456'}});
@@ -126,6 +143,7 @@ test('PO needs signed report and all expected signed timesheets before drafting 
  const paths={recipient:'officer@example.invalid',location:'year/08',pdfLocation:'year/08/Delivery/101'};
  const scope={rows:[{x:{profile:'BA',person:'Demo',ns:2,os:3},entry:{rateNS:30,rateOS:40},cost:180}],invalid:[],excluded:[]};
  const plan=(sent=false)=>ctx.poMailPlan(card,'2026-08',scope,paths,sent);
+ card.rows[0].reportConfirmed=false;assert.equal(plan().draft,undefined);card.rows[0].reportConfirmed=true;
  const {draft}=plan();
  assert.match(draft.subject,/CS-01 .*PO 101/);
  assert.equal(draft.recipient,paths.recipient);
@@ -164,4 +182,33 @@ test('automatic PO preview leaves dispatch and signature confirmation manual',()
  card.plan={};ctx.syncPoDraft(card,root,records);
  assert.equal(ctx.financeDraft,null);
  assert.equal(get('#openFinanceMail').disabled,true);
+});
+
+
+test('Stage unsigned MAR once by PO without selecting a Delivery folder',async()=>{
+ const local=vm.createContext({TextEncoder,TextDecoder,Uint8Array,dispText:t=>t,workbookHash:async(f,b)=>context.workbookHash(null,b??await f.arrayBuffer()),inspectPdfSignatures:async()=>({status:'none'})});
+ vm.runInContext(html.slice(html.indexOf('function deliveryCode('),html.indexOf('function deliveryCard(')),local);
+ const files=new Map();
+ function dir(base){
+  function get(n,opt){
+   const key=base+'/'+n;
+   if(!files.has(key)&&!opt?.create)throw Object.assign(Error(),{name:'NotFoundError'});
+   if(!files.has(key))files.set(key,new Blob());
+   return {getFile:()=>files.get(key),createWritable:()=>({write:b=>files.set(key,new Blob([b])),abort:async()=>{},close:async()=>{}})};
+  }
+  return {name:'2026',getFileHandle:get,getDirectoryHandle:n=>dir(base+'/'+n)};
+ }
+ const root=dir(''),g={ref:'CS/1',po:'101'};
+ const stage=(name,body)=>local.stageMar(root,'08',g,Object.assign(new Blob(['%PDF-1.6',body,'%%EOF']),{name}));
+ await stage('original.pdf','a');
+ await stage('original.pdf','a');
+ assert.equal(files.size,2);
+ const key=[...files.keys()].find(k=>k.startsWith('/disp/dev/report-pending/'));
+ const job=JSON.parse(await files.get(key).text());
+ assert.equal(job.filename,'Monthly Activity Report - 2026-08 - CS-CS~2F1_PO-101.pdf');
+ assert.equal(job.sourceHash,await context.workbookHash(null,await files.get('/08/pdf/'+job.filename).arrayBuffer()));
+ await assert.rejects(stage('original.pdf','b'));
+ await assert.rejects(stage('already-signed.pdf','a'));
+ local.inspectPdfSignatures=async()=>({status:'detected'});
+ await assert.rejects(stage('original.pdf','a'));
 });

@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.59.0 — Monthly Activity Report by PO
+
+- Stage unsigned reports directly in Delivery for Bridge 1.16.0 DEV. Confirm completed matching signed reports automatically or use manual confirmation.
+
 ## 2.58.0 — Automatic DEV signature confirmation
 
 - Match completed DEV timesheets to signed files in Delivery by job, source revision, month, contract, PO and file hash. Keep manual confirmations and revocations. Record automatic evidence only when the user confirms dispatch.
