@@ -1,4 +1,4 @@
-# CS-Manager 2.66.1: user guide
+# CS-Manager 2.67.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -237,6 +237,10 @@ Bridge 1.15 writes DEV report receipts under `disp/dev/report-results` and statu
 
 A completed request can still lack a PDF. Signature detection checks the PDF structure only. It does not authenticate the signer. Check files flagged as different against the Bridge copy. Continue using the existing folder selection, report selection and manual signature confirmations before preparing financial delivery. The dashboard neither sends documents nor confirms delivery.
 
+
+### Bridge status
+
+Select Bridge in the top bar for the last signal and cycle. The continuous DEV monitor 1.23.0 updates disp/dev/monitor-health.json every 30 seconds. The visible page checks every 15 seconds. After 90 seconds without updates the signal expires. This indicates activity on the shared folder, including from another PC. It does not guarantee API connectivity. Manual workflows remain available.
 
 ### Delivery ready and Financial Officer email
 

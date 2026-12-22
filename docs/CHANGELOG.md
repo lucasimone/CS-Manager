@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.67.0 — Bridge monitor status
+
+- Show a folder-specific DEV monitor indicator in the top bar and last cycle on demand. No Bridge required for manual processing.
+
 ## 2.66.1 — Offline DISP names
 
 - Read names from individual DISP PDF signature reasons for manually saved reports and timesheets. Keep the signature count independent of distinct names.

@@ -367,3 +367,23 @@ test('Offline DISP reads one name per portal signature, never an arbitrary certi
  })()`,local);
  assert.equal(result.count,3);assert.deepEqual([...result.names],['Test One','Test Two','Test Three']);
 });
+
+test('Bridge status expires, rejects other environments and distinguishes a stopped monitor',()=>{
+ const ctx=vm.createContext({});
+ vm.runInContext(html.slice(html.indexOf('function bridgeHealth('),html.indexOf('async function refreshBridgePulse(')),ctx);
+ const now=Date.now(), info={version:1,environment:'DEV',state:'active',updatedAt:new Date(now).toISOString()};
+ assert.equal(ctx.bridgeHealth(info,now),'active');
+ assert.equal(ctx.bridgeHealth(info,now+91000),'stale');
+ assert.equal(ctx.bridgeHealth(info,now-30000),'unknown');
+ assert.equal(ctx.bridgeHealth({...info,environment:'PROD'},now),'unknown');
+ for(const state of ['error','paused','checking','stopped'])assert.equal(ctx.bridgeHealth({...info,state},now),state);
+ assert.equal(ctx.bridgeHealth(null,now),'unknown');
+});
+test('Bridge reads only the selected directory and clears status after disconnect',async()=>{
+ const nodes={},$=id=>nodes[id]??={dataset:{},setAttribute(){}};
+ const path=[],root={name:'2026',async getDirectoryHandle(k){path.push(k);return this},async getFileHandle(k){path.push(k);return {getFile:async()=>({size:160,text:async()=>JSON.stringify({version:1,environment:'DEV',state:'active',updatedAt:new Date().toISOString()})})}}};
+ const ctx=vm.createContext({$,savedDirectoryHandle:root,dispText:(it,en)=>en,document:{documentElement:{lang:'en'}}});
+ vm.runInContext(html.slice(html.indexOf('function bridgeHealth('),html.indexOf('async function receiptJson(')),ctx);
+ await ctx.refreshBridgePulse();assert.equal($('#bridgePulse').dataset.state,'active');assert.deepEqual(path,['disp','dev','monitor-health.json']);
+ ctx.savedDirectoryHandle=null;await ctx.refreshBridgePulse();assert.equal($('#bridgePulse').dataset.state,'folder');
+});
