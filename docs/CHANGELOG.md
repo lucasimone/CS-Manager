@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.64.0 — Delivery workspace
+
+- Filter purchase orders by progress. Review documents in place, use one Financial Officer email preview and record dispatch separately.
+
 ## 2.63.0 — One Delivery table per PO
 
 - Scan the PO folder and import signed timesheets or confirm them directly in each row. Keep TM checks and reminders on demand.

@@ -298,3 +298,23 @@ test('Timesheet import accepts a renamed signed copy and refuses the wrong recei
  assert.equal(output,undefined);
  row.expected='';await load('returned.pdf');assert.equal(output,row.name);
 });
+
+test('Delivery shows a single email preview, with actions tied to PO state',()=>{
+ const ctx=vm.createContext({dispText:(it,en)=>en,esc:String,activityReportChecks:()=>[], $:()=>({value:'2026-08'}),sheetControls:()=>'',marControls:()=>''});
+ vm.runInContext(html.slice(html.indexOf('function poDraftMarkup('),html.indexOf('var poDraftActive='))+html.slice(html.indexOf('function deliveryStage('),html.indexOf('var poScanToken=')),ctx);
+ for(const [plan,stage,pane] of [[{reason:'Missing report'},'pending','costs'],[{draft:{body:'private text'}},'ready','mail'],[{sent:true},'sent','history']]){
+  const result=ctx.deliveryCard({g:{po:'1',ref:'CS',expected:1},path:'08/Delivery/1',rows:[{title:'Report',pdf:{state:plan.reason?'missing':'ready'}}],plan},false);
+  assert.ok(result.includes('data-stage="'+stage+'"'));
+  assert.ok(result.includes('data-open-pane="'+pane+'"'));
+  assert.doesNotMatch(result,/private text|Financial Officer draft|<textarea/);
+ }
+ assert.equal(html.split('id="financeMailPreview"').length,2);
+});
+test('Filtering the PO list keeps document sections intact and reports empty results',()=>{
+ const cards=['ready','pending'].map(stage=>({dataset:{stage}})),filter={dataset:{filter:'ready'},querySelectorAll:()=>[]},empty={};
+ const ctx=vm.createContext({$:id=>({'#dlCounts':filter,'#dlEmpty':empty,'#poFiles':{querySelectorAll:()=>cards,childElementCount:2}}[id])});
+ vm.runInContext(html.slice(html.indexOf('function filterDelivery('),html.indexOf('function deliveryPanel(')),ctx);
+ ctx.filterDelivery();assert.deepEqual(cards.map(x=>x.hidden),[false,true]);
+ filter.dataset.filter='sent';ctx.filterDelivery();assert.equal(empty.hidden,false);
+ filter.dataset.filter='all';ctx.filterDelivery();assert.deepEqual(cards.map(x=>x.hidden),[false,false]);
+});
