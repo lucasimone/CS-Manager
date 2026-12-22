@@ -171,7 +171,9 @@ test('PO needs signed report and all expected signed timesheets before drafting 
  assert.match(draft.subject,/CS-01 .*PO 101/);
  assert.equal(draft.recipient,paths.recipient);
  assert.match(draft.body,/Monthly total: €180.00/);
- assert.ok(draft.body.includes('year/08/Delivery/101/report-signed.pdf'));
+ assert.equal(draft.reportPath,'year/08/Delivery/101/report-signed.pdf');
+ assert.ok(draft.body.endsWith('The files are available in the following shared folders:\n\n• Timesheets (Excel): year/08\n• Electronically signed timesheets and Monthly Activity Report (PDF): year/08/Delivery/101\n\nKind regards,'));
+ assert.ok(!draft.body.includes('report-signed.pdf'));
  assert.equal(plan(true).draft,undefined);
  for(const row of card.rows){
   for(const state of ['missing','review','unknown','changed']){
@@ -300,12 +302,12 @@ test('Timesheet import accepts a renamed signed copy and refuses the wrong recei
 });
 
 test('Delivery shows a single email preview, with actions tied to PO state',()=>{
- const ctx=vm.createContext({dispText:(it,en)=>en,esc:String,activityReportChecks:()=>[], $:()=>({value:'2026-08'}),sheetControls:()=>'',marControls:()=>''});
+ const ctx=vm.createContext({results:[],dispText:(it,en)=>en,esc:String,activityReportChecks:()=>[], $:()=>({value:'2026-08'}),sheetControls:()=>'',marControls:()=>''});
  vm.runInContext(html.slice(html.indexOf('function poDraftMarkup('),html.indexOf('var poDraftActive='))+html.slice(html.indexOf('function deliveryStage('),html.indexOf('var poScanToken=')),ctx);
- for(const [plan,stage,pane] of [[{reason:'Missing report'},'pending','costs'],[{draft:{body:'private text'}},'ready','mail'],[{sent:true},'sent','history']]){
+ for(const [plan,stage,pane] of [[{reason:'Missing report'},'pending',''],[{draft:{body:'private text'}},'ready','mail'],[{sent:true},'sent','history']]){
   const result=ctx.deliveryCard({g:{po:'1',ref:'CS',expected:1},path:'08/Delivery/1',rows:[{title:'Report',pdf:{state:plan.reason?'missing':'ready'}}],plan},false);
   assert.ok(result.includes('data-stage="'+stage+'"'));
-  assert.ok(result.includes('data-open-pane="'+pane+'"'));
+  if(!pane)assert.match(result,/data-review-docs/);else assert.ok(result.includes('data-open-pane="'+pane+'"'));
   assert.doesNotMatch(result,/private text|Financial Officer draft|<textarea/);
  }
  assert.equal(html.split('id="financeMailPreview"').length,2);
@@ -317,4 +319,14 @@ test('Filtering the PO list keeps document sections intact and reports empty res
  ctx.filterDelivery();assert.deepEqual(cards.map(x=>x.hidden),[false,true]);
  filter.dataset.filter='sent';ctx.filterDelivery();assert.equal(empty.hidden,false);
  filter.dataset.filter='all';ctx.filterDelivery();assert.deepEqual(cards.map(x=>x.hidden),[false,false]);
+});
+
+test('Hours and costs stay inside the matching PO and outside the email dialog',()=>{
+ const row={expected:'2026-08',reference:'CS',po:'101',person:'Demo',file:'demo.xlsx',os:3,ns:5,controlValidated:true};
+ const ctx=vm.createContext({results:[row,{...row,po:'102',person:'Other'},{...row,expected:'2026-07',person:'Earlier'}],roster:[],calculateCost:()=>({entry:{profile:'BA'},cost:200}),deliveryStatus:()=> 'OK',translateText:String,fmt:String,esc:String,dispText:(it,en)=>en,activityReportChecks:()=>[], $:()=>({value:'2026-08'}),marControls:()=>''});
+ vm.runInContext(html.slice(html.indexOf('function poDraftMarkup('),html.indexOf('var poDraftActive='))+html.slice(html.indexOf('function deliveryStage('),html.indexOf('var poScanToken=')),ctx);
+ const card=ctx.deliveryCard({g:{po:'101',ref:'CS'},path:'08/Delivery/101',rows:[{title:'Report',pdf:{state:'ready'}}],plan:{draft:{}}},true);
+ assert.match(card,/<details[^>]*open[\s\S]*Hours & costs[\s\S]*Demo[\s\S]*<td>3<\/td><td>5<\/td><td>€200.00[\s\S]*<\/details>/);
+ assert.doesNotMatch(card,/Other|Earlier/);
+ assert.doesNotMatch(html.split('<dialog id="dlDialog"')[1].split('</dialog>')[0],/data-dl-tab="costs"|deliveryReview|Ore e costi/);
 });

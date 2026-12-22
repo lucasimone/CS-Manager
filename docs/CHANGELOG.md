@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.65.0 — PO detail and email
+
+- Review hours and costs inline for each PO. The email lists the two shared folders and keeps the report path in the internal record.
+
 ## 2.64.0 — Delivery workspace
 
 - Filter purchase orders by progress. Review documents in place, use one Financial Officer email preview and record dispatch separately.

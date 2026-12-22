@@ -1,4 +1,4 @@
-# CS-Manager 2.64.0: user guide
+# CS-Manager 2.65.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -240,11 +240,11 @@ A completed request can still lack a PDF. Signature detection checks the PDF str
 
 ### Delivery ready and Financial Officer email
 
-Configure the shared year path and select the month in Delivery. Filter by status and expand a PO to review its documents. Choose Review email on a ready PO for the single Financial Officer preview. It includes hours, costs and the paths to the Excel folder, PDF folder and Monthly Activity Report. No attachments or messages are transmitted automatically.
+Configure the shared year path and select the month in Delivery. Filter by status and expand a PO to review its documents. Choose Review email on a ready PO for the single Financial Officer preview. The email retains the timesheet breakdown and lists two folders for Excel timesheets and electronically signed PDFs, including the Monthly Activity Report. No attachments or messages are transmitted automatically.
 
 All expected timesheets and the report need a detected signature. Missing documents, mismatched files, known incomplete DISP states, missing costs or unresolved validation checks prevent the automatic draft. For manual processing, save signed files in the monthly Delivery folder under their PO and use the document controls. The automatic folder lookup uses the existing annual folder and works with the Bridge closed.
 
-Hours & costs shows the breakdown for the selected PO. Dispatch & history contains the delivery record. Confirm any remaining timesheet signatures and verify the Financial Officer address. Open the client manually, review and send. Use Confirm sent only after sending. A recorded delivery is marked as sent and does not trigger a new automatic draft.
+Expand a PO for Hours & costs below its documents, including on-site and near-site hours. Dispatch & history contains the delivery record. Confirm any remaining timesheet signatures and verify the Financial Officer address. Open the client manually, review and send. Use Confirm sent only after sending. A recorded delivery is marked as sent and does not trigger a new automatic draft.
 
 ### Automatic DEV signature confirmation
 
