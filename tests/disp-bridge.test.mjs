@@ -225,3 +225,36 @@ test('Master contacts use the exact PO, CS and a unique roster match and reset F
  assert.equal(cell({get:(r,i)=>i===17?(r?' login ':'PM Username'):''},1,'PM Username'),'login');
  assert.equal(cell({get:()=>''},1,'User Username'),'');
 });
+
+test('Master change reconnects only a verified completed DEV PDF without altering original receipts',async()=>{
+ const {x,r,path,store,writes}=await fixture(true),dir=x.controlDirectory;
+ Object.assign(x,{period:'2026-08',expected:'2026-08',po:'101',reference:'CS1'});
+ const revision=await sha('previous validation');
+ const pdfName='resource-01-02-VALIDATED-signed.pdf',pdfHash=await sha('signed bytes');
+ const result={...r,revision,target:{month:'08',cs:'CS1',po:'101'},source:path,filename:'resource-01-02-VALIDATED.pdf'};
+ const live={...r,revision,status:'COMPLETED',checkedAt:'2026-08-31T12:15:00Z',signed:{path:'08/Delivery/101/'+pdfName,hash:pdfHash}};
+ let file='signed bytes',status=live;
+ const folder=p=>({
+  getDirectoryHandle:async sub=>folder(p+'/'+sub),
+  async *keys(){yield r.id+'.json'},
+  getFileHandle:async name=>({getFile:async()=>p==='/08/Delivery/101'&&name===pdfName?file:
+    {size:512,text:async()=>JSON.stringify(p==='/disp/dev/results'?result:status)}})
+ });
+ dir.getDirectoryHandle=folder('').getDirectoryHandle;
+ const sync=new Function('results','controlStore','dispText',parts('async function previousCompleted','function dispIdFor(')+parts('async function devKey(','let devWatch')+parts('function dispBridgeResult(','(()=>{')+';return syncDevArchive')([x],store,a=>a);
+ const run=async(records={})=>sync(dir,records,()=>true);
+ for(const change of [{dispId:7},{environment:'PROD'},{status:'ONGOING'},{revision:'bad'},{sourceHash:'bad'},{signed:null},{signed:{...live.signed,path:'elsewhere'}}]){
+  status={...live,...change};await run();assert.equal(writes(),0);
+ }
+ status=live;file='changed';await run();file='signed bytes';
+ x.po='999';await run();x.po='101';x.reference='CS2';await run();x.reference='CS1';
+ const source=x.sourceHandle;x.sourceHandle={getFile:async()=>'modified'};await run();x.sourceHandle=source;
+ assert.equal(writes(),0);
+ const records=await run(),rec=records[path];
+ assert.equal(rec.dispDev.receiptRevision,revision);assert.equal(rec.dispDev.revision,x.controlRevision);
+ assert.equal(effective(rec,x).status,'COMPLETED');assert.equal(result.revision,revision);
+ await run(records);assert.equal(writes(),1);
+ const proof=()=>store.checkDevPdf(dir,rec,{path,revision:r.revision,sourceHash:r.sourceHash,pdfName,pdfHash},x.expected,x.po,x.reference,true);
+ assert.equal((await proof()).dispId,String(r.dispId));
+ file='changed';assert.equal(await proof(),null);
+});

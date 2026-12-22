@@ -1,4 +1,4 @@
-# CS-Manager 2.69.0: user guide
+# CS-Manager 2.69.1: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -296,3 +296,5 @@ Add User Username and PM Username to Persone e tariffe PO. Add Financial Officer
 Start Bridge 1.24, unlock DEV and select the same annual folder. Enable direct dispatch and copy the session code once into CS-Manager when prompted. Keep the Bridge page open. Never share the session code or paste the API token. For a validated timesheet, verify User, PM and HoS and choose Create and send in DEV. Use Queue in DEV for review or to skip a signer. In Delivery add the unsigned report, then choose Send in DEV for HoS and the optional Observer. Email remains manual.
 
 The Bridge browser checks for authorized commands every three seconds while available. Commands expire after three minutes. A sleeping tab may delay processing. For expired or interrupted attempts check the ID and claims before any manual action. Old drafts never send automatically. The headless monitor only reads statuses and downloads PDFs.
+
+After changing the master, reanalyse and validate any timesheets that need review. With the annual folder connected, CS-Manager can reuse a completed DEV request for the unchanged Excel file at its original path. Keep the results and status receipts and the original signed PDF in the PO Delivery folder. Recovery never sends a request.

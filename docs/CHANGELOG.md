@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.69.1 — Recover signed DEV timesheets
+
+- Reconnect completed requests after revalidation when the workbook and signed PDF still match the original receipts and PO.
+
 ## 2.69.0 — DISP contacts and direct DEV dispatch
 
 - Fill in accounts and Financial Officer from the master. Send a selected timesheet or report through a paired Bridge session or use the existing manual queue.
