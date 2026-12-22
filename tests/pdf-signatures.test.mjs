@@ -387,3 +387,32 @@ test('Bridge reads only the selected directory and clears status after disconnec
  await ctx.refreshBridgePulse();assert.equal($('#bridgePulse').dataset.state,'active');assert.deepEqual(path,['disp','dev','monitor-health.json']);
  ctx.savedDirectoryHandle=null;await ctx.refreshBridgePulse();assert.equal($('#bridgePulse').dataset.state,'folder');
 });
+
+test('QTM uses the selected files for confirmation and dispatch without bypassing TM roster checks',async()=>{
+ const month='2026-08',po='1000000002',ref='DEMO/CS002';
+ const x={expected:month,period:month,po,reference:ref,status:'ok',controlValidated:true,controlPersisted:true,controlPath:'08/A.xlsx',controlRevision:'v',controlSourceHash:'a'};
+ const controls={},$=id=>controls[id]??={value:''};
+ $('#mailMonth').value=month;$('#mailPO').value=po;$('#mailCS').value=ref;
+ $('#dlDialog').open=true;$('#dlDialog').dataset={dlTab:'mail'};
+ const contract={po,ref,type:'QTM'};
+ const dir={},folder={queryPermission:async()=>'granted',entries:()=>[['A-signed.pdf',{kind:'file',getFile:async()=>({})}]]};
+ const ctx=vm.createContext({$,tmCollection:()=>({groups:[]}),roster:[],contractDate1904:false,contractDetails:[contract],dispText:it=>it,
+  results:[x,{...x,po:'Other'},{...x,expected:'2026-07'},{...x,manualExclusion:{active:true}}],
+  savedDirectoryHandle:dir,pdfTrackingFolder:folder,pdfTrackingBusy:false,
+  controlStore:{readPdfConfirmations:async()=>({})},verifyActivityReport:async()=>{},currentSignature:async()=>true,workbookHash:async()=>'hash'});
+ const part=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+ vm.runInContext(part('function deliveryGroups(','async function deliveryRows(')+part('function pdfTrackingScope(','function renderPdfTracking(')+
+ part('function deliveryDialogState(','function openDeliveryDialog(')+part('async function verifyTMDocumentReadiness(','var financialHistoryCache=')+part('function financialDocuments(','function financialHistoryTimestamp('),ctx);
+ const {g,key}=ctx.pdfTrackingScope();
+ assert.equal(g.expected,1);assert.equal(g.validated,1);assert.equal(g.rows[0].active[0],x);
+ ctx.deliveryDialogState({g,plan:{draft:{}}});
+ for(const id of ['#dlToLog','#dlHistoryTab','#dlLogFields'])assert.equal($(id).hidden,false);
+ const row={x,signed:true,pdf:{handle:{name:'A-signed.pdf'},hash:'hash'},autoProof:{checkedAt:'date',dispId:'123'}};
+ ctx.pdfTrackingSnapshot={key,directory:dir,rows:[row]};
+ await ctx.verifyTMDocumentReadiness(month,po,ref);
+ assert.equal(ctx.financialDocuments({rows:[{x}]},ctx.pdfTrackingSnapshot)[0].autoDev.dispId,'123');
+ ctx.workbookHash=async()=>'changed';
+ await assert.rejects(ctx.verifyTMDocumentReadiness(month,po,ref),/modificati/);
+ contract.type='TM';assert.equal(ctx.pdfTrackingScope().g,undefined);
+ await assert.rejects(ctx.verifyTMDocumentReadiness(month,po,ref),/Verifica prima/);
+});

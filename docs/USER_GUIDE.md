@@ -1,4 +1,4 @@
-# CS-Manager 2.67.0: user guide
+# CS-Manager 2.67.1: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -209,7 +209,7 @@ In Contract consumption, select a CS reference to narrow the portfolio and its c
 Select a PO number in the consumption table to open its details. The FTU column sums the visible contracts for that PO. A dash indicates missing or ambiguous allocations.
 
 ## DISP Bridge preview (DEV)
- 
+
 After saving a validation choose Automatic DISP (DEV), Manual PDF or Later. In the automatic path select signers and queue the request. The Bridge writes the ID before sending. For existing drafts enter the number in Test e invio, verify DRAFT and use Invia per firma with the original application token. A 202 response acknowledges the command. Verify the resulting status. The read-only DEV ID in the detail is independent of the manual production field.
 
 Open a saved, validated timesheet and select Create DISP. Review the usernames in order, omit absent signers only when permitted, and optionally add an observer. The expanded demo uses fictional logins and an in-memory simulated SENT receipt. Reloading resets it.
@@ -243,6 +243,8 @@ A completed request can still lack a PDF. Signature detection checks the PDF str
 Select Bridge in the top bar for the last signal and cycle. The continuous DEV monitor 1.23.0 updates disp/dev/monitor-health.json every 30 seconds. The visible page checks every 15 seconds. After 90 seconds without updates the signal expires. This indicates activity on the shared folder, including from another PC. It does not guarantee API connectivity. Manual workflows remain available.
 
 ### Delivery ready and Financial Officer email
+
+For QTM, Delivery uses the included timesheets for the selected month, PO and CS. Signature detected means a signature field was found. Confirmed requires matching DEV evidence or a manual confirmation. After sending, use Dispatch & history to record the email. TM contracts still require the roster checks.
 
 Configure the shared year path and select the month in Delivery. Filter by status and expand a PO to review its documents. Choose Review email on a ready PO for the single Financial Officer preview. The email retains the timesheet breakdown and lists two folders for Excel timesheets and electronically signed PDFs, including the Monthly Activity Report. No attachments or messages are transmitted automatically.
 With DEV Bridge 1.22.0, Signers lists only SIGNED assignments from the matching request. The count is for signatures, not unique people. Names are saved in the shared status JSON. Without this information, PDF fields and certificate names are local indications only. For DISP portal certificates the PDF reader also checks each signature’s Reason field for a reported name. These labels do not authenticate the people. Manual files can use the expected original or -signed filename. Open the request ID for the official details.

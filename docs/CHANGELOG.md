@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.67.1 — QTM delivery
+
+- Use the selected month, PO and CS for QTM signature confirmation, delivery recording and history. Recheck signed files before recording. TM roster checks remain mandatory.
+
 ## 2.67.0 — Bridge monitor status
 
 - Show a folder-specific DEV monitor indicator in the top bar and last cycle on demand. No Bridge required for manual processing.
