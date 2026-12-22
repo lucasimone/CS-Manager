@@ -1,4 +1,4 @@
-# CS-Manager 2.59.0: user guide
+# CS-Manager 2.59.1: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -258,3 +258,7 @@ A manual status, a production ID on the same source, an incompatible receipt or 
 Open Delivery, expand the PO and choose **Add PDF to sign**. Select the unsigned PDF (up to 10 MiB). The annual folder must be writable. CS-Manager saves the original under MM/pdf and a local reference in disp/dev/report-pending. Different files are never replaced. In Bridge 1.16.0, use the same annual folder, refresh reports from CS-Manager, load the report, check signers and choose draft or send. Loading a report sends nothing.
 
 With automatic confirmation enabled, the detected signature, COMPLETED receipt, request, PO, month, filename, Delivery path and signed PDF hash must agree. This checks local evidence, without certificate validation. Turn off automatic confirmation to use **Confirm signature** on the PO row. This manual decision lasts for the session and can be undone. For other file names and folders, use the signed report picker in PDF & DISP signatures. Sending the Financial Officer email remains manual.
+
+### Delivery email paths
+
+Config → Drive supplies the shared annual path. When it is blank, a monthly path ending in the selected month (for example 08) can locate PDFs inside that month. Otherwise the draft uses the annual folder name and relative paths. Check that the Financial Officer knows the shared folder before sending. A manual PDF folder retains its actual path under the annual folder. All document and signature checks still apply.

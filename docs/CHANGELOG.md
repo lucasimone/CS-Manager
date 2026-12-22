@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.59.1 — Delivery email paths
+
+- Prepare automatic and manual drafts using verified PDF folders even when Config Drive is blank. Show a notice when paths are relative.
+
 ## 2.59.0 — Monthly Activity Report by PO
 
 - Stage unsigned reports directly in Delivery for Bridge 1.16.0 DEV. Confirm completed matching signed reports automatically or use manual confirmation.
