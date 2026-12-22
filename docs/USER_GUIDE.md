@@ -1,4 +1,4 @@
-# CS-Manager 2.61.0: user guide
+# CS-Manager 2.62.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -272,3 +272,9 @@ Config → Drive takes priority. Prefer a UNC network path when mapped drive let
 ### Resume a queued timesheet
 
 In Create DISP choose **Open Bridge and review PDF**. Bridge 1.20 on 127.0.0.1 port 17843 opens the selected pending job after unlocking DEV and connecting the same annual folder. Check the preview and signers, then explicitly choose draft or send. Return to CS-Manager for the receipt. With 1.19 start the web interface separately and select Prepara PDF for the file. Refresh only reads existing results. Check DISP before switching to manual creation.
+
+### Monthly Activity Report awaiting signature
+
+Use the report row or PDF & DISP signatures for the selected PO. Choose Open report in DEV Bridge (1.21) to load the staged PDF, then check the target and signers before creating a draft or sending. With Bridge 1.20 refresh the reports in Delivery mensile and load the matching file.
+
+For manual signing download the unsigned PDF, check existing requests and use the DISP portal. Import signed report copies the signed PDF to MM/Delivery/PO under the expected filename. Confirm the signature manually after checking the document. For a signed report already in a chosen folder, use Select signed report in folder. Detection checks PDF signature structures only. The original and existing different files are preserved.

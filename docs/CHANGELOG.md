@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.62.0 — Resume Monthly Activity Report signing
+
+- Open staged reports in DEV Bridge or download the original for manual signing. Import the signed report into the PO folder and retain manual confirmation.
+
 ## 2.61.0 — Resume queued DEV timesheets
 
 - Open the exact pending PDF review from Create DISP. Keep the manual alternatives and poll for the receipt without requeuing.

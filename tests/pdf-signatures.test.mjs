@@ -212,3 +212,43 @@ test('Stage unsigned MAR once by PO without selecting a Delivery folder',async()
  local.inspectPdfSignatures=async()=>({status:'detected'});
  await assert.rejects(stage('original.pdf','a'));
 });
+
+test('Queued MAR offers Bridge and manual actions until the report is signed',()=>{
+ const ctx=vm.createContext({dispText:(it,en)=>en,esc:String});
+ vm.runInContext(html.slice(html.indexOf('function marControls('),html.indexOf('async function monthlyReceipt(')),ctx);
+ const row={queued:'08/pdf/MAR.pdf',jobId:'a'.repeat(64),canImport:true};
+ const actions=ctx.marControls(row);
+ assert.ok(actions.includes('http://127.0.0.1:17843/#report='+row.jobId));
+ for(const action of ['download','import'])assert.ok(actions.includes('data-mar="'+action+'"'));
+ assert.ok(!actions.includes('data-mar="add"'));
+ assert.ok(!ctx.marControls({...row,jobId:'bad'}).includes('#report='));
+ assert.ok(!ctx.marControls({...row,proof:{}}).includes('data-mar'));
+ assert.ok(ctx.marControls({...row,choice:'hash'}).includes('data-mar="confirm"'));
+});
+
+test('Manual report import rejects unsigned files, timesheets and overwrites',async()=>{
+ const files=new Map(),t=(it,en)=>en;
+ const dir={getDirectoryHandle:async()=>dir,entries:()=>[...files],getFileHandle:async(n,opt)=>{
+  if(!files.has(n)&&!opt?.create)throw Object.assign(Error(),{name:'NotFoundError'});
+  if(!files.has(n)){
+   let blob=new Blob();
+   files.set(n,{kind:'file',getFile:async()=>blob,createWritable:async()=>({write:b=>{blob=new Blob([b])},close:async()=>{},abort:async()=>{}})});
+  }
+  return files.get(n);
+ }};
+ dir.name='2026';
+ const ctx=vm.createContext({TextEncoder,Uint8Array,dispText:t,confirm:()=>true,clearFinanceDraft(){},$:()=>({value:'2026-08'}),
+  suggestedPdfFilename:()=> 'sheet.pdf',
+  inspectPdfSignatures:async()=>({status:'none'}),workbookHash:async(f,b)=>context.workbookHash(null,b??await f.arrayBuffer())});
+ vm.runInContext(html.slice(html.indexOf('function deliveryCode('),html.indexOf('function deliveryCard(')),ctx);
+ ctx.deliveryGroups=()=>[{po:'101',rows:[{active:[{}]}]}];
+ const load=(name,data)=>ctx.importMar(dir,'08',{ref:'CS/1',po:'101'},Object.assign(new Blob([data]),{name}),()=>true);
+ await assert.rejects(load('original.pdf','x'),/Signature not detected/);
+ ctx.inspectPdfSignatures=async()=>({status:'detected'});
+ await assert.rejects(load('sheet-signed.pdf','x'),/timesheet/);
+ await load('returned.pdf','report');
+ await load('returned.pdf','report');
+ await assert.rejects(load('another.pdf','different'),/Different file/);
+ assert.equal(files.size,1);
+ assert.equal(await (await files.get('Monthly Activity Report - 2026-08 - CS-CS~2F1_PO-101-signed.pdf').getFile()).text(),'report');
+});
