@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.71.0 — Persistent DEV Bridge pairing
+
+- Pair once with Bridge 1.26 in the same browser profile. Revoke in the Bridge.
+
 ## 2.70.0 — Select signers for direct DEV dispatch
 
 - Review master usernames and send with one, two or three signers via Bridge 1.25. The Observer remains optional.

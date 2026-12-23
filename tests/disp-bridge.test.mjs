@@ -217,7 +217,7 @@ test('Master contacts use the exact PO, CS and a unique roster match and reset F
  const a={po:'1',ref:'CS',dispFO:'fo@example.invalid',dispHoS:'chief',dispObserver:'obs'};
  const user={po:'1',ref:'CS',person:'Name',dispUser:'one',dispPM:'pm'};
  const people=[user,{...user,po:'2',dispUser:'other'}];
- const [contacts,select,cell]=new Function('contractDetails','roster','norm','$','txt',html.slice(html.indexOf('function dispMasterCell('),html.indexOf("var dispSession="))+';return [dispContacts,selectDispFO,dispMasterCell]')([a],people,x=>x.toLowerCase(),()=>field,x=>String(x??'').trim());
+ const [contacts,select,cell]=new Function('contractDetails','roster','norm','$','txt',html.slice(html.indexOf('function dispMasterCell('),html.indexOf("async function dispIdentity("))+';return [dispContacts,selectDispFO,dispMasterCell]')([a],people,x=>x.toLowerCase(),()=>field,x=>String(x??'').trim());
  assert.deepEqual(contacts('1','CS','NAME'),{user:'one',pm:'pm',hos:'chief',observer:'obs',fo:'fo@example.invalid'});
  select('1','CS');assert.equal(field.value,a.dispFO);field.value='override@example.invalid';select('1','CS');assert.equal(field.value,'override@example.invalid');
  select('2','CS');assert.equal(field.value,field.dataset.masterDefault);
@@ -275,4 +275,21 @@ test('Direct send popup shows each selected subset and blocks observer-only requ
   assert.equal(j.observer,'watch');
   assert.deepEqual(j.assignments.map(a=>a.order),j.assignments.map((_,i)=>i+1));
  }
+});
+
+test('DEV pairing keeps the private key local and binds direct sending to a live Bridge',async()=>{
+ let pair,signal,packet;
+ const bridge=new Function('crypto','storedHandle','workbookHash','dispText','deliveryRead','receiptJson','marWrite',parts('async function dispIdentity(','async function loadMaster(')+';return {dispIdentity,dispAuthorization}')(
+ crypto,async(k,v)=>v?(pair=v):pair,async(f,bytes)=>Buffer.from(await crypto.subtle.digest('SHA-256',bytes)).toString('hex'),a=>a,async()=>({getDirectoryHandle:async()=>({})}),async()=>signal,async(d,k,b)=>{packet=JSON.parse(new TextDecoder().decode(b))});
+ await assert.rejects(bridge.dispAuthorization({}));
+ const id=await bridge.dispIdentity(true);
+ assert.equal(id.key.extractable,false);
+ assert.equal((await bridge.dispIdentity()).pub,id.pub);
+ signal={id:id.session,epoch:'pair1',at:new Date(0).toISOString()};
+ await assert.rejects(bridge.dispAuthorization({}));
+ signal.at=new Date().toISOString();
+ const sign=await bridge.dispAuthorization({});
+ await sign('TS',{id:'demo'});
+ assert.equal(packet.data.epoch,signal.epoch);
+ assert.equal(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pair.publicKey,Buffer.from(packet.tag,'hex'),new TextEncoder().encode(JSON.stringify(packet.data))),true);
 });
