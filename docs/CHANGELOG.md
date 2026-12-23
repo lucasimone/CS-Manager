@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.73.0 — Separate DEV and PROD profiles
+
+- Bind the active annual directory to the selected monitor, with separate pairing, receipts and signer confirmation.
+
 ## 2.72.0 — Java background dispatch in DEV
 
 - Confirm in CS-Manager. Bridge 1.27 creates the PDF, stores the request ID and sends in the background. Manual review remains available.

@@ -277,19 +277,44 @@ test('Direct send popup shows each selected subset and blocks observer-only requ
  }
 });
 
-test('DEV pairing keeps the private key local and binds direct sending to a live Bridge',async()=>{
- let pair,signal,packet;
- const bridge=new Function('crypto','storedHandle','workbookHash','dispText','deliveryRead','receiptJson','marWrite',parts('async function dispIdentity(','async function loadMaster(')+';return {dispIdentity,dispAuthorization}')(
- crypto,async(k,v)=>v?(pair=v):pair,async(f,bytes)=>Buffer.from(await crypto.subtle.digest('SHA-256',bytes)).toString('hex'),a=>a,async()=>({getDirectoryHandle:async()=>({})}),async()=>signal,async(d,k,b)=>{packet=JSON.parse(new TextDecoder().decode(b))});
- await assert.rejects(bridge.dispAuthorization({}));
- const id=await bridge.dispIdentity(true);
- assert.equal(id.key.extractable,false);
- assert.equal((await bridge.dispIdentity()).pub,id.pub);
- signal={worker:27,id:id.session,epoch:'pair1',at:new Date(0).toISOString()};
- await assert.rejects(bridge.dispAuthorization({}));
- signal.at=new Date().toISOString();
- const sign=await bridge.dispAuthorization({});
- await sign('TS',{id:'demo'});
- assert.equal(JSON.parse(packet.payload).epoch,signal.epoch);
- assert.equal(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pair.publicKey,Buffer.from(packet.tag,'hex'),new TextEncoder().encode(packet.payload)),true);
+test('DEV and PROD use separate keys and require a matching live Bridge and folder',async()=>{
+ const keys=new Map(),folderId='12345678-1234-1234-1234-123456789abc',marker={folderId};
+ let signal,packet;
+ const root={async getDirectoryHandle(){return this},async getFileHandle(){return {getFile:async()=>({size:128,text:async()=>JSON.stringify(marker)})}}};
+ const bridge=new Function('crypto','storedHandle','workbookHash','dispText','deliveryRead','receiptJson','marWrite','savedDirectoryHandle',parts('function dispConfig(','async function loadMaster(')+';return {dispIdentity,dispAuthorization,async activate(){dispRuntime=await dispFolderConfig(savedDirectoryHandle)}}')(
+ crypto,async(k,v)=>v?keys.set(k,v)&&v:keys.get(k),async(f,bytes)=>Buffer.from(await crypto.subtle.digest('SHA-256',bytes)).toString('hex'),a=>a,async()=>({getDirectoryHandle:async()=>({})}),async()=>signal,async(d,k,b)=>{packet=JSON.parse(new TextDecoder().decode(b))},root);
+ for(const environment of ['DEV','PROD']){
+  Object.assign(marker,{environment,folderId});
+  await bridge.activate();
+  await assert.rejects(bridge.dispAuthorization(root));
+  const id=await bridge.dispIdentity(true);
+  assert.equal(id.key.extractable,false);
+  signal={worker:28,id:id.session,environment,folderId,epoch:'pair1',at:new Date(0).toISOString()};
+  await assert.rejects(bridge.dispAuthorization(root));
+  signal.at=new Date().toISOString();
+  signal.environment=environment==='DEV'?'PROD':'DEV';
+  await assert.rejects(bridge.dispAuthorization(root));
+  signal.environment=environment;
+  const sign=await bridge.dispAuthorization(root);
+  await sign('MAR',{id:'demo',environment});
+  assert.equal(JSON.parse(packet.payload).confirmProduction,environment==='PROD');
+  assert.equal(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},Array.from(keys.values()).at(-1).publicKey,Buffer.from(packet.tag,'hex'),new TextEncoder().encode(packet.payload)),true);
+  marker.folderId='aaaaaaaa-1234-1234-1234-123456789abc';
+  await assert.rejects(sign('MAR',{id:'demo',environment}));
+ }
+ assert.equal(keys.size,2);
+});
+
+test('PROD receipts reject DEV jobs and persist in their own control field',async()=>{
+ globalThis.dispRuntime={env:'PROD',area:'prod',slot:'dispProd',override:'AUTO_PROD'};
+ try{
+  const {x,r,path,store,read,key}=await fixture(true);
+  assert.equal(job(row,cfg,new Date()).environment,'PROD');
+  await assert.rejects(store.saveDevReceipt(x,r));
+  const prod={...r,environment:'PROD',id:await sha(JSON.stringify(['PROD',path,x.controlSourceHash]))};
+  await store.saveDevReceipt(x,prod);
+  const rec=read().imports[key][path];
+  assert.equal(rec.dispProd.dispId,'104176');
+  assert.equal(rec.dispDev,undefined);
+ }finally{delete globalThis.dispRuntime}
 });
