@@ -1,5 +1,9 @@
 # CS-Manager changelog
 
+## 2.72.0 — Java background dispatch in DEV
+
+- Confirm in CS-Manager. Bridge 1.27 creates the PDF, stores the request ID and sends in the background. Manual review remains available.
+
 ## 2.71.0 — Persistent DEV Bridge pairing
 
 - Pair once with Bridge 1.26 in the same browser profile. Revoke in the Bridge.

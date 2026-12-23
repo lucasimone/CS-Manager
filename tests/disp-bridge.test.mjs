@@ -285,11 +285,11 @@ test('DEV pairing keeps the private key local and binds direct sending to a live
  const id=await bridge.dispIdentity(true);
  assert.equal(id.key.extractable,false);
  assert.equal((await bridge.dispIdentity()).pub,id.pub);
- signal={id:id.session,epoch:'pair1',at:new Date(0).toISOString()};
+ signal={worker:27,id:id.session,epoch:'pair1',at:new Date(0).toISOString()};
  await assert.rejects(bridge.dispAuthorization({}));
  signal.at=new Date().toISOString();
  const sign=await bridge.dispAuthorization({});
  await sign('TS',{id:'demo'});
- assert.equal(packet.data.epoch,signal.epoch);
- assert.equal(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pair.publicKey,Buffer.from(packet.tag,'hex'),new TextEncoder().encode(JSON.stringify(packet.data))),true);
+ assert.equal(JSON.parse(packet.payload).epoch,signal.epoch);
+ assert.equal(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pair.publicKey,Buffer.from(packet.tag,'hex'),new TextEncoder().encode(packet.payload)),true);
 });
