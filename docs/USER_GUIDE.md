@@ -1,4 +1,4 @@
-# CS-Manager 2.73.0: user guide
+# CS-Manager 2.74.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -112,7 +112,7 @@ Open **EP Calendar** under monthly operations or use the calendar links in Deliv
 
 ## TM monthly collection (2.3.0)
 
-In Delivery, select a month to view TM contracts and choose a CS/PO to inspect each expected person. Expected submissions use unique current person–CS–PO associations, excluding explicitly inactive resources, and contracts with verified date overlap and Active or Closed status. Unknown resource status and duplicate associations are flagged. Received means a matching analyzed file (including excluded files); duplicate files count once as received and do not qualify as validated. Missing means no matching analyzed file, not verified absence from a live folder. Reanalyze before using the counts. Historical roster assignments are unavailable; earlier months must be interpreted against the current roster. Financial confirmation for TM requires a complete unambiguous set of saved validations. PDF presence and DISP signatures remain manual checks. QTM/FP collection rules are not changed.
+In Delivery → TM, select a month to view TM contracts and choose a CS/PO to inspect each expected person. Expected submissions use unique current person–CS–PO associations, excluding explicitly inactive resources, and contracts with verified date overlap and Active or Closed status. Unknown resource status and duplicate associations are flagged. Received means a matching analyzed file (including excluded files); duplicate files count once as received and do not qualify as validated. Missing means no matching analyzed file, not verified absence from a live folder. Reanalyze before using the counts. Historical roster assignments are unavailable; earlier months must be interpreted against the current roster. Financial confirmation for TM requires a complete unambiguous set of saved validations. PDF presence and DISP signatures remain manual checks.
 
 
 ## PDF and DISP tracking (2.4.0)
@@ -122,7 +122,7 @@ Select a reporting month and expand the PO in Delivery. TM checks opens the rost
 
 ## Financial delivery tracking (2.5.0)
 
-In Delivery, select a TM contract and reporting month, verify the complete collection, saved validations, PDF presence and manual DISP confirmations. Enter the recipient, prepare the financial summary, and send the email through your usual client. After actually sending it, enter the actual date/time and select Confirm sent. The annual control archive records the declared sending date, reviewer, recipient, subject, total, summary hash and exact document revision references. The application does not verify that the email was sent, received or unchanged in the email client. Refresh history to see existing records. Revoke an incorrect record with a reason; prior events remain in the archive. QTM/FP workflow is unchanged. The DEMO only simulates this workflow and never sends actual emails.
+In Delivery, select a TM contract and reporting month, verify the complete collection, saved validations, PDF presence and manual DISP confirmations. Enter the recipient, prepare the financial summary, and send the email through your usual client. After actually sending it, enter the actual date/time and select Confirm sent. The annual control archive records the declared sending date, reviewer, recipient, subject, total, summary hash and exact document revision references. The application does not verify that the email was sent, received or unchanged in the email client. Refresh history to see existing records. Revoke an incorrect record with a reason; prior events remain in the archive. The DEMO only simulates this workflow and never sends actual emails.
 
 
 ## Timesheet calendar review (2.6.0)
@@ -246,7 +246,9 @@ Select Bridge in the top bar for the last signal and cycle. The continuous DEV m
 
 The badge next to the contract reference shows the master contract type for that PO and CS. Check the master if the type is missing, unrecognized or inconsistent.
 
-For QTM, Delivery uses the included timesheets for the selected month, PO and CS. Signature detected means a signature field was found. Confirmed requires matching DEV evidence or a manual confirmation. After sending, use Dispatch & history to record the email. TM contracts still require the roster checks.
+Delivery opens on TM. Monthly checks, signed timesheets, the signed Monthly Activity Report, and the Financial Officer email apply only to TM.
+
+QTM and FP list master contracts independently of the month, annual folder and timesheets. Search by PO, reference, title or owner. Select a PO to open the contract. QTM has a separate process still to be defined. FP orders contracts by their end dates for final deliverables. Contract status describes the agreement and does not confirm delivery. Incomplete or conflicting PO/CS classifications are excluded pending correction in Contracts.
 
 Configure the shared year path and select the month in Delivery. Filter by status and expand a PO to review its documents. Choose Review email on a ready PO for the single Financial Officer preview. The email retains the timesheet breakdown and lists two folders for Excel timesheets and electronically signed PDFs, including the Monthly Activity Report. No attachments or messages are transmitted automatically.
 With DEV Bridge 1.22.0, Signers lists only SIGNED assignments from the matching request. The count is for signatures, not unique people. Names are saved in the shared status JSON. Without this information, PDF fields and certificate names are local indications only. For DISP portal certificates the PDF reader also checks each signature’s Reason field for a reported name. These labels do not authenticate the people. Manual files can use the expected original or -signed filename. Open the request ID for the official details.

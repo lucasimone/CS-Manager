@@ -388,7 +388,7 @@ test('Bridge reads only the selected directory and clears status after disconnec
  ctx.savedDirectoryHandle=null;await ctx.refreshBridgePulse();assert.equal($('#bridgePulse').dataset.state,'folder');
 });
 
-test('QTM uses the selected files for confirmation and dispatch without bypassing TM roster checks',async()=>{
+test('Monthly confirmations and dispatch are restricted to TM even with validated QTM and FP files',async()=>{
  const month='2026-08',po='1000000002',ref='DEMO/CS002';
  const x={expected:month,period:month,po,reference:ref,status:'ok',controlValidated:true,controlPersisted:true,controlPath:'08/A.xlsx',controlRevision:'v',controlSourceHash:'a'};
  const controls={},$=id=>controls[id]??={value:''};
@@ -396,13 +396,19 @@ test('QTM uses the selected files for confirmation and dispatch without bypassin
  $('#dlDialog').open=true;$('#dlDialog').dataset={dlTab:'mail'};
  const contract={po,ref,type:'QTM'};
  const dir={},folder={queryPermission:async()=>'granted',entries:()=>[['A-signed.pdf',{kind:'file',getFile:async()=>({})}]]};
- const ctx=vm.createContext({$,tmCollection:()=>({groups:[]}),roster:[],contractDate1904:false,contractDetails:[contract],dispText:it=>it,
+ const ctx=vm.createContext({$,deliveryKind:'TM',tmCollection:(m,cs)=>({groups:cs.map(c=>({po,ref,expected:1,validated:1,rows:[{validated:true,active:[x],files:[x]}]}))}),roster:[],contractDate1904:false,contractDetails:[contract],dispText:it=>it,
   results:[x,{...x,po:'Other'},{...x,expected:'2026-07'},{...x,manualExclusion:{active:true}}],
   savedDirectoryHandle:dir,pdfTrackingFolder:folder,pdfTrackingBusy:false,
   controlStore:{readPdfConfirmations:async()=>({})},verifyActivityReport:async()=>{},currentSignature:async()=>true,workbookHash:async()=>'hash'});
  const part=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
  vm.runInContext(part('function deliveryGroups(','async function deliveryRows(')+part('function pdfTrackingScope(','function renderPdfTracking(')+
  part('function deliveryDialogState(','function openDeliveryDialog(')+part('async function verifyTMDocumentReadiness(','var financialHistoryCache=')+part('function financialDocuments(','function financialHistoryTimestamp('),ctx);
+ for(const type of ['QTM','FP','']){
+  contract.type=type;
+  assert.equal(ctx.pdfTrackingScope().g,undefined);
+  await assert.rejects(ctx.verifyTMDocumentReadiness(month,po,ref),/Verifica prima/);
+ }
+ contract.type='TM';
  const {g,key}=ctx.pdfTrackingScope();
  assert.equal(g.expected,1);assert.equal(g.validated,1);assert.equal(g.rows[0].active[0],x);
  ctx.deliveryDialogState({g,plan:{draft:{}}});
@@ -413,21 +419,35 @@ test('QTM uses the selected files for confirmation and dispatch without bypassin
  assert.equal(ctx.financialDocuments({rows:[{x}]},ctx.pdfTrackingSnapshot)[0].autoDev.dispId,'123');
  ctx.workbookHash=async()=>'changed';
  await assert.rejects(ctx.verifyTMDocumentReadiness(month,po,ref),/modificati/);
- contract.type='TM';assert.equal(ctx.pdfTrackingScope().g,undefined);
+ ctx.deliveryKind='FP';assert.equal(ctx.pdfTrackingScope().g,undefined);
  await assert.rejects(ctx.verifyTMDocumentReadiness(month,po,ref),/Verifica prima/);
 });
 
-test('Delivery badges match both PO and CS and flag missing or conflicting data',()=>{
- const ctx=vm.createContext({contractDetails:[],results:[{po:'1',reference:'A',expected:'2026-08'}],tmCollection:()=>({groups:[]}),roster:[],contractDate1904:false,dispText:(it,en)=>en,esc:String});
- vm.runInContext(html.slice(html.indexOf('function deliveryGroups('),html.indexOf('async function deliveryRows('))+html.slice(html.indexOf('function deliveryTypeBadge('),html.indexOf('function deliveryCounts(')),ctx);
- const badge=()=>ctx.deliveryTypeBadge(ctx.deliveryGroups('2026-08')[0]);
- ctx.contractDetails.push({po:'1',ref:'B',type:'FP'},{po:'2',ref:'A',type:'TM'});
- assert.match(badge(),/Check type/);
- const item={po:'1',ref:'A'};ctx.contractDetails.push(item);
- for(const type of ['TM','QTM','FP']){
-  item.type=' '+type.toLowerCase()+' ';assert.ok(badge().includes('>'+type+'</b>'));
- }
- ctx.contractDetails.push({...item,type:'TM'});assert.match(badge(),/Conflicting types/);
+test('Monthly PO filters and automatic checks require an unambiguous TM match by PO and CS',()=>{
+ const ctx=vm.createContext({contractDetails:[],results:[{po:'1',reference:'A',expected:'2026-08'}],tmCollection:(m,list)=>({groups:list.map(c=>({...c,rows:[]}))}),roster:[],contractDate1904:false,dispText:(it,en)=>en,esc:String});
+ const part=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+ vm.runInContext(part('function deliveryGroups(','async function deliveryRows(')+part('function deliveryTimesheetFiles(','async function loadPdfConfirmationArchive(')+part('function deliveryTypeBadge(','function deliveryCounts('),ctx);
+ const groups=()=>ctx.deliveryGroups('2026-08');
+ const item={po:'1',ref:'A',type:' tm '};
+ ctx.contractDetails.push({po:'1',ref:'B',type:'FP'},{po:'2',ref:'A',type:'QTM'});
+ assert.equal(groups().length,0);
+ ctx.contractDetails.push(item);
+ assert.equal(groups().length,1);assert.equal(ctx.deliveryTimesheetFiles().length,1);
+ assert.match(ctx.deliveryTypeBadge(groups()[0]),/>TM<\/b>/);
+ ctx.contractDetails.push({...item,type:'QTM'});
+ assert.equal(ctx.deliveryCatalog(ctx.contractDetails).unclassified,2);
+ assert.equal(groups().length,0);assert.equal(ctx.deliveryTimesheetFiles().length,0);
  assert.ok(html.includes("$('#dlContext').innerHTML=deliveryTypeBadge(card.g)"));
- assert.ok(html.includes('class="dl-contract">\'+deliveryTypeBadge(g)'));
+});
+test('QTM and FP lists work without timesheets and FP follows contract end dates',()=>{
+ const ctx=vm.createContext({txt:x=>String(x??'').trim()});
+ const part=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+ vm.runInContext(part('function deliveryCatalog(','function renderDeliveryRegister(')+part('function calendarDate(','function calendarFromRows(')+html.split('\n').find(l=>l.startsWith('function contractInputDate(')),ctx);
+ const contracts=[{po:'1',ref:'A',type:'qtm',status:'ACTIVE'},{po:'1',ref:'B',type:' FP ',to:'2027-01-01'},{po:'2',ref:'A',type:'FP',to:'31/08/2026'},{po:'3',ref:'C',type:'FP',to:'bad'},{po:'4',ref:'D',type:'other'}];
+ const c=ctx.deliveryCatalog(contracts);
+ assert.equal(c.unclassified,1);assert.equal(c.QTM.length,1);assert.equal(c.TM.length,0);
+ const fp=ctx.deliveryRegisterRows('FP',c.FP,'',false);
+ assert.equal(fp.map(r=>r.c.po).join(','),'2,1,3');
+ assert.equal(fp[0].to,'2026-08-31');assert.equal(fp[2].to,'');
+ assert.equal(ctx.deliveryRegisterRows('FP',c.FP,'B',false)[0].c.po,'1');
 });

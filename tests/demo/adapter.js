@@ -62,7 +62,7 @@ async function startDemo(){
  loading.oncancel=e=>e.preventDefault();
  loading.showModal();
  document.body.prepend(banner);
- if(demoExpanded&&location.hash==='#disp'){
+ if(demoExpanded&&['#disp','#delivery'].includes(location.hash)){
    label.textContent='DISP · Caricamento dei timesheet di prova…';
    for(const k of Object.keys(demoFixtures).filter(k=>k!=='master.xlsx').slice(8))delete demoFixtures[k];
  }
@@ -110,17 +110,6 @@ async function startDemo(){
    for(const x of candidates){const current=await controlStore.readControl(year,x.controlPath);await controlStore.setExclusion(year,x.controlPath,x.sourceHandle,x.controlSourceHash,null,current.revision,true,'Synthetic demonstration exclusion','Demo reviewer');}
    await runAnalysis();
  }
- const syntheticPdfs=new Map();
- $('#pickPdfFolder').onclick=async()=>{
-   const scope=pdfTrackingScope();if(!scope.g)return;
-   let folder=syntheticPdfs.get(scope.key);
-   if(!folder){folder=demoDirectory('DEMO PDFs');syntheticPdfs.set(scope.key,folder);
-     let i=0;for(const p of scope.g.rows){if(!p.validated)continue;let name=suggestedPdfFilename(p.active[0]);if(!demoExpanded||i++%3!==2)folder.children.set(name,demoFile(name,new TextEncoder().encode('%PDF-1.4\n% Synthetic QA placeholder; not a signed document\n%%EOF')))}
-   }
-   const monthFolder=await year.getDirectoryHandle(scope.month.slice(5));
-   monthFolder.children.set(folder.name,folder);
-   await useDeliveryFolder(folder);
- };
  loading.close();loading.remove();
  showPage(demoExpanded?'overview':'contracts');banner.dataset.ready='true';
  if(demoExpanded){
@@ -140,6 +129,13 @@ async function startDemo(){
      if(previewCurrent===x)$('#bridgeOpen').click();
    };
    if(location.hash==='#disp')testDisp.click();
+   if(location.hash==='#delivery'){
+     label.textContent='Delivery · Dati sintetici · Nessun invio reale';
+     const month=results.find(x=>x.expected)?.expected;
+     if(month)$('#mailMonth').value=month;
+     updateFinanceFilters();
+     showPage('delivery');
+   }
  }
 }
 startDemo().catch(error=>{

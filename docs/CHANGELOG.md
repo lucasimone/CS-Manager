@@ -1,5 +1,10 @@
 # CS-Manager changelog
 
+## 2.74.0 — Delivery by contract type
+
+- Scope monthly signatures, PO filters and email actions to TM.
+- Show separate QTM and FP contract lists without requiring timesheets. Sort FP by end date.
+
 ## 2.73.0 — Separate DEV and PROD profiles
 
 - Bind the active annual directory to the selected monitor, with separate pairing, receipts and signer confirmation.

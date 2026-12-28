@@ -72,7 +72,7 @@ test('Delivery resolves verified automatic and manual PDF locations without requ
  const folder={root,parts:['08','Delivery','101']},scope={rows:[{x:{profile:'BA',person:'Demo',ns:2,os:3},entry:{rateNS:30,rateOS:40},cost:180}],invalid:[],excluded:[]};
  const card={g,path:folder.parts.join('/'),rows:['MAR-signed.pdf','TS-signed.pdf'].map(name=>({pdf:{name,state:'ready'}}))};
  let checks=0;
- const ctx=vm.createContext({$,savedDirectoryHandle:root,currentDeliveryFolder:()=>folder,financeScope:()=>scope,financialDeliveryKey:JSON.stringify,
+ const ctx=vm.createContext({$,pdfTrackingScope:()=>({g:{deliveryType:"TM"}}),savedDirectoryHandle:root,currentDeliveryFolder:()=>folder,financeScope:()=>scope,financialDeliveryKey:JSON.stringify,
   financialHistoryCache:null,contractDetails:[],dispText:it=>it,displayPeriod:m=>m,activityReport:{name:'MAR-signed.pdf'},contractDate1904:false,
   results:[],roster:[],tmCollection:()=>({groups:[]}),clearFinanceDraft(){ctx.financeDraft=null},verifyFinanceScope(){},verifyTMDocumentReadiness(){checks++}});
  vm.runInContext(code('function deliveryMonthPath','function updateDeliveryPath')+code('var annualBridgePaths','async function verifyActivityReport')+
