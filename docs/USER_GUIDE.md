@@ -1,10 +1,19 @@
-# CS-Manager 2.75.0: user guide
+# CS-Manager 2.75.1: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
 Open `index.html` (identified by the CS-Manager icon in the browser tab) and configure the contract workbook and timesheet folder in **Settings**. See `INSTALLATION.md` for setup and permissions. The application reads selected files locally in your browser.
 
 For practical instructions in Italian, French or English, open **Guide** in the application sidebar.
+
+### If an existing DISP request disappears
+
+Run **Analyze** with the correct annual folder and master. Use **Analyze all** to recheck the Excel files of a closed month. The app preserves a saved validation when the file and existing checks still match and the only addition is a passing attendance check.
+
+- **Last known** identifies information from a previous successful read of the same annual folder. While Timesheet review or TM Delivery is visible, the app retries a failed archive read every 30 seconds.
+- **Check validation** identifies a previous DISP ID for the same file. Check the existing request and the review history before taking action. This label does not authorize dispatch or confirm a signature.
+- For older analyses where a passing attendance check alone cleared validation, automatic recovery requires the original validated revision in the annual history, matching completed Bridge receipts and the matching signed PDF in Delivery. The annual folder must be writable. Recovery preserves the original reviewer and timestamp and records the recovery in the history.
+- Changes to the file, unresolved checks, exclusions and explicit revocations require review. Analysis never resubmits a DISP request.
 
 ### Deadlines, signatures and CSV exports
 

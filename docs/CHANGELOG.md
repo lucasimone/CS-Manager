@@ -1,5 +1,11 @@
 # CS-Manager changelog
 
+## 2.75.1 — Retain timesheet validations and DISP links
+
+- Preserve validation revisions when a passing attendance check first becomes available or JSON property order changes. Keep the saved decision intact during temporary attendance read failures.
+- Recover a previous approval lost to that attendance change only with matching annual history, Bridge receipts and signed PDF. Show prior IDs as informational when validation requires review.
+- Restore closed-month DISP links, load the annual folder profile before automatic analysis, and retry failed archive reads on the existing refresh cycle.
+
 ## 2.75.0 — Calendar and compact CSV exports
 
 - Combine the date and alerts into a calendar of contract deadlines, ITS20 TM report due dates, recorded DISP statuses and PDF signatures.

@@ -106,7 +106,7 @@ const attendanceChecks=(()=>{
     let register=null,failed=false;
     try{if(root&&groups.size)register=await load(root,[...months])}catch{failed=true}
     for(const {person,month,items} of groups.values()){
-      const check=failed?{ok:false,detail:'Registro presenze non leggibile. Verificare la cartella condivisa.',dates:[]}:reconcile(person,month,items,register);
+      const check=failed?{ok:false,unavailable:true,detail:'Registro presenze non leggibile. Verificare la cartella condivisa.',dates:[]}:reconcile(person,month,items,register);
       if(check)for(const f of items)f.attendanceCheck=check;
     }
   }
