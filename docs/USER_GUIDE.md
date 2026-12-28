@@ -1,10 +1,20 @@
-# CS-Manager 2.74.0: user guide
+# CS-Manager 2.75.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
 Open `index.html` (identified by the CS-Manager icon in the browser tab) and configure the contract workbook and timesheet folder in **Settings**. See `INSTALLATION.md` for setup and permissions. The application reads selected files locally in your browser.
 
 For practical instructions in Italian, French or English, open **Guide** in the application sidebar.
+
+### Deadlines, signatures and CSV exports
+
+Open the calendar in the header to view the current month. On narrow screens the calendar icon stands alone. Select a day to see its events, use the arrows to change month, or choose **Today**. The **Timesheet issues** shortcut opens the review with the attention filter.
+
+- Contract end dates come from the master. For ITS20 TM orders, the monthly report deadline is the fifth working day of the following month when the EP calendar covers that period.
+- A DISP status shows the local recording date of the latest known status for a validated timesheet. The archive has no reliable request expiry date.
+- Open Delivery to include PDF signature dates from the current scan. The date comes from the PDF when available. CS-Manager does not validate certificates. Reopen the calendar after a scan to refresh the list.
+
+In **Timesheet review**, open **CSV** beside **Results by file**. Choose the visible rows or the full analysis. If no rows match the filters, the full export remains available.
 
 A blank template contains the expected sheets and headers, but no contracts, resources, PO sheets, formulas or historical data. Populate the workbook before analyzing timesheets.
 

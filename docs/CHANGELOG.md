@@ -1,5 +1,10 @@
 # CS-Manager changelog
 
+## 2.75.0 — Calendar and compact CSV exports
+
+- Combine the date and alerts into a calendar of contract deadlines, ITS20 TM report due dates, recorded DISP statuses and PDF signatures.
+- Keep the timesheet issues shortcut in the calendar and group both CSV actions in the results heading.
+
 ## 2.74.0 — Delivery by contract type
 
 - Scope monthly signatures, PO filters and email actions to TM.
