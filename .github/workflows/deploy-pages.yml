@@ -44,10 +44,10 @@ jobs:
       - name: Check out the tested DISP preview
         uses: actions/checkout@v4
         with:
-          ref: 294dd0d1a237756252e7756d167ea176f1b0212a
+          ref: 4c9397b697a54cbdd08e6f3be184246c833d77ae
           path: disp-preview
           persist-credentials: false
-      - name: Stage CS-Manager 2.76.0 under preview/disp
+      - name: Stage CS-Manager 2.77.0 under preview/disp
         run: |
           dest=pages-site/preview/disp
           mkdir -p "$dest/src"
@@ -55,7 +55,7 @@ jobs:
           cp disp-preview/src/{attendance-checks.js,pm-language.mjs,control-folders.js,pm-reconciliation.mjs,team.js} "$dest/src/"
           cp -R disp-preview/attendance-guides "$dest/"
           cp -R pages-site/demo "$dest/"
-          grep -Fq 'CS-Manager 2.76.0' "$dest/index.html"
+          grep -Fq 'CS-Manager 2.77.0' "$dest/index.html"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: pages-site
