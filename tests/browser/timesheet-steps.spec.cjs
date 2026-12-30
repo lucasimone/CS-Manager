@@ -20,6 +20,7 @@ test('validate, preview and print, save a DISP ID and reopen the saved request',
  await expect(page.locator('#controlSaveStatus')).toContainText('Controlli salvati');
  await expect(pdf).toBeDisabled();
  await page.locator('#validateTimesheet').click();
+ await page.locator('#choiceManual').click();
  await expect(pdf).toHaveAttribute('aria-current','step');
  await expect(page.locator('#timesheetPdfTitle')).toBeFocused();
  await expect(page.locator('#timesheetPrintPreview table').first()).toBeVisible();
@@ -72,6 +73,7 @@ test('filter review items without losing the draft and block validation until th
 test('revoking validation requires confirmation and blocks printing and DISP again',async({page})=>{
  await openTimesheet(page);
  await page.locator('#validateTimesheet').click();
+ await page.locator('#choiceManual').click();
  await expect(page.locator('#timesheetPdf')).toBeVisible();
  await page.locator('[data-timesheet-back="review"]').click();
  await page.locator('#reviewMore summary').click();
