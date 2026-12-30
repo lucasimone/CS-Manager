@@ -63,3 +63,63 @@ test('configured Drive starts normal analysis once the chosen directory is avail
   await evaluate("workbookDrive='//other/team/2026';openAnalysisWorkbook({})");
   assert.equal(runs,2);
 });
+
+test('Delivery resolves verified automatic and manual PDF locations without requiring Drive',async()=>{
+ const root={name:'FY2026'},fields={},$=id=>fields[id]??={value:'',checkValidity:()=>true};
+ const month='2026-08',g={po:'101',ref:'CS1',expected:1,validated:1};
+ $('#mailMonth').value=month;$('#mailCS').value=g.ref;$('#mailPO').value=g.po;
+ $('#mailRecipient').value='fo@example.invalid';
+ const folder={root,parts:['08','Delivery','101']},scope={rows:[{x:{profile:'BA',person:'Demo',ns:2,os:3},entry:{rateNS:30,rateOS:40},cost:180}],invalid:[],excluded:[]};
+ const card={g,path:folder.parts.join('/'),rows:['MAR-signed.pdf','TS-signed.pdf'].map(name=>({pdf:{name,state:'ready'}}))};
+ let checks=0;
+ const ctx=vm.createContext({$,pdfTrackingScope:()=>({g:{deliveryType:"TM"}}),savedDirectoryHandle:root,currentDeliveryFolder:()=>folder,financeScope:()=>scope,financialDeliveryKey:JSON.stringify,
+  financialHistoryCache:null,contractDetails:[],dispText:it=>it,displayPeriod:m=>m,activityReport:{name:'MAR-signed.pdf'},contractDate1904:false,
+  results:[],roster:[],tmCollection:()=>({groups:[]}),clearFinanceDraft(){ctx.financeDraft=null},verifyFinanceScope(){},verifyTMDocumentReadiness(){checks++}});
+ vm.runInContext(code('function deliveryMonthPath','function updateDeliveryPath')+code('var annualBridgePaths','async function verifyActivityReport')+
+  code('function financeMessage(','async function verifyFinanceScope(')+code('function poMailPlan(','function poDraftMarkup(')+
+  code("$('#prepareFinanceMail').onclick=","$('#openFinanceMail').onclick="),ctx);
+ ctx.planDelivery(card,month,root);
+ assert.equal(card.plan.draft.pdfLocation,'FY2026/08/Delivery/101');
+ assert.equal(card.plan.draft.location,'FY2026/08');
+ await $('#prepareFinanceMail').onclick();
+ assert.equal(ctx.financeDraft.body,card.plan.draft.body);
+ assert.equal(checks,1);
+ const unc='\\\\server\\team\\FY2026';
+ const read=path=>ctx.readBridgePath({getFileHandle:async name=>{
+  assert.equal(name,'annual-path.json');
+  return {getFile:async()=>new Blob([JSON.stringify({name:'FY2026',path,version:1,environment:'DEV'})])};
+ }},root);
+ for(const invalid of ['FY2026','C:\\other','../FY2026','C:\\..\\FY2026','https://server/FY2026'])assert.equal(await read(invalid),'');
+ assert.equal(await read(unc),unc);
+ assert.equal(await read('S:\\Contracts\\FY2026'),'S:\\Contracts\\FY2026');
+ ctx.annualBridgePaths.set(root,unc);
+ ctx.planDelivery(card,month,root);
+ assert.equal(card.plan.draft.location,unc+'\\08');
+ assert.equal(card.plan.draft.pdfLocation,unc+'\\08\\Delivery\\101');
+ assert.equal(card.plan.draft.reportPath,unc+'\\08\\Delivery\\101\\MAR-signed.pdf');
+ assert.ok(card.plan.draft.body.includes('\n• Demo | NS: 2.00 h'));
+ assert.equal(ctx.sharedPdfPath(),card.plan.draft.pdfLocation);
+ assert.equal(ctx.financePaths(month,{name:'FY2026'},folder.parts).relative,true);
+ $('#deliveryBasePath').value='T:\\FY2026';
+ assert.equal(ctx.sharedPdfPath(),'T:\\FY2026\\08\\Delivery\\101');
+ $('#deliveryBasePath').value='';
+ ctx.annualBridgePaths.delete(root);
+
+ folder.parts=['08','PDF'];
+ card.rows.forEach(r=>r.pdf.manual=true);
+ ctx.planDelivery(card,month,root);
+ await $('#prepareFinanceMail').onclick();
+ assert.equal(checks,2);
+ assert.equal(ctx.financeDraft.body,card.plan.draft.body);
+ assert.equal(ctx.financeDraft.reportPath,'FY2026/08/PDF/MAR-signed.pdf');
+ $('#mailLocation').value='\\\\server\\team\\2026\\08';
+ assert.equal(ctx.sharedPdfPath(),'\\\\server\\team\\2026\\08\\PDF');
+ $('#mailLocation').value='https://example.invalid/share?month=08';
+ assert.equal(ctx.sharedPdfPath(),'FY2026/08/PDF');
+ $('#deliveryBasePath').value='Z:\\2026\\';
+ assert.equal(ctx.sharedPdfPath(),'Z:\\2026\\08\\PDF');
+ ctx.currentDeliveryFolder=()=>null;
+ await $('#prepareFinanceMail').onclick();
+ assert.equal(ctx.financeDraft,null);
+});
+

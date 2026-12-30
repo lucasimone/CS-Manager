@@ -40,6 +40,7 @@ test('hours remain visible across detail tabs and validation changes counters',a
  await page.locator('#checksTab').click();
  await expect(page.locator('#browserPdf')).toBeDisabled();
  await page.locator('#validateTimesheet').click();
+ await page.locator('#choiceManual').click();
  await expect(page.locator('#browserPdf')).toBeEnabled();
  await page.screenshot({path:'test-results/timesheet-workspace-validated.png',fullPage:true});
  await page.locator('#timesheetBack').click();

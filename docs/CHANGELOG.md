@@ -1,8 +1,161 @@
 # CS-Manager changelog
 
-## 2.50.1 — Timesheet PDF layout
+## 2.79.0 — DISP and monthly delivery
 
-- Restore the original preview and print form when a blank row separates day 31 from TOTAL.
+- Show the source of recovered DISP requests and keep the manual workflow available.
+- Drop or select PDF files in Delivery. Check the PO and suggest filenames for saved copies.
+- Distinguish pending submissions from errors. Retry a blocked report without the Observer with Bridge 3.0 RC3.
+- Use the active annual folder to select DEV or PROD. Switching requires a separate production profile and production folder.
+
+## 2.75.1 — Retain timesheet validations and DISP links
+
+- Preserve validation revisions when a passing attendance check first becomes available or JSON property order changes. Keep the saved decision intact during temporary attendance read failures.
+- Recover a previous approval lost to that attendance change only with matching annual history, Bridge receipts and signed PDF. Show prior IDs as informational when validation requires review.
+- Restore closed-month DISP links, load the annual folder profile before automatic analysis, and retry failed archive reads on the existing refresh cycle.
+
+## 2.75.0 — Calendar and compact CSV exports
+
+- Combine the date and alerts into a calendar of contract deadlines, ITS20 TM report due dates, recorded DISP statuses and PDF signatures.
+- Keep the timesheet issues shortcut in the calendar and group both CSV actions in the results heading.
+
+## 2.74.0 — Delivery by contract type
+
+- Scope monthly signatures, PO filters and email actions to TM.
+- Show separate QTM and FP contract lists without requiring timesheets. Sort FP by end date.
+
+## 2.73.0 — Separate DEV and PROD profiles
+
+- Bind the active annual directory to the selected monitor, with separate pairing, receipts and signer confirmation.
+
+## 2.72.0 — Java background dispatch in DEV
+
+- Confirm in CS-Manager. Bridge 1.27 creates the PDF, stores the request ID and sends in the background. Manual review remains available.
+
+## 2.71.0 — Persistent DEV Bridge pairing
+
+- Pair once with Bridge 1.26 in the same browser profile. Revoke in the Bridge.
+
+## 2.70.0 — Select signers for direct DEV dispatch
+
+- Review master usernames and send with one, two or three signers via Bridge 1.25. The Observer remains optional.
+
+## 2.69.1 — Recover signed DEV timesheets
+
+- Reconnect completed requests after revalidation when the workbook and signed PDF still match the original receipts and PO.
+
+## 2.69.0 — DISP contacts and direct DEV dispatch
+
+- Fill in accounts and Financial Officer from the master. Send a selected timesheet or report through a paired Bridge session or use the existing manual queue.
+
+## 2.68.0 — Contract types in Delivery
+
+- Identify TM, QTM and FP in the PO list and email review. Flag missing or inconsistent master data.
+
+## 2.67.1 — QTM delivery
+
+- Use the selected month, PO and CS for QTM signature confirmation, delivery recording and history. Recheck signed files before recording. TM roster checks remain mandatory.
+
+## 2.67.0 — Bridge monitor status
+
+- Show a folder-specific DEV monitor indicator in the top bar and last cycle on demand. No Bridge required for manual processing.
+
+## 2.66.1 — Offline DISP names
+
+- Read names from individual DISP PDF signature reasons for manually saved reports and timesheets. Keep the signature count independent of distinct names.
+
+## 2.66.0 — Signers in Delivery
+
+- Show DISP signed assignments for both document types and keep actions beside signature status. Label PDF-only evidence separately.
+
+## 2.65.0 — PO detail and email
+
+- Review hours and costs inline for each PO. The email lists the two shared folders and keeps the report path in the internal record.
+
+## 2.64.0 — Delivery workspace
+
+- Filter purchase orders by progress. Review documents in place, use one Financial Officer email preview and record dispatch separately.
+
+## 2.63.0 — One Delivery table per PO
+
+- Scan the PO folder and import signed timesheets or confirm them directly in each row. Keep TM checks and reminders on demand.
+
+## 2.62.0 — Resume Monthly Activity Report signing
+
+- Open staged reports in DEV Bridge or download the original for manual signing. Import the signed report into the PO folder and retain manual confirmation.
+
+## 2.61.0 — Resume queued DEV timesheets
+
+- Open the exact pending PDF review from Create DISP. Keep the manual alternatives and poll for the receipt without requeuing.
+
+## 2.60.0 — Delivery paths from Bridge DEV
+
+- Use a verified annual path saved by Bridge 1.17.0 for PO folders and reports. List each person with a bullet in Financial Officer drafts.
+
+## 2.59.1 — Delivery email paths
+
+- Prepare automatic and manual drafts using verified PDF folders even when Config Drive is blank. Show a notice when paths are relative.
+
+## 2.59.0 — Monthly Activity Report by PO
+
+- Stage unsigned reports directly in Delivery for Bridge 1.16.0 DEV. Confirm completed matching signed reports automatically or use manual confirmation.
+
+## 2.58.0 — Automatic DEV signature confirmation
+
+- Match completed DEV timesheets to signed files in Delivery by job, source revision, month, contract, PO and file hash. Keep manual confirmations and revocations. Record automatic evidence only when the user confirms dispatch.
+
+## 2.57.0 — Delivery readiness and Financial Officer drafts
+
+- Show a draft for each ready PO and contract with signed timesheets and Monthly Activity Report. The user opens the email client, sends the message and records delivery manually.
+
+## 2.56.0 — Signed PDFs by PO
+
+- Inspect the Monthly Activity Report and expected timesheets from Delivery, grouped by PO and contract.
+- Display DEV report status from Bridge 1.15 alongside signature detection and missing or changed PDFs.
+- Support signed filenames and the existing manual selection and confirmation workflow.
+
+## 2.55.2 — A4 timesheet preview
+
+- Share print layout and page fitting between Print PDF and preview. Render compact timesheets with the Bridge hour categories and signature blocks.
+
+## 2.55.1 — Timesheet checks
+
+- Open Checks on Needs review even when the list is empty. All remains available.
+
+## 2.55.0 — Offline DISP status tracking
+
+- Record six local statuses in the annual controls. Read optional DEV snapshots from Bridge 1.13.0. Manual overrides take priority until explicitly cleared. Signature checks remain independent.
+
+## 2.54.1 — Timesheet PDF layout (PR #131)
+
+- Preserve the original preview and print form when a blank row separates day 31 from TOTAL.
+
+## 2.54.0 — Automatic DISP registration in DEV
+
+- Record sent DEV receipts in the annual controls, restore the ID and status in step 3 and show them in Timesheet Review and Delivery. Preserve manual production IDs and separate signature checks.
+
+## 2.53.1 — Compact timesheet review
+
+- Open details from the person or file name. Removed the trailing action column.
+
+## 2.53.0 — Validation and DISP DEV
+
+- Choose automatic DISP or manual printing after validation. Restore the DEV number from the matching receipt, independently of production. Bridge 1.10.0 supports sending new and existing drafts.
+
+## 2.52.0 — Bridge 1.8 DEV drafts
+
+- Bind the job to its sheet and month calendar. Resume receipt checks after reopening a waiting job. Keep DEV IDs separate.
+
+## 2.51.2 — Validation status
+
+- Show a green validation badge and keep the demo shortcut from switching timesheets inside the detail view.
+
+## 2.51.1 — Manual workflow and stable demo startup
+
+- Offer PDF and manual ID entry inside the DEV dialog. Keep signer choices for the current row. Wait for demo preparation before enabling navigation.
+
+## 2.51.0 — DISP bridge preview
+
+- Prepare validated timesheets for the separate DEV queue and inspect draft receipts. The demo simulates the receipt in memory.
 
 ## 2.50.0 — Contract consumption table
 
@@ -583,3 +736,4 @@ Save the DISP request ID in Timesheet Detail and open it from Delivery.
 ### 1.0.0
 - Review timesheets, browse contracts and profiles, and analyze consumption by PO.
 - Filters, CSV export, consumption charts, and local file and folder settings.
+

@@ -28,13 +28,16 @@ test('delivery readiness follows persisted validations without claiming PDF exis
  await openPage(page,'delivery');
  await page.locator('#mailMonth').selectOption('2026-10');
  await page.locator('#mailCS').selectOption('DEMO/CS001');
- await expect(page.locator('#deliveryReadiness .finance-check-row').first()).toContainText('0 / 2');
- await page.locator('#deliveryReview button[data-delivery-i]').first().click();
+ const sheets=page.locator('#poFiles .dl-sheet');
+ await expect(sheets).toHaveCount(2);
+ await expect(sheets.locator('[data-upload="sheet"]')).toHaveCount(0);
+ await page.locator('#poFiles [data-delivery-i]').first().click();
  await page.locator('#validateTimesheet').click();
+ await page.locator('#choiceManual').click();
  await expect(page.locator('#browserPdf')).toBeEnabled();
  await page.locator('#timesheetBack').click();
- await expect(page.locator('#deliveryReadiness .finance-check-row').first()).toContainText('1 / 2');
- await expect(page.locator('#deliveryReadiness')).toContainText('PDF');
+ await expect(sheets.locator('[data-upload="sheet"]')).toHaveCount(1);
+ await expect(page.locator('#poFiles .dl-progress')).toContainText('0/3 PDF');
  await page.screenshot({path:'test-results/delivery-readiness.png',fullPage:true});
 });
 test('CS selection scopes costs and starred contracts persist by CS and PO',async({page})=>{

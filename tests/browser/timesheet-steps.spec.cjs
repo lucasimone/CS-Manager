@@ -20,6 +20,7 @@ test('validate, preview and print, save a DISP ID and reopen the saved request',
  await expect(page.locator('#controlSaveStatus')).toContainText('Controlli salvati');
  await expect(pdf).toBeDisabled();
  await page.locator('#validateTimesheet').click();
+ await page.locator('#choiceManual').click();
  await expect(pdf).toHaveAttribute('aria-current','step');
  await expect(page.locator('#timesheetPdfTitle')).toBeFocused();
  await expect(page.locator('#timesheetPrintPreview table').first()).toBeVisible();
@@ -53,6 +54,10 @@ test('validate, preview and print, save a DISP ID and reopen the saved request',
 test('filter review items without losing the draft and block validation until the comment is entered',async({page})=>{
  await openTimesheet(page);
  const rows=page.locator('#controlCheckRows .control-row');
+ await expect(page.locator('#reviewPending')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#noPendingChecks')).toBeVisible();
+ await expect(page.locator('#controlCheckRows .control-row:visible')).toHaveCount(0);
+ await page.locator('#reviewAll').click();
  const item=rows.first();
  await item.locator('select').selectOption('Accettato con commento');
  await expect(page.locator('#validateTimesheet')).toBeDisabled();
@@ -68,6 +73,7 @@ test('filter review items without losing the draft and block validation until th
 test('revoking validation requires confirmation and blocks printing and DISP again',async({page})=>{
  await openTimesheet(page);
  await page.locator('#validateTimesheet').click();
+ await page.locator('#choiceManual').click();
  await expect(page.locator('#timesheetPdf')).toBeVisible();
  await page.locator('[data-timesheet-back="review"]').click();
  await page.locator('#reviewMore summary').click();
@@ -103,6 +109,7 @@ test('all steps keep their actions reachable on tablet and phone in both themes'
  const validate=page.locator('#validateTimesheet');
  expect((await validate.boundingBox()).height).toBeGreaterThanOrEqual(44);
  await validate.click();
+ await page.locator('#choiceManual').click();
  await expect(page.locator('#timesheetPrintPreview table').first()).toBeVisible();
  await audit();
  const print=page.locator('#browserPdf'),continueToDisp=page.locator('#goToDisp');
