@@ -54,7 +54,7 @@ test('Validation offers both routes and defers the action until selection',()=>{
  assert(html.includes("if(intent==='validate'&&r===previewCurrent&&pdfAllowed(r))chooseValidatedFlow(r)"));
 });
 test('DEV number survives reopening and only matches the validated source revision',async()=>{
- const el={},$=k=>el[k]??={value:''};
+ const el={},$=k=>el[k]??={value:'',addEventListener(){}};
  const files={};const dir={async getDirectoryHandle(k){return {...dir,k}},async getFileHandle(){const data=files[this.k];if(!data)throw new DOMException('missing','NotFoundError');return {getFile:async()=>({size:100,text:async()=>JSON.stringify(data)})}}};
  const current={...row,controlDirectory:dir};
  const [watch,key]=new Function('$','previewCurrent','pdfAllowed','activeAppPage','const devSaved=null,registerDev=async()=>{};'+html.slice(html.indexOf('function displayDev('),html.indexOf('(()=>{',html.indexOf('function dispBridgeResult(')))+';return [watchDev,devKey]')($,current,()=>true,'overview');
@@ -110,7 +110,7 @@ test('Review imports a prior matching sent receipt and links to DEV only',async(
  const fake={async getDirectoryHandle(k){return {...fake,k}},async *keys(){yield r.id+'.json'},async getFileHandle(){return {getFile:async()=>({size:300,text:async()=>JSON.stringify({...r,status:this.k==='results'?'DRAFT':'SENT'})})}}};
  dir.getDirectoryHandle=fake.getDirectoryHandle;
  const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
- const [sync,link]=new Function('results','controlStore',cut('function savedDev(','function dispText(')+cut('async function syncDevArchive','function dispIdFor(')+cut('async function devKey(','let devWatch')+cut('function dispBridgeResult(','(()=>{')+';return [syncDevArchive,devLink]')([x],store);
+ const [sync,link]=new Function('results','controlStore',cut('function savedDev(','function dispText(')+cut('async function readH2Index','function dispIdFor(')+cut('async function devKey(','let devWatch')+cut('function dispBridgeResult(','(()=>{')+';return [syncDevArchive,devLink]')([x],store);
  const records=await sync(dir,{},()=>true);
  assert.equal(writes(),1);assert.match(link(records[path].dispDev),/dispdv\.in\.ep\.europa\.eu\/disp\/requests\/104176/);
 });
@@ -296,7 +296,8 @@ test('DEV and PROD use separate keys and require a matching live Bridge and fold
   await assert.rejects(bridge.dispAuthorization(root));
   signal.environment=environment;
   const sign=await bridge.dispAuthorization(root);
-  await sign('MAR',{id:'demo',environment});
+  await sign('MAR',{id:'demo',environment,target:{po:'1234'}});
+  assert.equal(JSON.parse(packet.payload).checkedPO,'1234');
   assert.equal(JSON.parse(packet.payload).confirmProduction,environment==='PROD');
   assert.equal(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},Array.from(keys.values()).at(-1).publicKey,Buffer.from(packet.tag,'hex'),new TextEncoder().encode(packet.payload)),true);
   marker.folderId='aaaaaaaa-1234-1234-1234-123456789abc';

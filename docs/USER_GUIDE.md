@@ -1,4 +1,4 @@
-# CS-Manager 2.75.1: user guide
+# CS-Manager 2.79.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -228,6 +228,15 @@ In Contract consumption, select a CS reference to narrow the portfolio and its c
 Select a PO number in the consumption table to open its details. The FTU column sums the visible contracts for that PO. A dash indicates missing or ambiguous allocations.
 
 ## DISP Bridge for DEV and PROD
+
+### Start production with Bridge 3.0 RC3
+
+Stop the DEV monitor and wait for pending jobs to finish. In the Bridge console, switch to PROD in Configuration, select the production annual folder and check the production profile, Requestor and External Application. Use the connection test before starting the monitor. Keep credentials and annual data off GitHub.
+
+Open CS-Manager from GitHub Pages in your regular browser profile. Select the same production folder and pair the Bridge for this origin. Check that the environment badge shows PROD and the monitor is active. The synthetic demo stays in DEV. Sending a production request requires an explicit confirmation.
+
+In TM Delivery, select or drop a PDF in the report row. Check the proposed name. When the PO cannot be read, verify it in the document and enter it manually. A conflicting PO blocks submission. For a confirmed Observer configuration failure before creation, choose **Send without Observer** and confirm the same HoS and PDF. For an uncertain attempt, check the portal before taking further action. Manual export and signed PDF import remain available without a monitor.
+
 
 After saving a validation choose Automatic DISP (DEV), Manual PDF or Later. In the automatic path select signers and queue the request. The Bridge writes the ID before sending. For existing drafts enter the number in Test e invio, verify DRAFT and use Invia per firma with the original application token. A 202 response acknowledges the command. Verify the resulting status. The read-only DEV ID in the detail is independent of the manual production field.
 

@@ -1,5 +1,12 @@
 # CS-Manager changelog
 
+## 2.79.0 — DISP and monthly delivery
+
+- Show the source of recovered DISP requests and keep the manual workflow available.
+- Drop or select PDF files in Delivery. Check the PO and suggest filenames for saved copies.
+- Distinguish pending submissions from errors. Retry a blocked report without the Observer with Bridge 3.0 RC3.
+- Use the active annual folder to select DEV or PROD. Switching requires a separate production profile and production folder.
+
 ## 2.75.1 — Retain timesheet validations and DISP links
 
 - Preserve validation revisions when a passing attendance check first becomes available or JSON property order changes. Keep the saved decision intact during temporary attendance read failures.

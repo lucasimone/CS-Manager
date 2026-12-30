@@ -152,7 +152,7 @@ test('Delivery reads report and timesheet status separately from signed PDF avai
  record.pdfHash='changed';
  assert.equal((await offline({[x.controlPath]:record}))[1].sheetConfirmed,false);
  delete files['a-validated.pdf'];
- assert.match(context.sheetControls((await offline({}))[1],1,false),/data-sheet-action="import"/);
+ assert.match(context.dlDropControl((await offline({}))[1],1,false),/data-upload="sheet"/);
  files['a-validated.pdf']=pdf('A-VALIDATED.pdf');
  assert.equal((await read())[1].pdf.state,'ready');
 });
@@ -240,11 +240,12 @@ test('Stage unsigned MAR once by PO without selecting a Delivery folder',async()
 
 test('Queued MAR offers Bridge and manual actions until the report is signed',()=>{
  const ctx=vm.createContext({dispText:(it,en)=>en,esc:String});
- vm.runInContext(html.slice(html.indexOf('function marControls('),html.indexOf('async function monthlyReceipt(')),ctx);
+ vm.runInContext(html.slice(html.indexOf('function dlDropControl('),html.indexOf('async function monthlyReceipt(')),ctx);
  const row={queued:'08/pdf/MAR.pdf',jobId:'a'.repeat(64),canImport:true};
  const actions=ctx.marControls(row);
  assert.ok(actions.includes('http://127.0.0.1:17843/#report='+row.jobId));
- for(const action of ['download','import'])assert.ok(actions.includes('data-mar="'+action+'"'));
+ assert.match(actions,/data-mar="download"/);
+ assert.match(ctx.dlDropControl(row,0,false),/data-upload="import"/);
  assert.ok(!actions.includes('data-mar="add"'));
  assert.ok(!ctx.marControls({...row,jobId:'bad'}).includes('#report='));
  assert.ok(!ctx.marControls({...row,proof:{}}).includes('data-mar'));
@@ -303,9 +304,9 @@ test('Timesheet import accepts a renamed signed copy and refuses the wrong recei
 
 test('Delivery shows a single email preview, with actions tied to PO state',()=>{
  const ctx=vm.createContext({results:[],dispText:(it,en)=>en,esc:String,activityReportChecks:()=>[], $:()=>({value:'2026-08'}),sheetControls:()=>'',marControls:()=>''});
- vm.runInContext(html.slice(html.indexOf('function poDraftMarkup('),html.indexOf('var poDraftActive='))+html.slice(html.indexOf('function deliveryStage('),html.indexOf('var poScanToken=')),ctx);
+ vm.runInContext(html.slice(html.indexOf('function dlDropControl('),html.indexOf('async function marAction('))+html.slice(html.indexOf('function observerGuide('),html.indexOf('function marControls('))+html.slice(html.indexOf('function poDraftMarkup('),html.indexOf('var poDraftActive='))+html.slice(html.indexOf('function deliveryStage('),html.indexOf('var poScanToken=')),ctx);
  for(const [plan,stage,pane] of [[{reason:'Missing report'},'pending',''],[{draft:{body:'private text'}},'ready','mail'],[{sent:true},'sent','history']]){
-  const result=ctx.deliveryCard({g:{po:'1',ref:'CS',expected:1},path:'08/Delivery/1',rows:[{title:'Report',pdf:{state:plan.reason?'missing':'ready'}}],plan},false);
+  const result=ctx.deliveryCard({g:{po:'1',ref:'CS',expected:1},path:'08/Delivery/1',rows:[{title:'Report',disp:'—',pdf:{state:plan.reason?'missing':'ready'}}],plan},false);
   assert.ok(result.includes('data-stage="'+stage+'"'));
   if(!pane)assert.match(result,/data-review-docs/);else assert.ok(result.includes('data-open-pane="'+pane+'"'));
   assert.doesNotMatch(result,/private text|Financial Officer draft|<textarea/);
@@ -324,8 +325,8 @@ test('Filtering the PO list keeps document sections intact and reports empty res
 test('Hours and costs stay inside the matching PO and outside the email dialog',()=>{
  const row={expected:'2026-08',reference:'CS',po:'101',person:'Demo',file:'demo.xlsx',os:3,ns:5,controlValidated:true};
  const ctx=vm.createContext({results:[row,{...row,po:'102',person:'Other'},{...row,expected:'2026-07',person:'Earlier'}],roster:[],calculateCost:()=>({entry:{profile:'BA'},cost:200}),deliveryStatus:()=> 'OK',translateText:String,fmt:String,esc:String,dispText:(it,en)=>en,activityReportChecks:()=>[], $:()=>({value:'2026-08'}),marControls:()=>''});
- vm.runInContext(html.slice(html.indexOf('function poDraftMarkup('),html.indexOf('var poDraftActive='))+html.slice(html.indexOf('function deliveryStage('),html.indexOf('var poScanToken=')),ctx);
- const card=ctx.deliveryCard({g:{po:'101',ref:'CS'},path:'08/Delivery/101',rows:[{title:'Report',pdf:{state:'ready'}}],plan:{draft:{}}},true);
+ vm.runInContext(html.slice(html.indexOf('function dlDropControl('),html.indexOf('async function marAction('))+html.slice(html.indexOf('function observerGuide('),html.indexOf('function marControls('))+html.slice(html.indexOf('function poDraftMarkup('),html.indexOf('var poDraftActive='))+html.slice(html.indexOf('function deliveryStage('),html.indexOf('var poScanToken=')),ctx);
+ const card=ctx.deliveryCard({g:{po:'101',ref:'CS'},path:'08/Delivery/101',rows:[{title:'Report',disp:'—',pdf:{state:'ready'}}],plan:{draft:{}}},true);
  assert.match(card,/<details[^>]*open[\s\S]*Hours & costs[\s\S]*Demo[\s\S]*<td>3<\/td><td>5<\/td><td>€200.00[\s\S]*<\/details>/);
  assert.doesNotMatch(card,/Other|Earlier/);
  assert.doesNotMatch(html.split('<dialog id="dlDialog"')[1].split('</dialog>')[0],/data-dl-tab="costs"|deliveryReview|Ore e costi/);
@@ -333,10 +334,10 @@ test('Hours and costs stay inside the matching PO and outside the email dialog',
 
 test('Delivery shows the same DISP evidence for report and timesheet and keeps PDF seals separate',()=>{
  const ctx=vm.createContext({results:[],dispText:(it,en)=>en,esc:s=>String(s).replaceAll('<','&lt;'),activityReportChecks:()=>[], $:()=>({value:'2026-08'}),sheetControls:()=>'',marControls:()=>''});
- vm.runInContext(html.slice(html.indexOf('function poDraftMarkup('),html.indexOf('var poDraftActive='))+html.slice(html.indexOf('function deliveryStage('),html.indexOf('var poScanToken=')),ctx);
+ vm.runInContext(html.slice(html.indexOf('function dlDropControl('),html.indexOf('async function marAction('))+html.slice(html.indexOf('function observerGuide('),html.indexOf('function marControls('))+html.slice(html.indexOf('function poDraftMarkup('),html.indexOf('var poDraftActive='))+html.slice(html.indexOf('function deliveryStage('),html.indexOf('var poScanToken=')),ctx);
  const pdf={state:'ready',signatures:{count:1,names:['European Parliament Digital Signature Portal (DISP-DEV)']}};
  const signerInfo={count:2,names:['Demo A','<Demo B>']};
- const body=ctx.deliveryCard({g:{po:'1',ref:'CS'},path:'08/Delivery/1',rows:['Report','Sheet'].map(title=>({title,pdf,proof:{},signerInfo})),plan:{draft:{}}},true);
+ const body=ctx.deliveryCard({g:{po:'1',ref:'CS'},path:'08/Delivery/1',rows:['Report','Sheet'].map(title=>({title,disp:'—',pdf,proof:{},signerInfo})),plan:{draft:{}}},true);
  assert.equal(body.split('2 signatures · DISP').length,3);
  assert.equal(body.split('Demo A').length,3);
  assert.match(body,/Signers/);assert.doesNotMatch(body,/Actions|<Demo B>|Digital Signature Portal/);

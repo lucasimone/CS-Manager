@@ -1,4 +1,4 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTgiIGZpbGw9IiM2ZjViZDUiLz48cGF0aCBkPSJNMjkgMjJhMTEgMTEgMCAxIDAgMCAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00NyAyM2MtMi0yLTQtMy03LTMtNCAwLTcgMi03IDUgMCA3IDE1IDMgMTUgMTEgMCA0LTMgNy04IDctMyAwLTYtMS04LTMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg=="><title>CS-Manager 2.77.0 · Controllo timesheet</title><style>
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTgiIGZpbGw9IiM2ZjViZDUiLz48cGF0aCBkPSJNMjkgMjJhMTEgMTEgMCAxIDAgMCAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00NyAyM2MtMi0yLTQtMy03LTMtNCAwLTcgMi03IDUgMCA3IDE1IDMgMTUgMTEgMCA0LTMgNy04IDctMyAwLTYtMS04LTMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg=="><title>CS-Manager 2.79.0 · Controllo timesheet</title><style>
 .fa-toolbar label,.fa-paste,.fa-editor-row label{display:grid;gap:5px}
 .fa-toolbar label{min-width:150px}
 #faBudgetView .fa-metrics,#faUsageView .fa-metrics,#overviewFa .fa-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:14px 0}
@@ -802,6 +802,16 @@ html[data-theme="dark"] #workAgenda{--due:#f4ad49;--sign:#44c7ad}
 #poFiles th:first-child{width:35%}#poFiles th:nth-child(2){width:18%}#poFiles th:nth-child(3){width:20%}
 #poFiles td small{display:block;color:var(--cs-muted);font-size:12px;line-height:1.4;margin-top:3px}
 #poFiles .dl-file{overflow-wrap:anywhere}
+#poFiles .mar-guide{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#f0f6ff;border-left:3px solid #2362af;padding:12px 16px;border-radius:6px;line-height:1.45;font-size:14px}
+#poFiles .mar-guide>div:first-child{flex:1 1 420px}
+#poFiles .mar-guide .mar-actions details>summary{display:block;cursor:pointer;background:none;padding:5px;border:0;min-height:0;font-size:13px;color:#164b91}#poFiles .mar-guide details>summary::before{display:none}#poFiles .mar-guide .mar-open{background:#0753a1;color:white}#poFiles .mar-guide b{display:block;color:#193e6f;margin-bottom:3px}
+#poFiles .mar-guide .mar-actions{justify-content:flex-end}
+#poFiles .mar-names{font-size:12px;margin:6px 0;color:#435875;overflow-wrap:anywhere}
+#poFiles .dl-card details.mar-names>summary::before{display:none}
+#poFiles .dl-card details.mar-names>summary{display:list-item;border:0;padding:3px 0;min-height:0;background:transparent;cursor:pointer;color:#145291;font-weight:600}
+#poFiles .mar-names span{display:block;user-select:all}
+#poFiles .mar-actions label{display:flex;align-items:center;gap:5px;font-size:13px;overflow-wrap:anywhere}
+#poFiles .mar-actions input{width:auto;margin:0}
 #poFiles .mar-actions{margin:0;gap:5px}
 #poFiles .dl-inside button,#poFiles .mar-actions a{font-size:12px;padding:6px 9px;min-height:28px}
 #poFiles .dl-path{padding:8px;font-size:12px;overflow-wrap:anywhere}
@@ -839,11 +849,36 @@ html[data-theme="dark"] #workAgenda{--due:#f4ad49;--sign:#44c7ad}
  #dlDialog .dl-head,#dlDialog [data-panel]{padding:12px}
 }
 
+</style><style>
+#poFiles .dl-inside .tm-table td{padding:12px 10px}
+#poFiles .dl-inside .tm-table th:first-child{width:39%}
+#poFiles .dl-inside .tm-table th:nth-child(2){width:17%}
+#poFiles .dl-inside .tm-table th:nth-child(3){width:19%}
+#poFiles .dl-file{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#poFiles .dl-doc{display:flex;align-items:flex-start;gap:10px;min-width:0}
+#poFiles .dl-doc>div{flex:1;min-width:0}
+#poFiles .dl-symbol{display:grid;place-items:center;flex:none;width:29px;height:32px;border-radius:7px;background:#eef3f8;color:#516982}
+#poFiles .dl-report .dl-symbol{background:#e2edff;color:#18549a}
+#poFiles .dl-report td{background:#f8fbff}
+#poFiles .dl-inside .dl-drop{display:flex;align-items:center;justify-content:center;gap:7px;min-height:36px;margin-top:8px;width:100%;border:1px dashed #85a9d8;background:#fff;color:#155599;box-shadow:none;border-radius:7px;padding:7px 8px;white-space:normal;line-height:1.35;cursor:pointer}
+#poFiles .dl-drop svg{flex:none}
+#poFiles .dl-drop:hover,#poFiles .dl-drop:focus-visible,#poFiles .dl-drop.is-over{background:#e5f0ff;outline:2px solid #296cbc;outline-offset:1px;border-color:transparent}
+#poFiles .dl-drop-note:empty{display:none}
+#poFiles td .dl-drop-note{color:#a12729}
+#poFiles .dl-link a,#poFiles .dl-link a:visited{color:#1356a4;text-decoration:underline;text-underline-offset:3px;font-weight:650}
+#poFiles .dl-link small{letter-spacing:.02em;font-weight:600;font-size:11px}
+#poFiles .dl-signers strong{font-size:12px;font-weight:600}
+#poFiles .dl-signers div{line-height:1.45}
+#poFiles .dl-controls:empty{display:none}
+#poFiles .dl-card summary{min-height:54px}
+#poFiles .dl-progress progress{height:6px;border-radius:6px;overflow:hidden}
+#poFiles tr.dl-target td{background:#e8f2ff}
+@media(max-width:760px){#poFiles .dl-inside{padding:0 6px}#poFiles .dl-symbol{display:none}#poFiles .dl-inside .tm-table td{padding:9px 6px}}
 </style></head><body><aside id="masterReadNotice" role="status" aria-live="polite" aria-atomic="true" hidden><span class="master-read-spinner" aria-hidden="true"></span><span><strong>Lettura del file Excel in corso…</strong><small id="masterReadName" data-source-value></small></span></aside><a class="skip-main" href="#mainContent">Vai al contenuto principale</a><div class="shell"><aside class="sidebar" id="sidebar"><div class="sidebrand"><div class="brandmark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="18" fill="#6f5bd5"/><path d="M29 22a11 11 0 1 0 0 20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M47 23c-2-2-4-3-7-3-4 0-7 2-7 5 0 7 15 3 15 11 0 4-3 7-8 7-3 0-6-1-8-3" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><img class="ep-mark" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAMAAABlApw1AAADAFBMVEUAGmoAE1P9/f0AJo4BNbEACzkADUYCIXYERdL+/f0MV+oALKYWZvUBO8UlePoAHYQwhfzl5u4GTeIccvoJM5W3hhDKlhQtRXcnN3CpeQxHVowUIlTS1+hWZZKxt88sR4nxxijZphjGydkaNXYFQbqPlrVPZ61CTHdDmf3+/f4NUttRWHjntRvpuSL+/f1seaj81S/+/f2lq8cha/KWaQyYps8NFjn+/f7+/v3+/f6Ei6x5hK08kv1Mov1tdZgADWVZcrfb4fBVRjQcQo5VU1DDjA8xNlA0VbBxh8rOqDLiqxUlK1BHOi+1xOl1YzZja5GImc1XdspyVy1vluq7wdfFzeWFWgwoR6lQSUtWZHJqShR4UxErJy9EXKdGaMZxaVDTuEokPYmbcQ2Hp+2jeiiuhio2VZZVh+17c1CLZySaobulqbw6MzEwWsdOORx3d2hlfcaEelaslEXbuTbQ0d43Z9VCToVmXFGYs+2ibgKpuOPImijesB7bwEr5yBz/5Dz/60n/8E0eITwALcQiLGAmXuNGPURbQRtbUj1Ff+5mSyN8gJl9k82BWyKFiWi+kBm3kjO4oUjx1k0fQHwhHCVeYltdeZFZg9hyjuF9kIaOczGHgVqAhJ+Wklqlp2q70PbCkkbKrEjFvmDlpCEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACM2gWiAAABAHRSTlP///7///////8A//////////7//////////////v/+/////////////83/////T///Z///////M5G1/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAieS0dgAAICVJREFUeNq1XYdfXDe21uXOlSZchuspzAwwzBgwxGAbCAEbl3WNux2XuCRxsk7v2WzK9t57fb23f/Sp66jdGXBWv327fpTh+06Rjo6OjtBTZePY2s7xlTE9zvVufvvNF9599zeTYjwrx8TQ8eyz46tsVA8cqFRadCwSMkvYWFxstV5/fTAYPLx8eXn5zpXb2zd7df0XV47vrB0rhYji31rbAdh7337h3cmJcT40qgjaZrM5Sf8jifFfWa1Wq7VKJU/TlCA6Ej2QGkVRpGzkeeXAx3du3zxnWOys7Z7A2g4A/+ZvJjju5qQ9GET2Pwq5/PK+feK7AnyVjYoAjyR4jJPE5UBIKkfOR+XjK981qohyCBN4xsi+98Kzjcb4BIDsyXuS/6cJ6DWF5Bn0GhM8A18oyeMsywIEKAXNoMIGI/HVbc1h5ZmRCaxp+PU3KXoJXgrUDEVgwtGLAN+QRmPAa/QOAeQR4EqQJA58/b6msDYSgWPHtc++MC5F/yyFtCqModqwCUw2mx56JflKaoFX6DNgQciMNLUI5JIEVcNNhej4seEEdiD85j5qzxPCB/WwFSDNnlt+UxmOthtk0Bv4ceuH4AGF3FDYGUZAi/+FRmNSoBfyZAPg1+ib3Gv3Celzy6HoOXgBX4IPoE98sxGQbfhCC3d6SgmlBI4p+Dd/0Zjg8CV2+iGSQEPjb6o5Z5/02/HxIbIHtuNavQEbHnnltsJ2LE7gGfUz7xr4+iMkASP+poHfbErbl/Ch3Wvha/G7TgtEXbOHQs++n39DKeGZGAGFv/eL8UkAP1efzfCvavkb21HoqzVnwrTgYxs+8USvrdQjIS2r8t0AA+Tjf7NKxc/gy7mY/7b8cG0/ZsVSnjtE+BH4jn69URM2mQsgV3wGyMP/z7UJLv6a8SYtf4VfGs8+M2/KOCGNwccQfjn6RqMh/rtRNSuhVMJXPQbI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"></div><div><div class="sidetitle">CS-Manager</div><div class="sidedescription">Controllo timesheet e contratti</div></div><button type="button" class="burger" id="burger" aria-label="Riduci barra laterale" aria-controls="sidebar" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path class="toggle-arrow" d="M14 9l-3 3 3 3"/></svg></button></div><nav class="nav" aria-label="Navigazione principale"><button data-page="overview" title="Portfolio Overview"><span class="navicon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></span><span class="navlabel">Portfolio Overview</span></button><div class="nav-section"><button type="button" class="nav-disclosure" aria-expanded="false" aria-controls="nav-monthly" title="Operazioni mensili" aria-label="Operazioni mensili"><span class="navicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4z M4 10h16 M8 4v5 M16 4v5"/></svg></span><span class="navlabel">Operazioni mensili</span></button><div class="nav-items" id="nav-monthly"><button data-page="timesheets" title="Controllo timesheet"><span class="navicon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 3v3 M16 3v3 M8 13l2.5 2.5L16 10"/></svg></span><span class="navlabel">Controllo timesheet</span></button><button data-page="delivery" title="Delivery"><span class="navicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h9l4 4v4 M5 3v18h9 M14 3v5h4 M9 12h4 M13 16h9 M19 13l3 3-3 3"/></svg></span><span class="navlabel">Delivery</span></button><button data-page="calendar" title="Calendario EP"><span class="navicon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4 M17 3v4 M3 10h18 M7 14h2 M12 14h2 M7 18h2 M12 18h2"/></svg></span><span class="navlabel">Calendario EP</span></button><button data-page="consumption" title="Consumo contratti"><span class="navicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h16 M6 17v-5h3v5 M11 17V7h3v10 M16 17v-8h3v8"/></svg></span><span class="navlabel">Consumo contratti</span></button></div></div><div class="nav-section"><button type="button" class="nav-disclosure" aria-expanded="false" aria-controls="nav-contracts" title="Gestione contratti" aria-label="Gestione contratti"><span class="navicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7V5h7l2 3h9v12H3z"/></svg></span><span class="navlabel">Gestione contratti</span></button><div class="nav-items" id="nav-contracts"><button data-page="contracts" title="Contratti"><span class="navicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h9l3 3V20H6z M14.5 3.5V7H18 M9 11h6 M9 14.5h6 M9 18h4"/></svg></span><span class="navlabel">Contratti</span></button><button data-page="faBudget" title="Budget FA"><span class="navicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z M5 9h14 M10 9v10 M14 9v10 M5 14h14"/></svg></span><span class="navlabel">Budget FA</span></button><button data-page="profiles" title="Profili e tariffe"><span class="navicon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.4-3.8 2.8-6 6.5-6s6.1 2.2 6.5 6"/></svg></span><span class="navlabel">Profili e tariffe</span></button></div></div><div class="nav-section"><button type="button" class="nav-disclosure" aria-expanded="false" aria-controls="nav-admin" title="Amministrazione" aria-label="Amministrazione"><span class="navicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h7m4 0h5 M4 17h3m4 0h9 M11 5v4h4V5z M7 15v4h4v-4z"/></svg></span><span class="navlabel">Amministrazione</span></button><div class="nav-items" id="nav-admin"><button data-page="log" title="Registro analisi"><span class="navicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h12v17H6z M9 8h6 M9 12h6 M9 16h4"/></svg></span><span class="navlabel">Registro analisi</span></button><button data-page="settings" title="Configurazione"><span class="navicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 7h14 M5 17h14 M5 12h14"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="9" cy="17" r="2" fill="white"/></svg></span><span class="navlabel">Configurazione</span></button><button data-page="guide" title="Guida"><span class="navicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z M5 17a3 3 0 0 1 3-3h10 M9 8h5 M9 11h5"/></svg></span><span class="navlabel">Guida</span></button></div></div></nav><div class="sidebottom"><div class="sidehint">I dati selezionati vengono elaborati localmente nel browser.</div><div class="shell-preferences"><details id="workspacePreferences" class="workspace-preferences"><summary aria-label="Preferenze utente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3-.6 2.3-2 .9-2.1-.7-2 3.5L4 10.6v2.8l-1.7 1.6 2 3.5 2.1-.7 2 .9L9 21h5l.6-2.3 2-.9 2.1.7 2-3.5-1.7-1.6v-2.8L20.7 9l-2-3.5-2.1.7-2-.9L14 3z"/><circle cx="11.5" cy="12" r="3"/></svg><span>Preferenze</span><span class="preferences-chevron" aria-hidden="true">⌄</span></summary><div class="preferences-panel">
 <label for="userName">Nome utente</label><input id="userName" type="text" maxlength="60" placeholder="Nome utente">
 <label for="language">Lingua</label><select id="language"><option value="en">English</option><option value="fr">Français</option><option value="it">Italiano</option></select>
 <span id="themeCaption">Tema</span><div class="pref-themes" role="group" aria-labelledby="themeCaption"><button type="button" id="themeLight" data-theme-choice="light">Chiaro</button><button type="button" id="themeToggle" data-theme-choice="dark">Scuro</button><button type="button" data-theme-choice="ep">EP</button></div>
-<hr><span>Versione</span><button type="button" id="openChangelog" class="version-link" aria-label="Apri registro modifiche" aria-controls="changelogView" aria-expanded="false">2.77.0</button>
+<hr><span>Versione</span><button type="button" id="openChangelog" class="version-link" aria-label="Apri registro modifiche" aria-controls="changelogView" aria-expanded="false">2.79.0</button>
 <a id="launchDemo" href="demo/index.html" target="_blank" rel="noopener noreferrer">Avvia DEMO</a><small>Dati sintetici · nuova scheda</small></div></details></div><div class="bottomversion"><span class="providedby">© DATASOL · <span id="sidebarVersion" data-source-value></span></span></div></div></aside><div class="workspace"><header class="topbar"><div class="topbar-leading"><div class="topbar-title"><h1 id="pageTitle">Contratti</h1><div class="sub" id="pageSubtitle">Consulta i dettagli presenti nel foglio Contracts.</div></div></div><div class="topbar-actions"><div class="shell-primary"><button id="openAlerts" class="ghost" type="button" aria-haspopup="dialog" aria-controls="workAgenda" data-source-value><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1"/></svg><span id="currentMonth"></span></button><button type="button" id="quickAnalyze" class="quick-analyze" aria-label="Analizza timesheet" title="Analizza timesheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/></svg><span>Analizza</span></button><button id="bridgePulse" data-source-value type="button" aria-haspopup="dialog" data-state="unknown">Bridge</button><span id="topUser" data-source-value dir="auto" hidden></span></div></div></header><dialog id="workAgenda" data-source-value aria-labelledby="agendaTitle">
  <div class="agenda-head"><h2 id="agendaTitle"></h2><button type="button" class="ghost" id="agendaClose" autofocus>×</button></div>
  <div class="agenda-body">
@@ -1033,7 +1068,7 @@ html[data-theme="dark"] #workAgenda{--due:#f4ad49;--sign:#44c7ad}
   </div>
 </section>
 <section class="box hidden" id="costView"><div class="toolbar cost-toolbar"><div class="cost-filter"><label for="costType">Tipo</label><select id="costType"><option value="">Tutti i tipi</option></select></div><div class="cost-filter"><label for="costStatus">Stato</label><select id="costStatus"><option value="">Tutti gli stati</option></select></div><div class="cost-filter cost-filter-name"><label for="costContract">Nome contratto</label><select id="costContract"><option value="">Seleziona un contratto</option></select></div><div class="cost-filter"><label for="costCS">Riferimento CS</label><select id="costCS"><option value="">Tutti i CS</option></select></div><div class="cost-filter"><label for="costPO">PO</label><select id="costPO"><option value="">Seleziona un PO</option></select></div><label class="cost-star-filter"><input type="checkbox" id="costStarred"><span class="cost-star-symbol" aria-hidden="true"></span><span>Solo preferiti</span></label></div><div id="costSummary" class="cost-context sub" role="status">Carica l’Excel contratti e analizza i timesheet, poi seleziona un PO.</div><div id="costPortfolio" class="finance-portfolio"><div id="costPortfolioMetrics" class="finance-kpis"></div><p class="sub">Budget contrattuale meno costo dei timesheet inclusi. I mesi mancanti o parziali incidono sul residuo e sulla previsione.</p><div class="tablewrap"><table class="finance-portfolio-table"><thead><tr><th scope="col">PO / Contratto</th><th scope="col">FTU</th><th scope="col">Budget</th><th scope="col">Residuo sui TS inclusi</th><th scope="col">Costo calcolabile</th><th scope="col">File non valorizzabili</th></tr></thead><tbody id="costPortfolioRows"></tbody></table></div><p id="costPortfolioEmpty" class="sub"></p></div><div id="costDetails" class="hidden"><div id="costDetailStars" class="controls"></div><div id="costMetrics" class="profile-metrics" aria-live="polite"></div><p class="sub cost-forecast-note">Budget contrattuale meno costo dei timesheet inclusi. I mesi mancanti o parziali incidono sul residuo e sulla previsione.</p><div class="cost-person-heading"><h2 class="cost-section-title">Consumo per persona</h2><label for="costPersonMonth">Periodo</label><select id="costPersonMonth"><option value="">Totale anno</option></select></div><p class="sub cost-period-note">Il periodo selezionato filtra il dettaglio e il totale per persona; il costo stimato nella card resta annuo.</p><div class="tablewrap"><table><thead><tr><th>PO</th><th>Utente / profilo</th><th>Ore NS</th><th>Costo NS</th><th>Ore OS</th><th>Costo OS</th><th>Costo totale</th><th>Ore disponibili NS / OS</th><th>Esito</th></tr></thead><tbody id="costRows"></tbody><tfoot id="costPersonTotal"></tfoot></table><div class="empty" id="costEmpty">Nessun PO selezionato.</div></div><div id="unmatchedCosts" class="output"></div><details class="cost-chart"><summary>Analisi grafica</summary><div id="pmCharts" class="pm-charts" aria-live="polite"></div></details><section class="monthly-section"><h2>Consumo mensile</h2><p class="sub">Costo mensile e consumo cumulato in percentuale del budget totale, calcolati sui timesheet inclusi.</p><div id="costChart" class="monthly-chart" aria-label="Grafico del costo mensile"></div><div class="tablewrap"><table style="min-width:650px"><thead><tr><th>Mese</th><th>Ore OS incluse</th><th>Ore NS incluse</th><th>Costo mese</th><th>Costo cumulato</th><th>Budget consumato</th><th>TS inclusi</th><th>TS esclusi</th></tr></thead><tbody id="monthlyRows"></tbody></table></div></section><div class="foot">Le ore residue sono calcolate su tutti i timesheet inclusi del contratto, anche quando si seleziona un singolo mese.</div></div></section><section id="guideView" class="box guide-view hidden"><p class="guide-intro">Inizia da Configurazione, poi analizza i timesheet e consulta i risultati. Apri una sezione qui sotto per i passaggi principali.</p><div class="guide-sections"><details class="guide-section" open><summary>1. Configurazione e analisi</summary><p>Seleziona il file Excel dei contratti o crea un modello vuoto, poi scegli la cartella annuale. Le sottocartelle mensili devono chiamarsi da 01 a 12. Imposta, se necessario, il prefisso delle cartelle da escludere.</p><p>Premi Analizza timesheet e segui la barra: prima vengono letti i file, poi verificati i controlli. Il browser può chiedere il permesso di leggere o scrivere.</p><p>Avvia Analizza dalla barra superiore o da Configurazione. Una finestra mostra l’avanzamento e le richieste di accesso. Si chiude automaticamente tre secondi dopo il completamento dell’analisi.</p><p>L’anno viene letto da ogni timesheet e il mese è confrontato con la cartella. Senza un anno atteso esterno non è possibile rilevare un anno errato nel timesheet.</p><p>In Configurazione puoi vedere il nome del file Excel e della cartella selezionati. Il browser non rende disponibile il percorso completo della cartella.</p></details><details class="guide-section"><summary>2. Contratti</summary><p>Cerca per PO, nome o stato e apri un contratto per consultarne i dettagli. Usa la matita per modificarlo oppure crea un nuovo contratto. Salva le modifiche nel file Excel selezionato.</p><p>Nel dettaglio controlla risorse, ore NS e OS, tariffe, costi previsti, budget e FTU. Puoi modificare o aggiungere risorse; ore e tariffe sono salvate in Persone e tariffe PO.</p></details><details class="guide-section"><summary>3. Profili e tariffe</summary><p>Usa ricerca e filtri per trovare persone, profili, contractor, PM e stato. La tabella mostra tariffe e ore disponibili per persona e PO; le schede riassumono i dati visualizzati.</p></details><details class="guide-section"><summary>4. Controllo timesheet</summary><p>Se ci sono modifiche non salvate, conferma prima di lasciare il dettaglio, riaprire un timesheet, avviare una nuova analisi o azzerare i risultati. Annulla per conservare la bozza.</p><p>Le modifiche non salvate nei moduli di contratto e risorsa richiedono conferma prima di uscire. L’esportazione CSV segue i filtri della tabella.</p><p>Dopo l’analisi, apri il dettaglio di un file: la scheda Segnalazioni mostra le anomalie, mentre Dettagli timesheet contiene le informazioni e l’anteprima Excel. I riferimenti alle celle aprono direttamente l’anteprima.</p><p>Nel dettaglio copia il nome PDF suggerito, ricavato dal nome del file Excel, e incollalo nella finestra di salvataggio del browser.</p><p>Dal dettaglio usa Contatta il PM per preparare una bozza modificabile con anomalie in inglese e nome del file. Verifica PM e destinatario prima di aprire il client email.</p><p>Nel dettaglio usa le schede Controlli, Segnalazioni, Anteprima e Storico. Le azioni in alto permettono di salvare i controlli anche senza validazione e stampare solo dopo la validazione salvata.</p><p>In Delivery scegli il mese e un PO oppure un CS: l’altro viene compilato se la corrispondenza è univoca. Inserisci in Configurazione il percorso base annuale per precompilare la posizione dei timesheet del mese, poi indica separatamente la posizione dei PDF. La bozza in inglese non include allegati automatici.</p><p>Se il profilo contiene una seniority riconoscibile dopo un trattino o uno spazio, come PDVS-STD o PDVS Senior, viene mostrata separatamente quando manca un campo seniority distinto.</p><p>Il controllo verifica anche che la persona abbia una sola associazione con PO e CS nell’anagrafica. Se manca o è duplicata, confronta il timesheet con il file dei contratti.</p><p>Nel dettaglio, le segnalazioni spiegano il problema e i controlli mostrano uno stato sintetico. Premi un riferimento di cella per cercarlo nell’anteprima; ◇ indica una formula senza valore salvato.</p><p>Il controllo delle formule considera le colonne da A a J; le colonne successive non generano anomalie formula. Restano attivi i controlli su contratto, ore NS e OS e totali.</p><p>Le ore giornaliere 0, 4,25, 5 e 8,5 sono accettate solo entro il limite della data nel foglio Calendar. I controlli calendario giornaliero e mensile non sono superabili manualmente: correggi il timesheet o il calendario e ripeti l’analisi. Il calendario deve coprire tutte le date del mese, incluse le chiusure a zero ore. Apri Calendario EP dal menu o da Delivery e dal dettaglio timesheet per consultare il mese e il riepilogo annuale. Le festività locali richiedono colonne opzionali Location e Reason nel foglio Calendar.</p><p>Nel dettaglio puoi accettare un’anomalia con un commento, rifiutarla o correggere il timesheet. Quando tutti i controlli sono risolti o accettati, puoi segnare il file come validato e salvare.</p><p>Puoi salvare e validare i controlli accettati con commento. Ore extra non classificabili e duplicati restano esclusi dai costi anche se validati.</p><p>Puoi impostare un controllo anomalo su OK manuale oppure accettarlo con commento. L’esito automatico resta registrato nello storico.</p><p>Nel dettaglio puoi escludere manualmente un file dalla validazione e dai costi indicando un motivo. Il ripristino richiede una nuova analisi; se il file escluso cambia, riesamina la decisione.</p><p>Per i timesheet standard, Stampa PDF dal browser ricostruisce il modulo verticale con intestazione, ore, totali e spazi per le firme. Gli altri modelli usano una tabella generica. Controlla sempre valori e anteprima su una pagina: la ricostruzione può differire da Excel e non aggiunge firme.</p><p>Il PDF riprende i colori del calendario del template vuoto e mantiene le colonne del timesheet validato. Scegli A4 verticale e verifica l’anteprima di stampa.</p><p>Se un controllo automatico non rileva più problemi, una precedente segnalazione anomala non mantiene il timesheet in stato anomalo. Un rifiuto manuale resta registrato.</p><p>I controlli sono salvati in un unico file JSON nella cartella annuale, senza modificare i timesheet. I precedenti file di controllo sono importati e conservati come backup.</p><p>Durante l’analisi, i controlli sono preparati in memoria e salvati insieme. Se l’archivio o un timesheet cambia durante la verifica, ripeti l’analisi.</p><p>Apri lo storico nel dettaglio per vedere le revisioni. Se un file sembra spostato, confronta il percorso proposto e collegalo solo dopo averlo verificato.</p><p>Evita modifiche contemporanee all’archivio da computer diversi e conserva una copia di sicurezza della cartella annuale.</p></details><details class="guide-section"><summary>5. Consumo contratti</summary><p>Seleziona tipo, stato e contratto o PO. Consulta budget, costo stimato, saldo e previsione; scegli un mese o il totale per il consumo per persona.</p><p>Il grafico e la tabella mensile mostrano i costi inclusi. I duplicati e le ore extra senza classificazione NS/OS sono esclusi: controlla le esclusioni prima di usare i totali. Le previsioni dipendono dai dati disponibili.</p></details><details class="guide-section"><summary>6. Registro analisi</summary><p>Consulta le cartelle e i file elaborati, gli avvisi e gli errori dell’ultima analisi. Usa ricerca e filtro per stato per individuare rapidamente un problema. Il registro è in inglese.</p></details><details class="guide-section"><summary>7. Lingua, tema e versioni</summary><p>Cambia lingua e tema nella barra superiore. La campanella mostra il numero di timesheet con anomalie o errori e apre i risultati da verificare. Premi il numero di versione per il registro delle modifiche.</p><p>Usa il pulsante nella barra superiore, a destra della barra laterale, per chiuderla o riaprirla.</p></details></div></section><section id="changelogView" class="box changelog-view hidden"><div class="changelog-actions"><button type="button" id="changelogBack" class="ghost">← Indietro</button><span class="sub">CS-Manager</span></div><div id="changelogContent"><!-- CHANGELOG:APP:START -->
-<article><h3>2.77.0</h3><p>Show how each DISP ID was recorded in Timesheet Review. Keep the original source when its status changes.</p></article>
+<article><h3>2.79.0</h3><p>Delivery · Check report PO and retry a blocked Observer submission through Bridge RC3 using the saved annual folder.</p></article><article><h3>2.78.2</h3><p>Delivery · Suggested report filenames, optional Observer and guided DEV recovery when the Observer role blocks submission.</p></article><article><h3>2.78.1</h3><p>Delivery · Monthly reports now show Bridge errors and pending submissions before a DISP ID is available.</p></article><article><h3>2.78.0</h3><p>Delivery · Drop or select a monthly report or a signed timesheet in its row. Review the destination before saving.</p></article><article><h3>2.77.0</h3><p>Show how each DISP ID was recorded in Timesheet Review. Keep the original source when its status changes.</p></article>
 <article><h3>2.76.0</h3><p>Recover matching DISP requests from the Bridge H2 index during analysis. Preserve manual decisions and offline operation.</p></article>
 <article><h3>2.75.1</h3><p>Keep existing validations and DISP IDs when attendance checks pass. Restore DISP in closed months and retry failed archive reads.</p></article><article><h3>2.75.0</h3><p>Deadlines and signatures in the top bar. One menu for both CSV exports.</p></article><article><h3>2.74.0</h3><p>Delivery · Sezioni separate per TM, QTM e FP. Controlli mensili solo per TM.</p></article><article><h3>2.73.0</h3><p>Bridge 1.28 · Profili DEV e PROD con cartelle e associazioni indipendenti.</p></article><article><h3>2.72.0</h3><p>Bridge Java 1.27 DEV · Generazione PDF e invio in background dopo la conferma in CS-Manager.</p></article><article><h3>2.71.0</h3><p>Associazione persistente con Bridge 1.26 DEV senza codici.</p></article><article><h3>2.70.0</h3><p>Seleziona da uno a tre firmatari nel popup DISP e invia direttamente tramite Bridge 1.25 DEV.</p></article><article><h3>2.69.1</h3><p>Recupero dei PDF firmati DEV dopo la rivalidazione dello stesso timesheet.</p></article><article><h3>2.69.0</h3><p>DISP DEV · Contatti dal master e invio diretto tramite Bridge abilitato.</p></article><article><h3>2.68.0</h3><p>Delivery · Tipo di contratto visibile per ogni PO e nella revisione dell’invio.</p></article><article><h3>2.67.1</h3><p>Delivery · Conferma delle firme e registrazione dell’invio disponibili anche per i PO QTM.</p></article><article><h3>2.67.0</h3><p>Stato del monitor Bridge DEV e ultimo ciclo nella barra superiore.</p></article><article><h3>2.66.1</h3><p>Delivery · Nomi indicati nelle firme PDF DISP disponibili anche senza Bridge.</p></article><article><h3>2.66.0</h3><p>Delivery · Firmatari DISP per report e timesheet. Le firme nel PDF sono indicate separatamente quando mancano i dati DISP.</p></article><article><h3>2.65.0</h3><p>Ore e costi nel dettaglio PO. Due cartelle condivise nella mail al Financial Officer.</p></article><article><h3>2.64.0</h3><p>Delivery · Filtri per stato, dettaglio per PO, anteprima unica della mail e registrazione separata.</p></article><article><h3>2.63.0</h3><p>Delivery · PDF firmati, importazione e conferme direttamente per PO. Verifiche TM disponibili su richiesta.</p></article><article><h3>2.62.0</h3><p>Delivery · Firma del Monthly Activity Report in Bridge, download manuale e importazione del PDF firmato.</p></article><article><h3>2.61.0</h3><p>Create DISP · Apertura diretta del timesheet in coda nel Bridge DEV, con anteprima e conferma manuale.</p></article><article><h3>2.60.0</h3><p>Delivery · Percorsi completi dal Bridge e elenco puntato nella mail al Financial Officer.</p></article><article><h3>2.59.1</h3><p>Delivery · Bozza email automatica e manuale anche senza percorso Drive configurato.</p></article><article><h3>2.59.0</h3><p>Delivery · Monthly Activity Report per PO, PDF da firmare e conferma automatica DEV o manuale.</p></article><article><h3>2.58.0</h3><p>Delivery automatically matches completed DEV requests to signed timesheets. Manual confirmation, revocation and email dispatch remain available.</p></article><article><h3>2.57.0</h3><p>Delivery marks complete POs and prepares a Financial Officer email draft. Sending and recording the delivery remain manual.</p></article><article><h3>2.56.0</h3><p>Delivery groups timesheets and Monthly Activity Reports by PO and shows DISP status alongside local PDF signature checks.</p></article><article><h3>2.55.2</h3><p>Print PDF previews the A4 print layout with the same grid, day colours, totals and signature boxes.</p></article><article><h3>2.55.1</h3><p>Checks opens on Needs review even when no checks are pending. Select All to see every check.</p></article><article><h3>2.55.0</h3><p>Track DISP statuses manually or import DEV updates from the optional Bridge.</p></article><article><h3>2.54.1</h3><p>Keep the original PDF layout when an empty row separates day 31 from the totals.</p></article><article><h3>2.54.0</h3><p>Save confirmed DEV requests in annual controls and show them in Review and Delivery.</p></article><article><h3>2.53.1</h3><p>Open timesheet details from the person or file name in the first column.</p></article><article><h3>2.53.0</h3><p>Choose automatic DISP or manual PDF after validation. Display the DEV ID in the timesheet.</p></article><article><h3>2.52.0</h3><p>DISP Bridge 1.8 · DEV</p></article><article><h3>2.51.2</h3><p>Validation status and DISP availability</p></article><article><h3>2.51.1</h3><p>Manual PDF and DISP shortcuts · Stable demo startup</p></article><article><h3>2.51.0</h3><p>DISP Bridge · DEV</p></article><article><h3>2.50.0</h3><p>Open consumption details from the PO number and see contract FTU in the portfolio.</p></article><article><h3>2.49.1</h3><p>Align consumption filters and use a compact star toggle.</p></article><article><h3>2.49.0</h3><p>Filter contract consumption by CS reference or starred contracts.</p></article><article><h3>2.48.0</h3><p>Show signed report status and ITS20 timing in Delivery readiness.</p></article><article><h3>2.47.0</h3><p>Read and edit resource allocations in the central roster.</p></article><article><h3>2.46.0</h3><p>Start analysis when the configured workbook and annual folder are ready.</p></article><article><h3>2.45.0</h3><p>Monthly delivery lists mark contracts with a recorded send.</p></article><article><h3>2.44.0</h3><p>Drop an activity CSV into the timesheet generator and see import errors by line.</p></article><article><h3>2.43.1</h3><p>Contract consumption calculates remaining funds and hours from included timesheets.</p></article><article><h3>2.43.0</h3><p>Track total contract budget, monthly cumulative consumption and individual remaining NS and OS hours.</p></article><article><h3>2.42.0</h3><p>Delivery uses workbook defaults, the selected PDF folder and a signed Monthly Activity Report.</p></article><article><h3>2.41.3</h3><p>Team attendance has a simplified timesheet download form with assignment details filled from the roster.</p></article><article><h3>2.41.2</h3><p>The manager workspace uses the calendar background and displays the local processing notice above Preferences.</p></article><article><h3>2.41.1</h3><p>Non-working days allow any task text when hours are zero.</p></article><article><h3>2.41.0</h3><p>Monthly checks compare timesheets with team availability and flag tasks on days off.</p></article><article><h3>2.40.0</h3><p>Choose English, Italian or French in PM review and save decisions from an aligned form.</p></article><article><h3>2.39.1</h3><p>Recover daily hours from the verified worksheet for earlier PM packages.</p></article><article><h3>2.39.0</h3><p>Review the monthly calendar alongside the source worksheet below PM checks.</p></article><article><h3>2.38.0</h3><p>Review checks alongside the verified Excel timesheet in the PM workspace.</p></article><article><h3>2.37.2</h3><p>Match the PM review header and background to the team workspace.</p></article><article><h3>2.37.1</h3><p>Align absence entry fields and adapt the form to smaller screens.</p></article><article><h3>2.37.0</h3><p>Keep annual controls, PM reviews and team attendance under CS-Manager-config.</p></article><article><h3>2.36.0</h3><p>Dedicated team timesheet panel, compact header and collapsible availability report.</p></article><article><h3>2.35.0</h3><p>Publish the team roster and EP working calendar together in the shared attendance folder.</p></article><article><h3>2.34.0</h3><p>Team calendar highlights short Fridays, EP closures, plenary sessions and local holidays.</p></article><article><h3>2.33.1</h3><p>Automatically read team rosters and working calendars from the annual folder.</p></article><article><h3>2.33.0</h3><p>Shared team attendance, monthly availability, roster export and self-service timesheets.</p></article><article><h3>2.32.0</h3><p>Generate completed timesheets from activity CSVs with editable daily work locations.</p></article><article><h3>2.31.0</h3><p>PDF preparation uses the roster calendar colours and preserves the original Standard or V2 hour categories.</p></article><article><h3>2.30.2</h3><p>Responsive portfolio amounts, adjacent collection and validation panels, recent monthly costs and a dated toolbar. Month filters show validation and closure status.</p></article><article><h3>2.30.1</h3><p>Delivery records DISP and sent confirmations directly, with progress shown on the button.</p></article><article><h3>2.30.0</h3><p>Portfolio validation donut, annual FA budget progress and reviewer name in the top bar.</p></article><article><h3>2.29.0</h3><p>Optional blue EP theme with the Flag logo and sidebar release number.</p></article><article><h3>2.28.0</h3><p>Aligned roster actions, monthly timesheet reminders and a separator before the year in downloaded filenames.</p></article><article><h3>2.27.0</h3><p>Download calendar-aware blank timesheets from the roster comparison.</p></article><article><h3>2.26.5</h3><p>Recognize labelled timesheet headers with hyphenated contract references.</p></article><article><h3>2.26.4</h3><p>Keep timesheet months visible when archive verification fails.</p></article><article><h3>2.26.3</h3><p>Recover from stale file snapshots while saving the annual archive.</p></article><article><h3>2.26.2</h3><p>Show missing delivery confirmation fields.</p></article>
 <article><h3>2.26.1</h3><p>Aligned PM review actions above the results table.</p></article>
@@ -1848,13 +1883,14 @@ async function dispAuthorization(root,row=null){
   throw Error(dispText('Verifica associazione, invio diretto e cartella annuale nel Bridge 1.28.','Check pairing, direct sending and year folder in Bridge 1.28.','Vérifiez l’association, l’envoi direct et le dossier annuel dans Bridge 1.28.'));
  }
  const page=row?await prepareJavaPage(row,dev):{};
- return async(kind,job,people=null)=>{
+ return async(kind,job,people=null,retryAt='')=>{
+  if(retryAt&&signal.marRetry!==true)throw Error(dispText('Avvia il monitor Bridge 3.0 RC3.','Start Bridge 3.0 RC3 monitoring.','Démarrez le moniteur Bridge 3.0 RC3.'));
   const digest=await workbookHash(null,new TextEncoder().encode(JSON.stringify(job)));
   await verifyDispFolder(root,config);if(job.environment!==config.env)throw Error("DISP environment changed");
-  const data={kind,id:job.id,environment:config.env,folderId:config.folderId,confirmProduction:config.env==="PROD",session,epoch:signal.epoch,at:new Date().toISOString(),digest,people,...page};
+  const data={kind,id:job.id,environment:config.env,folderId:config.folderId,confirmProduction:config.env==="PROD",session,epoch:signal.epoch,at:new Date().toISOString(),digest,people,...page,...(kind==='MAR'?{checkedPO:job.target.po}:{}),...(retryAt?{retryAt}:{})};
   const tag=Array.from(new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,new TextEncoder().encode(JSON.stringify(data)))),n=>n.toString(16).padStart(2,'0')).join('');
   const dir=await dev.getDirectoryHandle('java-send',{create:true});
-  await marWrite(dir,kind+'-'+job.id+'.json',new TextEncoder().encode(JSON.stringify({payload:JSON.stringify(data),tag})));
+  await marWrite(dir,kind+'-'+job.id+(retryAt?'-retry':'')+'.json',new TextEncoder().encode(JSON.stringify({payload:JSON.stringify(data),tag})));
  };
 }
 async function loadMaster(file,bytes){let w=await workbook(file,bytes);const fo=$('#mailRecipient');if(fo.dataset.deliveryKey!==undefined)fo.value=fo.dataset.masterDefault||'';delete fo.dataset.deliveryKey;await loadDeliveryConfig(w);fo.dataset.masterDefault=fo.value;faData=await readFaMaster(w);let contractSheet=w.sheets.find(s=>s.name==='Contracts');if(!contractSheet)throw Error('Foglio Contracts non trovato');contractDetails=[];contractDate1904=w.date1904;if(contractSheet){let c=await w.read(contractSheet);let required=['CS','PO','VALID_FROM','VALID_TO','FTU','Owner','BUDGET','Available','TYPE','Status','TITLE'];if(required.some((name,i)=>txt(c.get(0,i)).toLowerCase()!==name.toLowerCase()))throw Error('Intestazioni Contracts non valide');for(let i=1;i<10000;i++){let ref=txt(c.get(i,0)),po=txt(c.get(i,1));if(!ref&&!po)continue;contractDetails.push({dispFO:dispMasterCell(c,i,"Financial Officer Email"),dispHoS:dispMasterCell(c,i,"HoS Username"),dispObserver:dispMasterCell(c,i,"Observer Username"),sheetRow:i+1,formulaCols:Array.from({length:11},(_,j)=>c.hasFormula(i,j)?j:-1).filter(j=>j>=0),ref,po,from:txt(c.get(i,2)),to:txt(c.get(i,3)),ftu:txt(c.get(i,4)),owner:txt(c.get(i,5)),budget:number(c.get(i,6)),available:number(c.get(i,7)),type:txt(c.get(i,8)),status:txt(c.get(i,9)),title:txt(c.get(i,10))})}}const uniquePoRefs=new Map();
@@ -6109,7 +6145,7 @@ async function marWrite(dir,name,bytes){
  }catch(e){await out.abort().catch(()=>{});throw e}
  if(await workbookHash(await handle.getFile())!==await workbookHash(null,bytes))throw Error('PDF / JSON — '+name);
 }
-async function stageMar(root,mm,g,file){
+async function stageMar(root,mm,g,file,current=()=>true){
  if(globalThis.dispRuntime)await verifyDispFolder(root,dispRuntime);
  const t=dispText;
  if(!/^(0[1-9]|1[0-2])$/.test(mm)||![g.ref,g.po].every(x=>x.trim()&&!/[\x00-\x1f◇]/.test(x))||/^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/i.test(g.po.trim())||deliveryCode(g.ref).length+deliveryCode(g.po).length>=158)throw Error('CS / PO / MM');
@@ -6121,6 +6157,7 @@ async function stageMar(root,mm,g,file){
  const dev=await (await root.getDirectoryHandle('disp',{create:true})).getDirectoryHandle((globalThis.dispRuntime?.area||'dev'),{create:true});
  if(await receiptJson(dev,'report-results',id)||await receiptJson(dev,'report-claims',id))throw Error(t('Verifica la pratica già presente in DISP.','Check existing DISP request.','Vérifiez la demande DISP existante.'));
  const pdf=await (await root.getDirectoryHandle(mm)).getDirectoryHandle('pdf',{create:true});
+ if(!current())return;
  await marWrite(pdf,filename,bytes);
  const pending=await dev.getDirectoryHandle('report-pending',{create:true});
  await marWrite(pending,id+'.json',new TextEncoder().encode(JSON.stringify({id,environment:(globalThis.dispRuntime?.env||'DEV'),filename,target,sourceHash})));
@@ -6175,44 +6212,186 @@ async function importMar(root,mm,g,file,current){
  await marWrite(dest,name,bytes);
  if(current())clearFinanceDraft();
 }
-async function marAction(button){
+
+let dlUploadBusy=false;
+function dlDropControl(r,i,sent){
+ if(sent)return '';
+ const sheet=i>0;
+ if(sheet&&(!r.source||r.pending||r.proof||r.manualSheet||!(r.pdf.state==='missing'||(r.pdf.state==='review'&&r.pdf.name&&r.pdf.name.toLowerCase()!==r.name.toLowerCase()))))return '';
+ if(!sheet&&(r.manualMar||r.proof||r.choice||(!r.canAdd&&!r.canImport)))return '';
+ const kind=sheet?'sheet':r.canAdd&&r.canImport?'both':r.canAdd?'add':'import';
+ const t=dispText;
+ const label=kind==='both'?t('Trascina o scegli un PDF','Drop or choose a PDF','Déposez ou sélectionnez un PDF'):kind==='add'?t('Trascina o scegli il PDF da firmare','Drop or choose an unsigned PDF','Déposez ou sélectionnez le PDF à signer'):t('Trascina o scegli il PDF firmato','Drop or choose a signed PDF','Déposez ou sélectionnez le PDF signé');
+ const hint=sheet?'':r.observerBlocked?t('Solo se hai già firmato il report. Per inviarlo, usa il Bridge qui sotto.','Only if already signed. To send it, use Bridge below.','Uniquement si déjà signé. Pour l’envoyer, utilisez le Bridge ci-dessous.'):kind==='both'?t('Da firmare o firmato. Il nome viene assegnato automaticamente.','Unsigned or signed. We name the copy for you.','Signé ou à signer. La copie est renommée automatiquement.'):t('Nome automatico. Il file originale resta invariato.','Automatic naming. Your original stays unchanged.','Nom automatique. Votre original reste inchangé.');
+ return '<button type="button" class="dl-drop" data-upload="'+kind+'" data-sheet-index="'+i+'" aria-label="'+esc(label+' · '+r.title+' '+hint)+'"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>'+label+'</button>'+(hint?'<small>'+hint+'</small>':'')+'<small class="dl-drop-note" role="alert"></small>';
+}
+async function dlRoute(file,kind){
+ const t=dispText;
+ if(!file?.size||!/[.]pdf$/i.test(file.name)||file.size>24*1024*1024)throw Error(t('Scegli un solo PDF fino a 24 MiB.','Choose one PDF up to 24 MiB.','Sélectionnez un seul PDF de 24 Mio maximum.'));
+ if(kind!=='both')return kind;
+ const sig=await inspectPdfSignatures(new Uint8Array(await file.arrayBuffer()));
+ if(sig.status==='detected')return 'import';
+ if(sig.status==='none')return 'add';
+ throw Error(t('Firma non verificabile. Controlla il PDF.','Cannot determine signature status. Check the PDF.','Signature indéterminée. Vérifiez le PDF.'));
+}
+async function reportPOs(file){
+ const found=new Set();
+ try{
+  const lib=PDFLib,doc=await lib.PDFDocument.load(new Uint8Array(await file.arrayBuffer()),{updateMetadata:false});
+  let budget=4194304;
+  for(const page of doc.getPages()){
+   const c=page.node.Contents(),streams=c instanceof lib.PDFArray?c.asArray().map(x=>doc.context.lookup(x)):[c];
+   for(const stream of streams){
+    if(!(stream instanceof lib.PDFRawStream))continue;
+    const raw=lib.decodePDFRawStream(stream).decode();
+    if((budget-=raw.length)<0)return [...found];
+    const ops=new TextDecoder('latin1').decode(raw);
+    for(const block of ops.matchAll(/\bBT\b([\s\S]*?)\bET\b/g)){
+     let line='';
+     for(const m of block[1].matchAll(/\(((?:\\.|[^()\\])*)\)|<([0-9a-fA-F]+)>/g)){
+      const part=m[2]?lib.PDFHexString.of(m[2]).decodeText():lib.PDFString.of(m[1]).decodeText();
+      line+=part.replace(/\x00/g,'');
+     }
+     for(const hit of line.matchAll(/(?:^|[^a-z])P\.?\s*O\.?\s*(?:(?:number|no\.?|n°)\s*)?[:#-]?\s*(\d{4,16})(?!\d)/gi))found.add(hit[1]);
+    }
+   }
+  }
+ }catch{}
+ return [...found];
+}
+const reportPOCache=new Map();
+async function wrongReportPO(file,hash,po){
+ if(!file||!hash)return '';
+ if(!reportPOCache.has(hash)){
+  if(reportPOCache.size>=64)reportPOCache.clear();
+  reportPOCache.set(hash,await reportPOs(file));
+ }
+ const ids=reportPOCache.get(hash);
+ return ids.some(id=>id!==String(po).trim())?ids.join(', '):'';
+}
+async function checkReportPO(file,po){
+ const t=dispText,ids=await reportPOs(file),expected=String(po).trim();
+ if(ids.some(id=>id!==expected))throw Error(t('PO nel PDF','PO in PDF','PO dans le PDF')+' '+ids.join(', ')+' · '+t('PO selezionato','Selected PO','PO sélectionné')+' '+expected+'. '+t('Scegli il report corretto.','Choose the correct report.','Choisissez le bon rapport.'));
+ if(!ids.length&&prompt(t('PO non leggibile. Verifica il PDF e digita il PO riportato nel documento.','PO unreadable. Check the PDF and enter the PO printed on the report.','PO illisible. Vérifiez le PDF et saisissez le PO du document.')+'\n'+file.name)?.trim()!==expected)throw Error(t('PO non confermato.','PO not confirmed.','PO non confirmé.'));
+}
+function checkReportName(name,canonical,month,g){
+ const t=dispText;
+ if(/-validated(?:-signed)?[.]pdf$/i.test(name)||/^timesheet\b/i.test(name))throw Error(t('Scegli il report mensile.','Choose the monthly report. This file looks like a timesheet.','Sélectionnez le rapport mensuel.'));
+ const period=name.match(/(?:^|[^0-9])(20\d\d)[-_](0[1-9]|1[0-2])(?=\D|$)/);
+ const po=name.match(/(?:^|[ _-])PO[-_ ]*(\d+)(?!\d)/i);
+ const cs=name.match(/ - CS-(.+?)_PO-/i);
+ if((period&&period[1]+'-'+period[2]!==month)||(po&&po[1]!==String(g.po).trim())||(cs&&cs[1].toLowerCase()!==deliveryCode(g.ref).toLowerCase()))
+ throw Error(t('Controlla mese, contratto e PO. Destinazione prevista','Check the month, contract and PO. Expected destination','Vérifiez le mois, le contrat et le PO. Destination prévue')+' · '+canonical);
+}
+async function dlUpload(b,files){
+ if(dlUploadBusy||pdfTrackingBusy||financialTrackingBusy||deliveryKind!=='TM'||!b.isConnected)return;
+ const t=dispText,out=$('#poFiles'),key=b.closest('[data-po-key]').dataset.poKey,month=$('#mailMonth').value,root=savedDirectoryHandle,profile=globalThis.dispRuntime;
+ const current=()=>b.isConnected&&activeAppPage==='delivery'&&deliveryKind==='TM'&&root===savedDirectoryHandle&&month===$('#mailMonth').value&&globalThis.dispRuntime===profile&&out.cards?.has(key)&&!out.cards.get(key).plan.sent;
+ const note=b.parentElement.querySelector('.dl-drop-note');note.textContent='';
+ dlUploadBusy=true;b.disabled=true;b.setAttribute('aria-busy','true');
+ try{
+  if(!files){
+   const f=await new Promise((resolve,reject)=>{
+    const picker=document.createElement('input');picker.type='file';picker.accept='.pdf,application/pdf';
+    picker.onchange=()=>resolve(picker.files[0]);picker.oncancel=()=>resolve(null);picker.click();
+   });
+   if(!f)return;
+   files=[f];
+  }
+  if(files.length!==1)throw Error(t('Trascina un solo PDF alla volta.','Drop one PDF at a time.','Déposez un seul PDF à la fois.'));
+  const f=files[0],route=await dlRoute(f,b.dataset.upload);
+  if(!current())return;
+  const card=out.cards.get(key);
+  if(route==='sheet'){
+   if(/^Monthly Activity Report - /i.test(f.name))throw Error(t('Scegli il timesheet firmato.','Choose the signed timesheet.','Sélectionnez la feuille de temps signée.'));
+   return await sheetAction(b,f);
+  }
+  const canonical=marName(root,month.slice(5),card.g);
+  checkReportName(f.name,canonical,month,card.g);
+  await checkReportPO(f,card.g.po);if(!current())return;
+  if(route==='add'&&!confirm([t('Preparare il report da firmare?','Prepare this report for signing?','Préparer ce rapport pour signature ?'),f.name,month+' · PO '+card.g.po+' · '+card.g.ref,t('Salva una copia come','Save a copy as','Enregistrer une copie sous'),month.slice(5)+'/pdf/'+canonical].join('\n')))return;
+  if(current())await marAction(b,f,route);
+ }catch(e){if(e.name!=='AbortError')note.textContent=e.message}
+ finally{dlUploadBusy=false;b.disabled=false;b.removeAttribute('aria-busy')}
+}
+function dlDrag(e){
+ const row=e.target.closest('tr'),b=row?.querySelector('[data-upload]');
+ if(e.type==='dragleave'&&row?.contains(e.relatedTarget))return;
+ if(e.type!=='dragleave'&&!Array.from(e.dataTransfer?.types||[]).includes('Files')&&!e.dataTransfer?.files?.length)return;
+ if(e.type!=='dragleave')e.preventDefault();
+ for(const el of $('#poFiles').querySelectorAll('.dl-target,.is-over'))el.classList.remove('dl-target','is-over');
+ const ok=b&&!b.disabled&&!dlUploadBusy&&!pdfTrackingBusy&&!financialTrackingBusy;
+ if(e.type==='drop'){if(ok)void dlUpload(b,Array.from(e.dataTransfer.files));return}
+ if(e.type==='dragleave')return;
+ e.dataTransfer.dropEffect=ok?'copy':'none';
+ if(ok){row.classList.add('dl-target');b.classList.add('is-over')}
+}
+function marNames(r){
+ const t=dispText;
+ if(!r.canonical)return '';
+ return '<details class="mar-names"><summary>'+t('Nomi automatici','Automatic filenames','Noms automatiques')+'</summary><b>'+t('Da firmare','Unsigned','À signer')+'</b><span>'+esc(r.canonical)+'</span><b>'+t('Firmato','Signed','Signé')+'</b><span>'+esc(signedFilename(r.canonical))+'</span></details>';
+}
+function dlDocument(r,i,sent,file){
+ const icon=i?'M5 3h14v18H5zM5 9h14m-9 0v12M5 15h14':'M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h6';
+ return '<div class="dl-doc"><span class="dl-symbol"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="'+icon+'"/></svg></span><div><strong>'+esc(r.title)+'</strong>'+(r.pdf.name||r.queued?'<small class="dl-file" title="'+file+'">'+file+'</small>':'')+(r.pending?'<small>'+dispText('Validazione richiesta','Validation required','Validation requise')+'</small>':'')+(!i&&!sent&&!r.proof&&!r.manualMar?marNames(r):'')+dlDropControl(r,i,sent)+'</div></div>';
+}
+
+async function marAction(button,dropped,mode=button.dataset.mar){
  if(deliveryKind!=='TM')return;
  const root=savedDirectoryHandle,month=$('#mailMonth').value,mm=month.slice(5),[po,ref]=JSON.parse(button.closest('[data-po-key]').dataset.poKey),g={po,ref},t=dispText;
  const selectedPO=$('#mailPO').value,selectedCS=$('#mailCS').value;
- const current=()=>root===savedDirectoryHandle&&month===$('#mailMonth').value&&selectedPO===$('#mailPO').value&&selectedCS===$('#mailCS').value&&activeAppPage==='delivery';
+ const current=()=>deliveryKind==='TM'&&root===savedDirectoryHandle&&month===$('#mailMonth').value&&selectedPO===$('#mailPO').value&&selectedCS===$('#mailCS').value&&activeAppPage==='delivery';
  button.disabled=true;
  try{
-  if(button.dataset.mar==='download'){
+  if(mode==='download'){
    await downloadMar(root,mm,g,current);
-  }else if(button.dataset.mar==='import'){
-   const [handle]=await window.showOpenFilePicker({types:[{description:'Signed Monthly Activity Report',accept:{'application/pdf':['.pdf']}}]});
+  }else if(mode==='import'){
+   const [handle]=dropped?[]:await window.showOpenFilePicker({types:[{description:'Signed Monthly Activity Report',accept:{'application/pdf':['.pdf']}}]});
    if(!current())return;
-   await importMar(root,mm,g,await handle.getFile(),current);
-  }else if(button.dataset.mar==='direct'){
+   await importMar(root,mm,g,dropped||await handle.getFile(),current);
+  }else if(mode==='direct'||mode==='retry'){
    if(typeof demoExpanded!=='undefined'&&demoExpanded)throw Error('DEMO');
-   const {hos,observer}=dispContacts(po,ref);
+   const retry=mode==='retry',contacts=dispContacts(po,ref),hos=contacts.hos,observer=retry?'':button.closest('.mar-actions')?.querySelector('[data-mar-observer]')?.checked?contacts.observer:'';
    if(!/^[-a-z0-9._]{1,80}$/i.test(hos)||observer&&(!/^[-a-z0-9._]{1,80}$/i.test(observer)||observer.toLowerCase()===hos.toLowerCase()))throw Error('Check HoS Username / Observer Username');
    const dev=await deliveryRead(root,['disp',(globalThis.dispRuntime?.area||'dev')]),id=await marId(mm,g);
    const job=await pendingMar(root,dev,mm,g,id);
    if(!job||!current())return;
-   if(!confirm(['DISP '+(globalThis.dispRuntime?.env||'DEV')+' · '+t('Crea e invia','Create and send','Créer et envoyer'),job.filename,'HoS · '+hos,'Observer · '+(observer||'—')].join('\n')))return;
+   const env=globalThis.dispRuntime?.env||'DEV',problem=await receiptJson(dev,'java-errors','MAR-'+id);
+   if(await receiptJson(dev,'report-results',id)||await receiptJson(dev,'report-claims',id)||await receiptJson(dev,'java-send','MAR-'+id+'-retry')||
+     (retry?(!problem?.at||problem.id!==id||problem.message!=='Verifica il ruolo Observer nel profilo '+env):problem||await receiptJson(dev,'java-send','MAR-'+id)))throw Error(t('Aggiorna e verifica DISP.','Refresh and check DISP.','Actualisez et vérifiez DISP.'));
+   await checkReportPO(job.file,po);if(!current())return;
+   if(retry){
+    const first=await receiptJson(dev,'java-send','MAR-'+id);
+    if(first?.payload&&JSON.parse(first.payload).people?.hos!==hos)throw Error(t('HoS cambiato. Verifica il master.','HoS changed. Check the master.','HoS modifié. Vérifiez le fichier maître.'));
+   }
+   if(!confirm(['DISP '+env+' · '+t('Crea e invia','Create and send','Créer et envoyer'),job.filename,'HoS · '+hos,'Observer · '+(observer||'—')].join('\n')))return;
    const authorize=await dispAuthorization(root);
-   if(current()){await authorize('MAR',job.request,{hos,observer});$('#poActionStatus').textContent=t('Invio richiesto. Attendi l’ID DISP.','Send requested. Waiting for DISP ID.','Envoi demandé. En attente de l’identifiant DISP.')}
- }else if(button.dataset.mar==='add'){
-   const [handle]=await window.showOpenFilePicker({types:[{description:'Monthly Activity Report',accept:{'application/pdf':['.pdf']}}]});
+   if(current()){await authorize('MAR',job.request,{hos,observer},retry?problem.at:'');$('#poActionStatus').textContent=t('Invio richiesto. Attendi l’ID DISP.','Send requested. Waiting for DISP ID.','Envoi demandé. En attente de l’identifiant DISP.')}
+ }else if(mode==='add'){
+   const [handle]=dropped?[]:await window.showOpenFilePicker({types:[{description:'Monthly Activity Report',accept:{'application/pdf':['.pdf']}}]});
    if(!current())return;
    if(root.requestPermission&&await root.requestPermission({mode:'readwrite'})!=='granted')throw Error(t('Accedi in scrittura alla cartella annuale.','Allow write access to the year folder.','Autorisez l’écriture dans le dossier annuel.'));
    if(!current())return;
-   await stageMar(root,mm,g,await handle.getFile());
+   await stageMar(root,mm,g,dropped||await handle.getFile(),current);
   }else{
    const key=button.dataset.choice;
-   if(button.dataset.mar==='confirm')marChoices(root).set(key,true);
+   if(mode==='confirm')marChoices(root).set(key,true);
    else marChoices(root).delete(key);
    clearFinanceDraft();
   }
   if(current())await refreshPoDelivery(true);
- }catch(e){if(current()&&e.name!=='AbortError'){$('#poFilesNote').textContent=e.message;$('#poActionStatus').textContent=e.message}}
+ }catch(e){if(current()&&e.name!=='AbortError'){if(dropped)throw e;const note=button.closest('.mar-guide')?.querySelector('[role=alert]');if(note)note.textContent=e.message;$('#poFilesNote').textContent=e.message;$('#poActionStatus').textContent=e.message}}
  finally{button.disabled=false}
+}
+function observerGuide(r){
+ const t=dispText;
+ if(!r.observerBlocked||!r.queued||!/^[a-f0-9]{64}$/.test(r.jobId))return '';
+ const env=globalThis.dispRuntime?.env||'DEV';
+ const title=t('Invio bloccato · Observer non configurato','Submission blocked · Observer not configured','Envoi bloqué · Observateur non configuré');
+ const msg=r.recoveryHoS?t('Il Bridge userà il PDF salvato e invierà solo a HoS','Bridge will use the saved PDF and send only to HoS','Le Bridge utilisera le PDF enregistré et enverra uniquement au HoS')+' · '+esc(r.recoveryHoS):t('Verifica lo username HoS nel master.','Check the HoS username in the master.','Vérifiez le HoS dans le fichier maître.');
+ const retry=r.recoveryHoS?'<button type="button" class="mar-open" data-mar="retry">'+t('Invia senza Observer','Send without Observer','Envoyer sans observateur')+' · '+esc(env)+'</button>':'';
+ const manual=env==='DEV'?'<a href="http://127.0.0.1:17843/#report='+r.jobId+'" target="_blank" rel="noopener noreferrer">'+t('Apri report in DEV','Open report in DEV','Ouvrir en DEV')+' ↗</a>':'';
+ return '<tr><td colspan="4"><div class="mar-guide"><div><b>'+title+'</b>'+msg+'<small>Bridge 3.0 RC3 · '+t('Conferma prima di inviare','Review before sending','Confirmez avant envoi')+'</small><small role="alert" class="dl-drop-note"></small></div><div class="mar-actions">'+retry+'<details><summary>'+t('Procedura manuale','Manual workflow','Procédure manuelle')+'</summary>'+manual+'<button type="button" class="ghost" data-mar="download">'+t('Scarica originale','Download original','Télécharger l’original')+'</button></details></div></div></td></tr>';
 }
 function marControls(row){
  const t=dispText,btn=(action,label)=>'<button type="button" class="ghost" data-mar="'+action+'" data-choice="'+esc(row.choice||'')+'">'+label+'</button>';
@@ -6220,13 +6399,19 @@ function marControls(row){
  if(row.proof)return '';
  if(row.choice)return btn('confirm',t('Conferma firma','Confirm signature','Confirmer la signature'));
  const controls=[];
+ if(row.wrongPO)return '<small role="alert">'+esc(row.marIssue)+' · '+t('Verifica il report prima di proseguire.','Check the report before continuing.','Vérifiez le rapport avant de continuer.')+'</small>';
+ if(row.observerBlocked)return '';
+ if(row.marIssue||row.queued&&(row.marError||row.submitted)){
+  const note=row.marError?t('Controlla DISP Management → Coda e verifiche. Non reinviare.','Check DISP Management → Coda e verifiche. Do not resend.','Vérifiez DISP Management → Coda e verifiche. Ne renvoyez pas.'):t('Attendi l’ID DISP. Aggiorna la Delivery.','Waiting for the DISP ID. Refresh Delivery.','En attente de l’identifiant DISP. Actualisez Delivery.');
+  return '<small role="status">'+esc([row.marIssue,note].filter(Boolean).join(' · '))+'</small>';
+ }
  if(row.queued&&/^[a-f0-9]{64}$/.test(row.jobId)){
+  if(row.marHoS&&row.marObserver)controls.push('<label><input type="checkbox" data-mar-observer checked>Observer · '+esc(row.marObserver)+'</label>');
   if(row.marHoS)controls.push(btn('direct',t('Invia in '+(globalThis.dispRuntime?.env||'DEV')+'','Send in '+(globalThis.dispRuntime?.env||'DEV')+'','Envoyer en '+(globalThis.dispRuntime?.env||'DEV')+'')+' · '+esc(row.marHoS)));
   controls.push('<a class="mar-open" href="http://127.0.0.1:17843/#report='+row.jobId+'" target="_blank" rel="noopener noreferrer">'+t('Fai firmare nel Bridge '+(globalThis.dispRuntime?.env||'DEV')+' ↗','Open report in '+(globalThis.dispRuntime?.env||'DEV')+' Bridge ↗','Ouvrir dans le Bridge '+(globalThis.dispRuntime?.env||'DEV')+' ↗')+'</a>');
   controls.push(btn('download',t('Scarica PDF da firmare','Download unsigned PDF','Télécharger le PDF à signer')));
   controls.push('<a href="'+(globalThis.dispRuntime?.base||'https://dispdv.in.ep.europa.eu/disp')+'/signatures" target="_blank" rel="noopener noreferrer">'+t('Portale DISP '+(globalThis.dispRuntime?.env||'DEV')+' ↗','DISP '+(globalThis.dispRuntime?.env||'DEV')+' portal ↗','Portail DISP '+(globalThis.dispRuntime?.env||'DEV')+' ↗')+'</a>');
- }else if(row.canAdd)controls.push(btn('add',t('Aggiungi PDF da firmare','Add PDF to sign','Ajouter le PDF à signer')));
- if(row.canImport)controls.push(btn('import',t('Importa report firmato','Import signed report','Importer le rapport signé')));
+ }
  if(row.queued)controls.push('<small>'+t('Per la firma manuale, scarica il PDF e caricalo nel portale. Verifica prima che la richiesta non esista già.','For manual signing, download the PDF and upload it in the portal. Check for an existing request first.','Pour la signature manuelle, téléchargez le PDF puis déposez-le sur le portail. Vérifiez les demandes existantes.')+'</small>');
  return controls.length?'<div class="mar-actions">'+controls.join('')+'</div>':'';
 }
@@ -6375,22 +6560,40 @@ async function deliveryRows(g,ctx){
  const resolve=(names,hash)=>deliveryPdf(files,names,hash,cache);
  const pdf=await resolve(deliveryCandidates(filename),mar?.signed?.hash);
  const canonical=marName(root,mm,g);
+ let wrongPO='';
+ if(pdf.state==='ready'&&pdf.handle){
+  try{wrongPO=await wrongReportPO(await pdf.handle.getFile(),pdf.hash,g.po)}
+  catch{pdf.state='unknown'}
+  if(wrongPO){pdf.state='review';marError=true}
+ }
  const choice=pdf.state==='ready'?JSON.stringify([month,g.po,g.ref,pdf.name,pdf.hash]):'';
  const manualMar=!!(choice&&marChoices(root).has(choice));
  const proof=!manualMar&&!marError&&marProof(mar,pdf,path,canonical)?{mm,po:g.po,ref:g.ref,dispId:mar.dispId,path}:null;
- let queued='',jobId='',canAdd=!mar&&!marError&&pdf.state==='missing';
+ let marIssue='',submitted=false,queued='',jobId='',canAdd=!mar&&!marError&&pdf.state==='missing';
  const canImport=pdf.state==='missing'||(pdf.state==='review'&&pdf.name&&pdf.name.toLowerCase()===canonical.toLowerCase());
  if(canAdd&&dev)try{
   const id=await marId(mm,g),claim=await receiptJson(dev,'report-claims',id);
-  if(claim){canAdd=false;marError=true}
-  else if(await pendingMar(root,dev,mm,g,id)){
+  if(claim){canAdd=false;marError=true;marIssue=tr('Creazione avviata senza ID. Verifica DISP prima di riprovare.','Creation started without an ID. Check DISP before retrying.','Création lancée sans identifiant. Vérifiez DISP avant de réessayer.')}
+  else {
+   const pending=await pendingMar(root,dev,mm,g,id);
+   if(pending){
+   if(pending.file)wrongPO=await wrongReportPO(pending.file,pending.request.sourceHash,g.po);
    queued=mm+'/pdf/'+canonical;jobId=id;canAdd=false;
    const problem=await receiptJson(dev,'java-errors','MAR-'+id);
-   if(problem?.id===id)marError=true;
+   if(problem){
+    const retryKey='MAR-'+id+'-retry',failure=await receiptJson(dev,'java-errors',retryKey);
+    submitted=!failure&&!!await receiptJson(dev,'java-send',retryKey);
+    marError=!submitted;
+    marIssue=failure?String(failure.message||'Bridge').slice(0,320):submitted?'':problem.id===id?String(problem.message||'Bridge').slice(0,320):'Bridge';
+   }else submitted=!!await receiptJson(dev,'java-send','MAR-'+id);
+   }
   }
  }catch{marError=true;canAdd=false}
+ if(wrongPO){marError=true;submitted=false;marIssue=tr('PO nel PDF','PO in PDF','PO dans le PDF')+' '+wrongPO+' · '+tr('PO previsto','Expected PO','PO attendu')+' '+g.po}
  const state=mar?.status?devLink(mar):mar?''+(globalThis.dispRuntime?.env||'DEV')+' #'+esc(mar.dispId)+' · '+tr('Stato non letto','Status unavailable','Statut indisponible'):marError?warning:'—';
- rows.push({title:'Monthly Activity Report',marHoS:queued&&!marError&&typeof dispContacts==='function'&&!(typeof demoExpanded!=='undefined'&&demoExpanded)?dispContacts(g.po,g.ref).hos:'',signerInfo:marError?null:mar?.signerInfo,pdf,proof,manualMar,choice,queued,jobId,canAdd,canImport,reportConfirmed:!!proof||manualMar,incomplete:!manualMar&&(marError||!!mar?.status&&mar.status!=='COMPLETED'),disp:state,name:signedFilename(filename)});
+ const contacts=queued&&typeof dispContacts==='function'?dispContacts(g.po,g.ref):{};
+ const observerBlocked=!!(queued&&marError&&marIssue==='Verifica il ruolo Observer nel profilo '+(globalThis.dispRuntime?.env||'DEV'));
+ rows.push({title:'Monthly Activity Report',canonical,wrongPO,observerBlocked,marObserver:contacts.observer,recoveryHoS:contacts.hos,marIssue,submitted,marError,marHoS:queued&&!submitted&&!marError&&typeof dispContacts==='function'&&!(typeof demoExpanded!=='undefined'&&demoExpanded)?dispContacts(g.po,g.ref).hos:'',signerInfo:marError?null:mar?.signerInfo,pdf,proof,manualMar,choice,queued,jobId,canAdd,canImport,reportConfirmed:!!proof||manualMar,incomplete:!manualMar&&(marError||!!mar?.status&&mar.status!=='COMPLETED'),disp:state,name:signedFilename(filename)});
  const names=g.rows.map(p=>p.active.length===1?suggestedPdfFilename(p.active[0]):'');
  for(const [i,p] of g.rows.entries()){
   if(p.state==='excluded')continue;
@@ -6510,7 +6713,7 @@ function sheetControls(row,index,sent){
  if(row.manualSheet)return '<small>'+t('Conferma manuale','Manual confirmation','Confirmation manuelle')+' · '+esc(row.record.author||'')+'</small>'+(sent?'':btn('undo',t('Revoca','Undo','Annuler')));
  if(sent)return '';
  if(row.pdf.state==='ready'&&row.sheetConfirmed===false)return btn('confirm',t('Conferma firma','Confirm signature','Confirmer la signature'));
- if(row.pdf.state==='missing'||(row.pdf.state==='review'&&row.pdf.name&&row.pdf.name.toLowerCase()!==row.name.toLowerCase()))return btn('import',t('Importa PDF firmato','Import signed PDF','Importer le PDF signé'));
+
  return '';
 }
 async function importSignedSheet(file,card,row,root,month,current){
@@ -6532,20 +6735,20 @@ async function importSignedSheet(file,card,row,root,month,current){
  const folder=await delivery.getDirectoryHandle(deliveryCode(card.g.po),{create:true});
  if(current())await marWrite(folder,destination,bytes);
 }
-async function sheetAction(button){
+async function sheetAction(button,dropped){
  if(deliveryKind!=='TM')return;
  if(pdfTrackingBusy||financialTrackingBusy)return;
  const output=$('#poFiles'),root=savedDirectoryHandle,month=$('#mailMonth').value,t=dispText;
  const key=button.closest('[data-po-key]').dataset.poKey,card=output.cards?.get(key);
- const row=card?.rows[Number(button.dataset.sheetIndex)],action=button.dataset.sheetAction;
+ const row=card?.rows[Number(button.dataset.sheetIndex)],action=dropped?'import':button.dataset.sheetAction;
  const current=()=>output.poDirectory===root&&savedDirectoryHandle===root&&activeAppPage==='delivery'&&month===$('#mailMonth').value&&output.cards?.get(key)===card;
  if(!row?.source||!current()||card.plan.sent||row.pending||row.proof)return;
  const x=row.source,author=$('#userName').value.trim(),status=$('#poActionStatus');
  pdfTrackingBusy=true;button.disabled=true;button.setAttribute('aria-busy','true');status.textContent='';
  try{
   if(action==='import'){
-   const [handle]=await window.showOpenFilePicker({types:[{description:'PDF',accept:{'application/pdf':['.pdf']}}]});
-   await importSignedSheet(await handle.getFile(),card,row,root,month,current);
+   const [handle]=dropped?[]:await window.showOpenFilePicker({types:[{description:'PDF',accept:{'application/pdf':['.pdf']}}]});
+   await importSignedSheet(dropped||await handle.getFile(),card,row,root,month,current);
   }else{
    const signed=action==='confirm';
    if((!signed&&action!=='undo')||row.pdf.state!=='ready'||signed===row.manualSheet)return;
@@ -6564,7 +6767,7 @@ async function sheetAction(button){
    }
   }
   clearFinanceDraft();
- }catch(e){if(e.name!=='AbortError')status.textContent=e.message}
+ }catch(e){if(dropped)throw e;if(e.name!=='AbortError')status.textContent=e.message}
  finally{
   pdfTrackingBusy=false;button.disabled=false;button.removeAttribute('aria-busy');
   await refreshPoDelivery(true);
@@ -6636,6 +6839,7 @@ function openDeliveryDialog(button){
  void refreshPoDelivery(true);
 }
 function reviewPoMail(e){
+ const upload=e.target.closest('[data-upload]');if(upload)return void dlUpload(upload);
  const detail=e.target.closest('[data-delivery-i]');
  if(detail)return openTimesheetDetail(results[Number(detail.dataset.deliveryI)]);
  const expand=e.target.closest('[data-review-docs]');
@@ -6691,10 +6895,11 @@ function deliveryCard({g,path,rows,marStatus,plan},open){
  const summary='<strong>PO '+esc(g.po)+'</strong><span class="dl-contract">'+deliveryTypeBadge(g)+' '+esc(g.ref)+'</span><span class="dl-progress"><progress value="'+count+'" max="'+rows.length+'"></progress>'+count+'/'+rows.length+' PDF</span><b class="dl-state">'+esc(title)+'</b>';
  const body=rows.map((r,i)=>{
   const actions=i?sheetControls(r,i,plan.sent):plan.sent?'':marControls(r);
-  const label=r.queued?t('Da firmare','Awaiting signature','À signer'):labels[r.pdf.state];
-  const file=esc(r.pdf.name||r.name||'—');
+  const label=r.wrongPO?t('PO errato','PO mismatch','PO incorrect'):r.observerBlocked?t('PDF pronto','PDF ready','PDF prêt'):r.marError?t('Invio da verificare','Check submission','Envoi à vérifier'):r.submitted?t('In attesa di ID','Waiting for ID','En attente d’identifiant'):r.queued?t('PDF preparato','PDF prepared','PDF préparé'):labels[r.pdf.state];
+  const file=esc(r.pdf.name||r.queued?.split('/').pop()||r.name||'—');
   const confirmed=r.proof?t('Automatica','Automatic','Automatique')+' · '+(globalThis.dispRuntime?.env||'DEV')+'':r.manualMar||r.manualSheet?t('Manuale','Manual','Manuelle'):'';
-  return '<tr><td><strong>'+esc(r.title)+'</strong><small class="dl-file">'+file+'</small>'+(r.pending?'<small>'+t('Validazione richiesta','Validation required','Validation requise')+'</small>':'')+'</td><td>'+r.disp+'</td><td><span class="po-pdf '+r.pdf.state+'">'+(confirmed?t('Confermata','Confirmed','Confirmée'):label)+'</span>'+(confirmed?'<small>'+confirmed+'</small>':'')+(actions?'<div class="dl-controls">'+actions+'</div>':'')+'</td><td class="dl-signers">'+signerCell(r)+'</td></tr>';
+  const link=(r.observerBlocked?t('Non inviato','Not sent','Non envoyé'):r.submitted?t('ID non confermato','ID unconfirmed','Identifiant non confirmé'):r.disp).replace(/ · (DRAFT|SENT|ONGOING|COMPLETED|REJECTED|CANCELLED)( ✎)?<\/a>/g,'</a><small>$1$2</small>');
+  return '<tr class="'+(i?'dl-sheet':'dl-report')+'"><td>'+dlDocument(r,i,plan.sent,file)+'</td><td class="dl-link">'+link+'</td><td><span class="po-pdf '+(r.observerBlocked?'review':r.pdf.state)+'">'+(confirmed?t('Confermata','Confirmed','Confirmée'):label)+'</span>'+(confirmed?'<small>'+confirmed+'</small>':'')+(actions?'<div class="dl-controls">'+actions+'</div>':'')+'</td><td class="dl-signers">'+signerCell(r)+'</td></tr>'+(!i&&!plan.sent?observerGuide(r):'');
  }).join('');
  const timing=activityReportChecks($('#mailMonth').value,g.ref,rows[0].pdf.state==='ready'?{name:rows[0].pdf.name,signedOn:rows[0].pdf.signatures?.signedOn}:null)[1];
  return '<article class="dl-card" data-stage="'+stage+'"><details data-po-key="'+key+'" '+(open?'open':'')+'><summary>'+summary+'</summary><div class="dl-inside">'+poDraftMarkup(plan)+
@@ -6776,6 +6981,7 @@ async function refreshPoDelivery(force=false,background=false){
 $('#deliveryTypes').onclick=e=>{const btn=e.target.closest('button[data-kind]');if(btn)selectDeliveryKind(btn.dataset.kind)};
 $('#poAutoConfirm').onchange=toggleAutomaticSignature;
 $('#poFiles').onclick=reviewPoMail;
+for(const evt of ['dragenter','dragover','dragleave','drop'])$('#poFiles').addEventListener(evt,dlDrag);
 $('#dlCounts').onclick=e=>{
  const b=e.target.closest('[data-filter]');
  if(!b||b===e.currentTarget)return;
