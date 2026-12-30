@@ -109,6 +109,7 @@ test('all steps keep their actions reachable on tablet and phone in both themes'
  const validate=page.locator('#validateTimesheet');
  expect((await validate.boundingBox()).height).toBeGreaterThanOrEqual(44);
  await validate.click();
+ await page.locator('#choiceManual').click();
  await expect(page.locator('#timesheetPrintPreview table').first()).toBeVisible();
  await audit();
  const print=page.locator('#browserPdf'),continueToDisp=page.locator('#goToDisp');
