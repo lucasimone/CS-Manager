@@ -1,4 +1,4 @@
-# CS-Manager 2.79.0: user guide
+# CS-Manager 2.80.0: user guide
 
 Open a sidebar group to see its pages. Collapse the sidebar for icon navigation. Preferences are at the bottom of the sidebar.
 
@@ -328,3 +328,13 @@ Run Configura-Monitor.cmd separately for each environment with its own annual fo
 The monitor checks authorized commands every three seconds between other operations. Commands expire after three minutes. Keep the Java process running. If the Windows account, annual folder, browser profile or requestor changes, pair again.
 
 After changing the master, reanalyse and validate any timesheets that need review. With the annual folder connected, CS-Manager can reuse a completed request in the same environment for the unchanged Excel file at its original path. Keep the results and status receipts and the original signed PDF in the PO Delivery folder. Recovery never sends a request.
+
+
+## Annual rollover
+
+1. Open the source master and annual directory. Use **Analyze all** to include closed months. Check for missing months and unresolved timesheets.
+2. In Contracts expand **Prepara il nuovo anno**. Check the target year and select active contracts with valid dates overlapping that year. Review the PO, resources and estimates. Temporary POs and explicitly inactive resources are excluded.
+3. Download a **new** standard workbook. Preserve the source. Never overwrite an existing working master. Check rates, hours, Available, budget, DISP contacts, calendar coverage and FA funding before working in the new year. Custom sheets and formulas are not transferred.
+4. Load the new master and new annual directory. Costs and the contract Consumption tab show monthly history separately from current operational data. Validated costs drive the indicative remaining budget. The estimate adds unvalidated calculable costs. Missing costs and excluded files do not reduce the balance. Historical costs in CSM Consumption are snapshots in cents. Corrections in earlier years do not sync automatically.
+
+Run `node tools/test-annual-rollover.cjs` from the repository root with Node 24 and Python 3 available as python for a synthetic workbook round trip.

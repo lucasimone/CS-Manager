@@ -1,5 +1,10 @@
 # CS-Manager changelog
 
+## 2.80.0 — Annual contract rollover
+
+- Create a separate annual workbook from selected active contracts, resources and DISP contacts.
+- Keep monthly costs at the previous year's rates and distinguish validated consumption, pending estimates and files without a cost. Operational controls remain in the source year.
+
 ## 2.79.0 — DISP and monthly delivery
 
 - Show the source of recovered DISP requests and keep the manual workflow available.
